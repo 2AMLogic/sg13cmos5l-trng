@@ -151,6 +151,7 @@ def flow(out: Path, commit: str) -> None:
     dump("equiv.json", equiv)
     dump("equiv-control.json", {"edit": "first sg13cmos5l_nor2_1 becomes nand2_1", "report": control})
     dump("sta.json", sta)
+    verdict = control["status"]
     checks = {c["name"]: c["detail"] for c in rtl["checks"]}
     dump("benches.json", {"rtl_smoke": checks, "health_test_faults": faults, "netlist": gate})
     inputs = [
@@ -167,10 +168,10 @@ def flow(out: Path, commit: str) -> None:
         "cocotb": __import__("cocotb").__version__,
         "sha256": {str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p.name): sha256(p) for p in inputs},
     })
-    (out / "record.md").write_text(summary(out.name, commit, synth, sta, gate))
+    (out / "record.md").write_text(summary(out.name, commit, synth, sta, gate, verdict))
 
 
-def summary(run_id: str, commit: str, synth: dict, sta: dict, gate: dict) -> str:
+def summary(run_id: str, commit: str, synth: dict, sta: dict, gate: dict, control: str) -> str:
     flops = len(re.findall(r"^\s*sg13cmos5l_dfrbpq_1\s", NETLIST.read_text(), re.M))
     rows = []
     for c in sta["corners"]:
@@ -212,7 +213,8 @@ def summary(run_id: str, commit: str, synth: dict, sta: dict, gate: dict) -> str
         "## Checks",
         "",
         "- Cells: every leaf instance is a `sg13cmos5l_stdcell` cell; no latches, no bare constants.",
-        "- Equivalence to the RTL: `equivalent`; the planted one-gate change is not.",
+        "- Equivalence to the RTL: `equivalent`. Negative control (one NOR turned into a NAND): "
+        f"`{control}`, so not reported equivalent.",
         f"- Netlist simulation (zero delay): {len(gate['cases_run'])} bench cases pass; "
         f"{len(gate['not_applicable'])} cannot be driven at these parameters (`benches.json`);",
         "  the planted fault-latch edit is caught.",
