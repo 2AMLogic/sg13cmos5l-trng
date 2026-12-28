@@ -1,0 +1,23 @@
+{
+  "commit": "20633636251951d0b45727672931b1322f97c8d8",
+  "pdk_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "klt": "0.10.14",
+  "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
+  "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "cocotb": "2.1.0",
+  "sha256": {
+    "rtl/trng_conditioner.v": "0942253d4d7ac1f41e0db29ace8cdc7ff9114bc7190618f89c19df97760eeee1",
+    "rtl/trng_digital.v": "f37090e5c170aa1f5e9b5f0345408736416fb55562b9896a373664881b112616",
+    "rtl/trng_health_test.v": "342922f9a8f4f5e8092be5bce2226e00e439bb0230567d8e5a665d7a3fd31f7a",
+    "flow/equiv-request.json": "f227ad9161314e5db59e9f6b1c2fd7ea0f9c3517838779d2c2e1a58b602dec89",
+    "flow/sta-request.json": "919db0ec6436b39c8f6546174ce62221ec85d3cdc83a926552d28f395532fe39",
+    "flow/synthesize-request.json": "256004c51ee037c50c5249b65ce63fa18434966dddb7c7fb02660e58c8ebd2be",
+    "verification/upstream.json": "5a5bce8af70721144fd1f165b81997f20b360bd07b8fb236cfec99f1b59182c1",
+    "pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib": "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad",
+    "pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib": "af12d75a72d19648fa690027d29843fbae550aa91f4e40dd3339c7116d6e425d",
+    "pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib": "3ee222c580ba33acb2131ac2bf224ff8ee9700751835b73aaec72b670bb31d3c",
+    "pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v": "b0adbc84c8f78feb01c3d8d9d55e9818ee6502347d336f3a1f846e6a5d64e0a2",
+    "pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+  }
+}

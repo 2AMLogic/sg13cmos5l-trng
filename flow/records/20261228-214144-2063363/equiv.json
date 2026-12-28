@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "yosys_binary": "~/.local/bin/yosys",
+  "sim_backend": "iverilog",
+  "status": "equivalent",
+  "gold": {
+    "top": "trng_digital",
+    "sources": [
+      "./rtl/trng_digital.v",
+      "./rtl/trng_conditioner.v",
+      "./rtl/trng_health_test.v"
+    ],
+    "liberty": null,
+    "parameters": {},
+    "defines": {}
+  },
+  "gate": {
+    "top": "trng_digital",
+    "sources": [
+      "./flow/build/synth/trng_digital_synth.v"
+    ],
+    "liberty": "./pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib",
+    "parameters": {},
+    "defines": {}
+  },
+  "port_map": null,
+  "timeout_s": 600,
+  "elapsed_s": 4.527,
+  "induction_depth": 4,
+  "counterexample": null,
+  "diagnostics": [],
+  "transition_check": null,
+  "artifacts": {
+    "script_path": "./flow/.klt/equiv/equiv_seq_stage1.ys",
+    "netlist_path": "./flow/.klt/equiv/equiv_seq_netlist.v",
+    "log_path": "./flow/.klt/equiv/equiv_seq_stage1.log",
+    "stage2_script_path": null,
+    "stage2_log_path": null,
+    "stage1_blacklist_path": null,
+    "transition_miter_path": null,
+    "transition_script_path": null,
+    "transition_log_path": null,
+    "attempt_dir": "./flow/.klt/equiv/runs/run-5xmwj0sv"
+  },
+  "provenance": {
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:b47bed373bd93affca8619f25c8ff080d204ca2e02326e8189fac685439de8fd",
+      "role": "source",
+      "aux_content_hash": "sha256:34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad"
+    }
+  }
+}
