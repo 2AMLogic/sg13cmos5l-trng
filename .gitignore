@@ -17,6 +17,9 @@ flow/build/
 .venv/
 # this machine's PDK location (sim/pdk.py)
 sim/pdk.local.json
+# pinned PDK trees and tools from scripts/setup-env.sh
+pdks/
+/.cache/
 # >>> loom-managed (do not edit) >>>
 # Loom runtime state (don't commit these)
 .loom-in-use

@@ -1,0 +1,32 @@
+{
+  "_comment": "PDK connection and pins (issue #2). Read by sim/harness/pdk.py and scripts/setup-env.sh. ihp-sg13cmos5l and ihp-sg13g2 both come from the one tarball below: many CMOS5L files are links into ihp-sg13g2, and release v0.3.0 has no CMOS5L. Keep source.commit equal to pdk_version in sim/toolchain.json.",
+  "name": "sg13cmos5l",
+  "default_variant": "ihp-sg13cmos5l",
+  "sibling": "ihp-sg13g2",
+  "search_roots": ["pdks/ihp-open-pdk"],
+  "model_lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+  "model_libs": {
+    "mos": "libs.tech/ngspice/models/cornerMOSlv.lib",
+    "res": "libs.tech/ngspice/models/cornerRES.lib",
+    "cap": "libs.tech/ngspice/models/cornerCAP.lib"
+  },
+  "osdi_dir": "libs.tech/ngspice/osdi",
+  "osdi": ["psp103", "psp103_nqs", "r3_cmc", "mosvar", "cap_cmomi", "cap_cmomf"],
+  "source": {
+    "repo": "IHP-GmbH/IHP-Open-PDK",
+    "branch": "dev",
+    "commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+    "tarball_url": "https://codeload.github.com/IHP-GmbH/IHP-Open-PDK/tar.gz/f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+    "tarball_sha256": "5eb6f8a9b0b2ecc4fa08cc30627668406f85b1a97834f278036c43f0c0dbc70b"
+  },
+  "ngspice_source": {
+    "version": "47",
+    "tarball_url": "https://downloads.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47.tar.gz",
+    "tarball_sha256": "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f"
+  },
+  "openvaf": {
+    "tag": "osdi_0.4-153-g2e066436",
+    "tarball_url": "https://fides.fe.uni-lj.si/openvaf/download/openvaf-reloaded-osdi_0.4-153-g2e066436-linux_x64.tar.gz",
+    "tarball_sha256": "9c570bf8f3e29fed5bac66298bf0b631a40a9075c5fe1ce3f6754cadd106df04"
+  }
+}

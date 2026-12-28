@@ -1,0 +1,6 @@
+{
+  "_comment": "Checked before every recorded run. 44 is the first ngspice that loads OSDI 0.4 models, which the pinned openvaf-r emits.",
+  "pdk_version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "ngspice_min_major": 44,
+  "python_min": "3.10"
+}

@@ -1,6 +1,6 @@
 """Command-line entry point wiring the generic core together.
 
-GENERIC CORE. Three subcommands, each a thin driver over the modules next to
+GENERIC CORE. Four subcommands, each a thin driver over the modules next to
 this file:
 
     list      discover(sim/) and print every experiment with a testbench
@@ -29,6 +29,9 @@ this file:
               preflight as ``run`` (after corner/PDK resolution, before any
               workspace or grid); --allow-toolchain-drift overrides drift
               with a printed warning but never malformed pins.
+    control   negative control on model loading: the testbench's first point must
+              pass with the ``tt`` sections and fail when any one family's
+              section is replaced by a name the PDK does not define
 
 Scratch workspaces: every ``run`` / ``selftest`` invocation simulates in its
 own freshly created directory under the scratch parent -- ``--workdir`` when
@@ -61,6 +64,7 @@ from pathlib import Path
 from . import HARNESS_VERSION
 from . import toolchain as toolchain_mod
 from .corners import (
+    FAMILIES,
     Corner,
     CornerSelectionError,
     DuplicateArtifactError,
@@ -93,7 +97,7 @@ from .report import (
     write_netlist_snapshot,
     write_record,
 )
-from .runner import NgspiceMissing, absolute_path, ngspice_version, run_grid
+from .runner import NgspiceMissing, absolute_path, ngspice_version, run_grid, run_point
 from .testbench import discover, freeze, load
 
 SIM_DIR = Path(__file__).resolve().parent.parent
@@ -566,6 +570,46 @@ def cmd_selftest(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_control(args: argparse.Namespace) -> int:
+    """Negative control: a wrong section name must fail the point."""
+    try:
+        tb = load(args.experiment)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    pdk = _resolve_pdk()
+    if pdk is None:
+        return 1
+    pre = _toolchain_preflight(pdk, False)
+    if isinstance(pre, int):
+        return pre
+    workdir = _allocate_workspace(args.workdir or tb.experiment_dir / "_selftest", "control")
+    if workdir is None or not _freeze_inputs(tb, workdir / FROZEN_DIRNAME):
+        return 1
+    print(f"ngspice: {pre[0]}")
+    print(f"pdk: {pdk.variant} @ {pdk.version}")
+    print(f"netlist sha256: {tb.netlist_sha256}")
+
+    typical = resolve_corners(["tt"])[0]
+    cases = [("positive", typical.sections, "ok")]
+    for i, family in enumerate(FAMILIES):
+        sections = list(typical.sections)
+        sections[i] = "tt"  # the scaffold's plain name, absent from every file
+        cases.append((f"wrong-{family}-section", tuple(sections), "failed"))
+
+    good = True
+    for label, sections, expected in cases:
+        point = build_grid([Corner("tt", sections, label)], tb.temperatures_c[:1],
+                           [tb.nominal_supply_v])[0]
+        result = run_point(tb, pdk, point, workdir / label)
+        met = result.status == expected
+        good = good and met
+        detail = result.message.replace(str(pdk.path), "$PDK") or "no diagnostic"
+        print(f"{'ok  ' if met else 'BAD '} {label}: sections={','.join(sections)} "
+              f"expected={expected} got={result.status} ({detail})")
+    return 0 if good else 1
+
+
 def _int_at_least(minimum: int):
     """argparse type: an integer >= minimum, else a usage error (exit 2)."""
     def parse(text: str) -> int:
@@ -623,6 +667,11 @@ def build_parser() -> argparse.ArgumentParser:
                             help="proceed despite toolchain drift (printed as a warning; "
                                  "malformed pins still fail)")
     p_selftest.set_defaults(func=cmd_selftest)
+
+    p_control = sub.add_parser("control", help="wrong-section-name negative control")
+    p_control.add_argument("experiment")
+    p_control.add_argument("--workdir", default="")
+    p_control.set_defaults(func=cmd_control)
 
     return parser
 

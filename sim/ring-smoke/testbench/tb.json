@@ -1,0 +1,26 @@
+{
+  "name": "ring-smoke",
+  "netlist": "ring.spice",
+  "description": "5-stage sg13_lv ring oscillator: frequency and average supply current over 5 periods, to show the PDK, models and simulator are connected.",
+  "claim": "The harness simulates sg13_lv devices from the pinned PDK. No entropy, jitter or specification claim: the transient contains no device noise.",
+  "netlist_provenance": "schematic",
+  "nominal_supply_v": 1.2,
+  "supply_tolerance": 0,
+  "temperatures_c": [27],
+  "corners": ["tt"],
+  "analyses": [
+    "tran 1p 5n 0 1p",
+    "let vhalf = vecmax(v(vdd))/2",
+    "meas tran t_a when v(n1)=$&vhalf rise=3",
+    "meas tran t_b when v(n1)=$&vhalf rise=8",
+    "meas tran i_vdd avg i(vdd) from=$&t_a to=$&t_b"
+  ],
+  "measure": {
+    "freq_hz": "5/(t_b - t_a)",
+    "idd_a": "-i_vdd"
+  },
+  "evidence": {
+    "record_kind": "characterization",
+    "data_provenance": "simulated, schematic-level ngspice transient, noiseless, no layout parasitics"
+  }
+}
