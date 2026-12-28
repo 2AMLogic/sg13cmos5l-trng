@@ -48,7 +48,13 @@
     "                         (klayout-tools' own pyproject.toml pins a",
     "                         floor of its own; recorded here so a drift",
     "                         in *this* repo's pin is visible next to",
-    "                         klt's)."
+    "                         klt's).",
+    "",
+    "Issue #2: pin unchanged. Re-checked because #2 asked: a clean install of",
+    "klt_install reports 0.10.14 and `klt drc --deck sg13cmos5l --backend",
+    "local` runs clean on cell sg13cmos5l_inv_1 of the sg13cmos5l_stdcell GDS",
+    "from the PDK commit pinned in sim/pdk.json. No layout/ runner exists yet;",
+    "`extract` and `lvs` were not run."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@06e558f074904665748c3c4c62f544a0a5dba083",
   "klt_required_commands": ["drc"],

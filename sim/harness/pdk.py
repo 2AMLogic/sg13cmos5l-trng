@@ -37,8 +37,18 @@ EXTENSION POINT -- ``sim/pdk.json`` (block-authored, not part of this core):
                                                   // included ahead of the
                                                   // model library, if the
                                                   // PDK ships one
-      "search_roots": ["/extra/pdk/store"]       // optional, prepended to
-                                                  // the built-in roots
+      "search_roots": ["/extra/pdk/store"],      // optional, prepended to
+                                                  // the built-in roots; a
+                                                  // relative root is relative
+                                                  // to the repo root
+      "model_libs": {"mos": "...", "res": "..."},  // optional: one .lib file
+                                                  // per corners.FAMILIES entry
+                                                  // (else model_lib for all)
+      "osdi_dir": "libs.tech/ngspice/osdi",       // optional, with "osdi":
+      "osdi": ["psp103"],                         // compiled models to load
+      "sibling": "ihp-sg13g2"                     // optional: a tree beside
+                                                  // the variant that must be at
+                                                  // the same revision
     }
 
 A block with PDK-specific derived properties -- gf180-sar-adc's
@@ -51,6 +61,7 @@ has no way to know in advance.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from dataclasses import dataclass
@@ -116,6 +127,18 @@ class Pdk:
     source: str           # how it was found (for provenance)
     model_lib_rel: str    # relative path to the model .lib file, from config
     design_include_rel: str | None = None
+    model_libs_rel: tuple[tuple[str, str], ...] = ()   # (family, relative path)
+    osdi_rel: tuple[str, ...] = ()                     # compiled .osdi files
+    sibling: str | None = None                         # tree beside ``path``
+    expected_variant: str | None = None
+
+    def model_lib_for(self, family: str) -> Path:
+        """The ``.lib`` file a corner's ``family`` section is read from."""
+        return self.path / dict(self.model_libs_rel).get(family, self.model_lib_rel)
+
+    @property
+    def osdi(self) -> tuple[Path, ...]:
+        return tuple(self.path / rel for rel in self.osdi_rel)
 
     @property
     def model_lib(self) -> Path:
@@ -129,13 +152,21 @@ class Pdk:
 
     @property
     def version(self) -> str:
-        """Best-effort install revision, if the PDK records one in SOURCES."""
-        sources = self.path / "SOURCES"
-        if sources.is_file():
-            text = sources.read_text().strip()
-            if text:
-                return text.splitlines()[0].strip()
-        return "unknown"
+        """Install revision: see :func:`tree_revision`.
+
+        Anything that cannot be the pinned install is spelled out instead of
+        reporting a bare revision, so the toolchain pin check refuses it: a
+        variant other than the configured one, or a ``sibling`` tree (which
+        the variant's model files link into) at a different revision.
+        """
+        revision = tree_revision(self.path)
+        if self.expected_variant and self.variant != self.expected_variant:
+            return f"wrong variant {self.variant} at {revision} (expected {self.expected_variant})"
+        if self.sibling:
+            other = tree_revision(self.path.parent / self.sibling)
+            if other != revision:
+                return f"split install: {self.variant}={revision} {self.sibling}={other}"
+        return revision
 
     def provenance(self) -> dict:
         return {
@@ -144,7 +175,33 @@ class Pdk:
             "variant": self.variant,
             "version": self.version,
             "discovered_via": self.source,
+            "osdi_sha256": {
+                p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in self.osdi if p.is_file()
+            },
         }
+
+
+def tree_revision(tree: Path) -> str:
+    """Revision one PDK tree records about itself, or ``"unknown"``.
+
+    First hit wins: ``.pdk-commit`` (written by ``scripts/setup-env.sh``),
+    ``.pdk-store.json``'s ``version`` (a fleet PDK store), first line of
+    ``SOURCES`` (open_pdks installs).
+    """
+    for name in (".pdk-commit", ".pdk-store.json", "SOURCES"):
+        marker = tree / name
+        if not marker.is_file():
+            continue
+        text = marker.read_text().strip()
+        if name == ".pdk-store.json":
+            try:
+                text = str(json.loads(text).get("version", ""))
+            except (json.JSONDecodeError, AttributeError):
+                text = ""
+        if text:
+            return text.splitlines()[0].strip()
+    return "unknown"
 
 
 def _expand(path: str) -> Path:
@@ -180,8 +237,8 @@ def _require_config(config: dict, key: str, path_hint: Path) -> str:
     return value
 
 
-def _is_valid_variant_dir(path: Path, model_lib_rel: str) -> bool:
-    return (path / model_lib_rel).is_file()
+def _is_valid_variant_dir(path: Path, model_lib_rels: list[str]) -> bool:
+    return all((path / rel).is_file() for rel in model_lib_rels)
 
 
 def find_pdk(sim_dir: Path | None = None) -> Pdk:
@@ -198,19 +255,29 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
             f"{sim_dir / CONFIG_FILENAME}: missing 'default_variant' (or set $PDK)."
         )
 
+    model_libs = config.get("model_libs") or {}
+    required = list(dict.fromkeys([model_lib_rel, *model_libs.values()]))
+    osdi_dir = config.get("osdi_dir", "")
+    common = dict(
+        name=name,
+        model_lib_rel=model_lib_rel,
+        design_include_rel=design_include_rel,
+        model_libs_rel=tuple(model_libs.items()),
+        osdi_rel=tuple(f"{osdi_dir}/{m}.osdi" for m in config.get("osdi", ())),
+        sibling=config.get("sibling"),
+        expected_variant=config.get("default_variant"),
+    )
+
     env_var = f"{name.upper()}_PDK_PATH"
     direct = os.environ.get(env_var)
     if direct:
         path = _expand(direct)
-        if not _is_valid_variant_dir(path, model_lib_rel):
+        if not _is_valid_variant_dir(path, required):
             raise PdkNotFound(
                 f"${env_var}={direct} does not look like a {name} variant directory "
-                f"(expected {path / model_lib_rel}).\n\n" + INSTALL_HINT
+                f"(expected {', '.join(required)} under {path}).\n\n" + INSTALL_HINT
             )
-        return Pdk(
-            name=name, path=path, variant=path.name, source=env_var,
-            model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
-        )
+        return Pdk(path=path, variant=path.name, source=env_var, **common)
 
     tried: list[str] = []
 
@@ -218,24 +285,21 @@ def find_pdk(sim_dir: Path | None = None) -> Pdk:
     if pdk_root:
         path = _expand(pdk_root) / variant
         tried.append(str(path))
-        if _is_valid_variant_dir(path, model_lib_rel):
-            return Pdk(
-                name=name, path=path, variant=variant, source="PDK_ROOT",
-                model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
-            )
+        if _is_valid_variant_dir(path, required):
+            return Pdk(path=path, variant=variant, source="PDK_ROOT", **common)
 
-    roots = list(config.get("search_roots") or ()) + list(BUILTIN_SEARCH_ROOTS)
-    for root in roots:
-        path = _expand(root) / variant
+    # Configured roots: a relative one is relative to the repo, not the cwd.
+    roots = [
+        (root, _expand(str(sim_dir.parent / os.path.expanduser(os.path.expandvars(root)))))
+        for root in config.get("search_roots") or ()
+    ] + [(root, _expand(root)) for root in BUILTIN_SEARCH_ROOTS]
+    for root, base in roots:
+        path = base / variant
         tried.append(str(path))
-        if _is_valid_variant_dir(path, model_lib_rel):
-            return Pdk(
-                name=name, path=path, variant=variant, source=f"search_root:{root}",
-                model_lib_rel=model_lib_rel, design_include_rel=design_include_rel,
-            )
+        if _is_valid_variant_dir(path, required):
+            return Pdk(path=path, variant=variant, source=f"search_root:{root}", **common)
 
     raise PdkNotFound(
         "Looked for %s variant %r in:\n  %s\n\n%s"
         % (name, variant, "\n  ".join(tried), INSTALL_HINT)
     )
-

@@ -40,9 +40,9 @@ taped out, and nothing has been measured.
 
 **Not being built yet:**
 
-- **Everything in this repo.** There is no schematic, no RTL, no testbench and
-  no layout here. The harness in `sim/harness/` is generic code and is not
-  connected to this process yet (issue #2).
+- **The design.** There is no schematic, no RTL and no layout here. `sim/` is
+  connected to the PDK and holds one smoke ring ([sim/README.md](sim/README.md)),
+  which supports no claim about the generator.
 - **A cryptographic generator (DRBG).** The integrator supplies it.
 - **Protection against side-channel or fault attacks**, beyond the health tests.
 

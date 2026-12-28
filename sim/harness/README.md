@@ -19,14 +19,14 @@ re-derive it.
 | Module | Generic core covers |
 |---|---|
 | `pdk.py` | PDK discovery: env var / `PDK_ROOT` / `sim/pdk.local.json` / `sim/pdk.json` / built-in search-root resolution order. PDK name, variant scheme, and model-file paths come from `sim/pdk.json` (block-authored config, not part of this package) rather than being hardcoded. |
-| `corners.py` | The classic five MOS process corners (`tt`/`ff`/`ss`/`fs`/`sf`) as the default corner set, plus the PVT-grid arithmetic (`Corner`, `PvtPoint`, `build_grid`, `supply_points`, `resolve_corners`) and the `sabotage()` negative control. |
+| `corners.py` | The classic five MOS process corners (`tt`/`ff`/`ss`/`fs`/`sf`, loading `mos_*` with `res_typ` and `cap_typ`) as the default corner set, plus the PVT-grid arithmetic (`Corner`, `PvtPoint`, `build_grid`, `supply_points`, `resolve_corners`) and the `sabotage()` negative control. |
 | `toolchain.py` | Toolchain pin/drift checking against `sim/toolchain.json` (PDK version, ngspice floor, Python floor). Fully generic already — no block-specific content. |
 | `testbench.py` | The `tb.json` manifest schema: netlist-fragment discipline (forbidden directives and reserved PVT parameter names the harness owns), `checks` validation, `netlist_provenance` semantics. Fully generic already. |
 | `runner.py` | `compose_deck()` — assembles one complete ngspice deck from a testbench fragment, the resolved PDK's models, and one PVT point's corner sections. `run_point()` / `run_grid()` execute it and parse measurements. |
 | `evidence.py` | `BaseExtensions` — an open, unstructured evidence-record extension slot (`extra` dict + `notes`), so a fresh block has a working evidence path before it has ratified its own schema. |
 | `report.py` | Record-id minting (`<YYYYMMDD>-<HHMMSS>-<short-sha>`) and exclusive reservation of the record's `corners/<record-id>/` evidence bundle (raw per-point logs and composed decks, `INCOMPLETE` until the record is written), grid summaries, per-axis sensitivity, spec-check evaluation, and an append-only Markdown writer. Whether the bundle is committed with the record or stays local is the repo's call, read from `sim/evidence.json`: a repo on a PDK whose terms forbid publishing it keeps simulator output out of the commit and the record carries none of it (see "Where a run writes"). |
 | `strict_json.py` | The `object_pairs_hook` both file loaders (`tb.json`, `toolchain.json`) decode through, refusing an object that declares the same key twice — the stdlib decoder would otherwise silently keep only the last value. Fully generic already — no block-specific content. |
-| `cli.py` | `list` / `run` / `selftest` subcommands wiring the above together. |
+| `cli.py` | `list` / `run` / `selftest` / `control` subcommands wiring the above together. |
 
 Every module's docstring opens with a `GENERIC CORE` paragraph (what it is
 safe to use unmodified) and, where one exists, an `EXTENSION POINT`
@@ -38,12 +38,10 @@ belong in a block-specific replacement or subclass.
 
 This core deliberately does not know:
 
-- **This PDK's device model section names**, beyond the assumption that a
-  `tt`/`ff`/`ss`/`fs`/`sf` sweep is the useful default (`corners.py`). Most
-  open PDKs' ngspice model libraries use exactly these section names for the
-  MOS family; if this PDK's do not, edit the `sections` tuples on
-  `corners.CORNERS`' built-in entries — that is the one PDK-specific edit
-  most blocks need before their first run.
+- **Other PDKs' section names.** This block has made that edit: the built-in
+  corners load SG13CMOS5L's `mos_*`, `res_typ` and `cap_typ` sections, one
+  `.lib` file per device family (`model_libs` in `sim/pdk.json`), and the
+  compiled OSDI models are loaded with `pre_osdi` inside `.control`.
 - **Block-specific corners.** A capacitor-dominated block (e.g. a SAR ADC's
   CDAC) or a resistor/BJT-dominated one (e.g. a bandgap) needs corners this
   core does not define. Call `corners.register_corner()` /
@@ -96,7 +94,10 @@ stderr and exits 1. A recorded run still writes its error record first.
   anchored to an absolute, lexically normalized path (`os.path.abspath`; no
   symlink resolution) against the cwd at discovery time, so a relative root
   such as `PDK_ROOT=../pdks` keeps working when ngspice runs in its own
-  workdir. The `.include`/`.lib` lines in the deck are always absolute.
+  workdir. A relative `search_roots` entry is the exception: it is relative
+  to the repo root. The `.include`/`.lib` lines in the deck are always
+  absolute. Optional `model_libs`, `osdi_dir`, `osdi` and `sibling` keys are
+  described in `pdk.py`'s docstring.
 - `sim/pdk.local.json` — optional, git-ignored, same shape, overrides
   `pdk.json` per-machine.
 - `sim/toolchain.json` — optional. `{"pdk_version": "...",

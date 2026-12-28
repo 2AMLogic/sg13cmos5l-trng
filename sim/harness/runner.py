@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from collections.abc import Callable
 
-from .corners import PvtPoint, check_unique_artifact_ids
+from .corners import FAMILIES, PvtPoint, check_unique_artifact_ids
 from .pdk import Pdk
 from .testbench import (
     _reserved_param_message,
@@ -143,8 +143,8 @@ def compose_deck(
     lines += ["", f"* ---- {pdk.name} models -----------------------------------------------"]
     if pdk.design_include is not None:
         lines.append(f'.include "{absolute_path(pdk.design_include)}"')
-    for section in point.corner.sections:
-        lines.append(f'.lib "{absolute_path(pdk.model_lib)}" {section}')
+    for family, section in zip(FAMILIES, point.corner.sections, strict=True):
+        lines.append(f'.lib "{absolute_path(pdk.model_lib_for(family))}" {section}')
 
     if extra_subckts is not None:
         lines += ["", *extra_subckts(pdk)]
@@ -163,6 +163,8 @@ def compose_deck(
         "",
         "* ---- measurement ----------------------------------------------------",
         ".control",
+        # pre_osdi runs before the circuit is parsed, and only from here.
+        *(f"pre_osdi {absolute_path(path)}" for path in pdk.osdi),
         "set numdgt=10",
         "set noaskquit",
     ]
