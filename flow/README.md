@@ -2,6 +2,37 @@
 
 Synthesis and place-and-route recipes (Yosys, OpenROAD), driven through klt.
 
+## Synthesis, equivalence and timing
+
+```sh
+scripts/setup-env.sh && source .cache/env.sh   # pinned PDK (sim/pdk.json)
+python3 flow/run.py                            # needs cocotb (verification/README.md)
+```
+
+`run.py` takes klt from the pin in `layout/toolchain.json`, runs the RTL
+benches, the three `*-request.json` files (synthesis, sequential equivalence,
+three-corner STA) and the netlist benches, and writes a new directory under
+`records/` only if all of them pass. The newest record holds the netlist, the
+klt reports and `record.md`, the summary with cells, area, leakage and slacks.
+Records are never edited; a later one supersedes.
+
+To rebuild for another `N` (issue #3 chooses it), set `parameters` (`N` and
+`C_LIVE`) in the synthesis and equivalence requests, add the `ring_in` bits to
+`sta-request.json`, and match the bench parameters.
+
+Assumptions behind the timing numbers, none of them a system requirement:
+
+- Clock 125 ns (8.0 MHz, the sample clock floor in the draft spec).
+- Input delay 0 to 25 ns and output external delay 0 to 25 ns on every port.
+  `raw_in` and `ring_in` come from unrelated oscillators and are asynchronous:
+  their input delay only times the path to the first synchronizer flop and says
+  nothing about metastability.
+- Input slew 0.75 ns, output load 0.05 pF, wire-load model `5k`.
+- No placement: ideal clock, zero skew and uncertainty, no buffering of `rst_n`
+  or other high-fanout nets. These slacks do not replace post-route timing.
+
+[cell-library.md](cell-library.md) says why the PDK library is used.
+
 ## Structural power delivery (T1 item 11)
 
 **Every `klt place-and-route` request in this directory carries a `power`

@@ -35,14 +35,15 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+**Just opened, specification phase.** Nothing has been laid out or taped out,
+and nothing has been measured.
 
 **Not being built yet:**
 
-- **The design.** There is no schematic, no RTL and no layout here. `sim/` is
+- **The analog design.** There is no schematic and no layout here. `sim/` is
   connected to the PDK and holds one smoke ring ([sim/README.md](sim/README.md)),
-  which supports no claim about the generator.
+  which supports no claim about the generator. The digital RTL is imported from
+  sg13g2-trng and synthesized ([flow/README.md](flow/README.md)), not placed.
 - **A cryptographic generator (DRBG).** The integrator supplies it.
 - **Protection against side-channel or fault attacks**, beyond the health tests.
 

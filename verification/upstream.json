@@ -1,0 +1,26 @@
+{
+  "_comment": "Verbatim copies from the source repository at this commit, same paths. Checked by verification/check_upstream.py. Do not edit them here: fix upstream, then move the pin.",
+  "repo": "2AMLogic/sg13g2-trng",
+  "commit": "ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1",
+  "files": {
+    "rtl/trng_digital.v": "16e761facaf244c8f31e13bf909212a1cbd56960",
+    "rtl/trng_conditioner.v": "d25156f2a5ba942cfaadbdf7de4b4f97d3bee2c4",
+    "rtl/trng_health_test.v": "d77240cbbd6197191a9b0440580e0937f830cace",
+    "verification/health_model.py": "06c5d0bc844e03aafa5364a2b499f75bc4e8bc62",
+    "verification/conditioner_model.py": "6b46ff2fa9a87159f8cf5d70be7d6f6e3bb922ee",
+    "verification/digital_model.py": "ea447b199a7ce8b5055f80b057614fb03ec1e5fc",
+    "verification/health_test_fixture.json": "b3092be77adcccbf212127790654d23cbc5add1b",
+    "verification/health_test/test_health_test.py": "723907b8088714002053ace3fd9080c0f6d04638",
+    "verification/conditioner/test_conditioner.py": "56c30ad439d5a9d789f91a15f5be10cf8f99cf9c",
+    "verification/conditioner/trng_conditioner_bench.v": "85bf0c3fb418241645b7cd8dba9d9e9730134b33",
+    "verification/digital/test_digital.py": "b98f0e1f2924aa0b237f6d8ea21c840678022469",
+    "verification/digital/digital_cases.py": "278c30e67733ddd53fde6bf820cfa96227b7d25a",
+    "verification/digital/trng_digital_bench.v": "c04ab0a74af258a4f876a27f1b6f2ce9605f7edd",
+    "verification/smoke.py": "de975196581bb5dd565e0625b7ac64bee2299a1f",
+    "verification/conftest.py": "f6ecfc6b12b808c79189117aea40cc9c5a1829ac",
+    "verification/tests/test_health_model.py": "1e51da09319e8a391c7c81c2077d1bdd28bc954d",
+    "verification/tests/test_conditioner_model.py": "a8af65df2cc8563c010b56b2ddb9039b77ffeaa4",
+    "verification/tests/test_digital_model.py": "6b86a4584acfdb5016fc29293adddd25a101dbb5",
+    "verification/tests/test_digital_smoke.py": "226b1a58b02f04683d3b2507f9c9d25ce83acd3b"
+  }
+}
