@@ -15,5 +15,5 @@ jobs:
           python-version: "3.12"
       - run: pip install pytest
       # No PDK here: the smoke tests skip and -rs prints why.
-      - run: python -m pytest sim/tests -rs
+      - run: python -m pytest sim/tests spec/tests -rs
       - run: bash -n scripts/setup-env.sh
