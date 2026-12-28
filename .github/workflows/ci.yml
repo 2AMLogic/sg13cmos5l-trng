@@ -13,7 +13,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: pip install pytest cocotb==2.1.0
       # No PDK here: the smoke tests skip and -rs prints why.
       - run: python -m pytest sim/tests -rs
+      - run: python -m pytest verification/tests
+      - name: Imported files match the pinned upstream commit
+        run: |
+          commit=$(python -c 'import json; print(json.load(open("verification/upstream.json"))["commit"])')
+          git init -q "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" fetch -q --depth 1 https://github.com/2AMLogic/sg13g2-trng "$commit"
+          python verification/check_upstream.py --upstream "$RUNNER_TEMP/upstream"
+      - run: python verification/smoke.py --require-tools
+      - run: python verification/health_faults.py
       - run: bash -n scripts/setup-env.sh

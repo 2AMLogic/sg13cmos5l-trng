@@ -1,0 +1,32 @@
+{
+  "_comment": "trng_digital onto the PDK's sg13cmos5l_stdcell at the typical corner, in-file parameter defaults (N = 3). To rebuild for another N set \"parameters\" (N and C_LIVE). dont_use is the PDK's libs.tech/librelane/sg13cmos5l_stdcell/synth_exclude.cells; driving cell and load are SYNTH_DRIVING_CELL and OUTPUT_CAP_LOAD of that directory's config.tcl. Run through flow/run.py.",
+  "schema": "klt.synthesize.request/1",
+  "engine": "yosys",
+  "sources": [
+    "../rtl/trng_digital.v",
+    "../rtl/trng_conditioner.v",
+    "../rtl/trng_health_test.v"
+  ],
+  "hdl_toplevel": "trng_digital",
+  "pdk": {
+    "cell_library": "sg13cmos5l_stdcell",
+    "corner": "typ_1p20V_25C"
+  },
+  "constraints": {
+    "clock_period_ns": 125.0,
+    "dont_use": [
+      "sg13cmos5l_lgcp_1",
+      "sg13cmos5l_sighold",
+      "sg13cmos5l_slgcp_1",
+      "sg13cmos5l_sdfbbp_1",
+      "sg13cmos5l_dfrbp_2"
+    ],
+    "abc_constr": {
+      "driving_cell": "sg13cmos5l_buf_4",
+      "load_ff": 6.0
+    }
+  },
+  "outputs": {
+    "dir": "build/synth"
+  }
+}

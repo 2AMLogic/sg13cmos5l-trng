@@ -1,0 +1,290 @@
+{
+  "_comment": "Netlist-estimate STA (no placement, ideal clock, no skew, no uncertainty) of the mapped netlist at the library's three 1.2 V corners. Every delay below is an assumption, not a system number: see flow/README.md.",
+  "schema": "klt.sta.request/1",
+  "verilog": "build/synth/trng_digital_synth.v",
+  "hdl_toplevel": "trng_digital",
+  "pdk": {
+    "cell_library": "sg13cmos5l_stdcell",
+    "corners": [
+      "typ_1p20V_25C",
+      "fast_1p32V_m40C",
+      "slow_1p08V_125C"
+    ]
+  },
+  "constraints": {
+    "clock_port": "clk",
+    "clock_period_ns": 125.0,
+    "input_delays": {
+      "rst_n": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "enable": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "clear_fault": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "test_req": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "raw_in": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "ring_in[0]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "ring_in[1]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "ring_in[2]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data_ready": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      }
+    },
+    "output_delays": {
+      "raw_bit": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "raw_valid": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[0]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[1]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[2]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[3]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[4]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[5]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[6]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[7]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[8]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[9]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[10]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[11]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[12]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[13]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[14]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[15]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[16]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[17]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[18]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[19]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[20]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[21]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[22]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[23]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[24]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[25]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[26]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[27]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[28]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[29]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[30]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[31]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data_valid": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "fault": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "fault_src[0]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "fault_src[1]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "fault_src[2]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[0]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[1]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[2]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[3]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[4]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[5]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[6]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[7]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[8]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[9]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[10]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[11]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[12]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[13]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[14]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[15]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      }
+    },
+    "input_transition_ns": 0.75,
+    "output_load_pf": 0.05,
+    "wire_load_model": "5k",
+    "wire_load_mode": "top",
+    "max_violating_endpoints": 10,
+    "report_reg_to_reg": true,
+    "report_ports": [
+      "rst_n",
+      "raw_in",
+      "ring_in[0]",
+      "enable"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "engine": "yosys-sequential",
+  "induction_depth": 4,
+  "timeout_s": 600,
+  "gold": {
+    "top": "trng_digital",
+    "sources": [
+      "../rtl/trng_digital.v",
+      "../rtl/trng_conditioner.v",
+      "../rtl/trng_health_test.v"
+    ]
+  },
+  "gate": {
+    "top": "trng_digital",
+    "sources": [
+      "build/synth/trng_digital_synth.v"
+    ],
+    "liberty": "$PDK_ROOT/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib"
+  }
+}
