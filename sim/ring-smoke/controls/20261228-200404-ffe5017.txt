@@ -1,0 +1,7 @@
+ngspice: ngspice-47 : Circuit level simulation program
+pdk: ihp-sg13cmos5l @ f7bca32694fe3d58be0cc7d9df4b9f5db7161a14
+netlist sha256: ad188407cf66296764cbd304997af2510348f16e913366cc7aa9b50820f20565
+ok   positive: sections=mos_tt,res_typ,cap_typ expected=ok got=ok (no diagnostic)
+ok   wrong-mos-section: sections=tt,res_typ,cap_typ expected=failed got=failed (ngspice exit 1: ERROR, library file $PDK/libs.tech/ngspice/models/cornerMOSlv.lib, section definition tt not found)
+ok   wrong-res-section: sections=mos_tt,tt,cap_typ expected=failed got=failed (ngspice exit 1: ERROR, library file $PDK/libs.tech/ngspice/models/cornerRES.lib, section definition tt not found)
+ok   wrong-cap-section: sections=mos_tt,res_typ,tt expected=failed got=failed (ngspice exit 1: ERROR, library file $PDK/libs.tech/ngspice/models/cornerCAP.lib, section definition tt not found)
