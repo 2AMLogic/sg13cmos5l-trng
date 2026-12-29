@@ -89,3 +89,23 @@ Metal fill: the PDK's filler fills only inside a seal ring and leaves Metal2
 and Metal3 under the 35 % density minimum, so the runner first fills those two
 with `klt fill` (`par/fill-rules-*.json`), then runs the PDK filler with a
 temporary ring.
+
+## Delay-annotated simulation
+
+```sh
+source .cache/env.sh
+python3 flow/sdf/run.py          # about 20 minutes; iverilog 13, openroad, uvx
+```
+
+`sdf/run.py` writes SDF for the slow and fast corners from the newest
+place-and-route record's DEF and SPEF, runs the digital bench on that routed
+netlist with `klt functional-verification` (`timing_checks` on), runs a
+too-short-clock control, and writes a new directory under `sdf/records/` only
+if all of that goes as it should. `record.md` there says how many timing checks
+were evaluated, which delay entries Icarus could not apply, and which cases the
+netlist cannot drive. A new place-and-route record needs a new one of these.
+
+It differs from sg13g2-trng's `flow/par/sdf_sim.py` in evaluating timing checks,
+and in working around the pinned klt three times: the simulator reads the cell
+models without their comment lines; negative hold and removal limits are raised
+to 0; and evaluated checks are counted from the monitor log (klayout-tools#12080).

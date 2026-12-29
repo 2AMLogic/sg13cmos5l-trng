@@ -1,7 +1,7 @@
 # rtl
 
 Verilog sources, copied unchanged from
-[sg13g2-trng](https://github.com/2AMLogic/sg13g2-trng/tree/ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1/rtl).
+[sg13g2-trng](https://github.com/2AMLogic/sg13g2-trng/tree/2a336c4204adcde15fb93da70fcb34f1198edac3/rtl).
 Do not edit them here: fix a defect there, then move the pin in
 `verification/upstream.json`. `python3 verification/check_upstream.py` fails on
 any difference.
