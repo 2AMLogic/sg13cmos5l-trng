@@ -220,6 +220,8 @@ def flow(tools: Tools, out: Path, commit: str) -> None:
     require(rows["status"] == "pass", f"rows: {rows}")
     reports["layers"] = layers = json.loads(tools.layout("layers", final))
     require(not layers["absent_layers_drawn"], f"layers: {layers}")
+    require(not any(f["width_violations"] or f["space_violations"] for f in layers["fill"].values()),
+            f"fill geometry: {layers['fill']}")
 
     print("DRC ...", flush=True)
     reports["drc-klt"] = drc = tools.klt("drc", str(final), "--deck", "sg13cmos5l")
@@ -360,6 +362,10 @@ def summary(run_id: str, commit: str, r: dict) -> str:
         "- LVS of the filled stream against the as-built netlist: signals `match`, power and ground `match`",
         "  (standard cells as black boxes; transistors inside them are not compared).",
         "- DRC of the filled stream: `klt` deck clean; PDK deck (maximum rule set, density, antenna) passes.",
+        "- Fill is at least 1.0 um wide with 0.42 um between shapes (TopMetal1: 5.0 and 3.0 um), measured",
+        "  by `layout_tools.py` because the PDK deck has no rule for either (`layers.json`). The PDK's",
+        "  rule-value file also lists `MFil_b` = 0.6 um, which no rule in its deck reads and which this",
+        "  fill does **not** meet on Metal2 and Metal3 (0.42 um gaps).",
         f"- The as-built netlist passes {len(r['netlist-sim']['cases_run'])} bench cases at zero delay.",
         "",
         "## Negative controls (`controls.json`)",

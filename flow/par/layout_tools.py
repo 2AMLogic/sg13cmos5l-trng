@@ -121,7 +121,31 @@ def check_layers(gds: str) -> dict:
     return {
         "metals_and_vias_drawn": [n for n, ld in {**METALS, **{v[0]: v[1] for v in VIAS}}.items() if drawn(ld)],
         "absent_layers_drawn": [n for n, ld in ABSENT.items() if drawn(ld)],
+        "fill": check_fill(layout),
     }
+
+
+def check_fill(layout: kdb.Layout) -> dict:
+    """Width and spacing of the metal fill (datatype 22), which the PDK deck only partly checks.
+
+    Its filler table has no minimum width or filler-to-filler spacing rule.
+    The values here are the smallest the PDK's filler macro draws or allows:
+    1.0 and 0.42 um on the thin metals, 5.0 and 3.0 um on TopMetal1.
+    """
+    top = layout.top_cell()
+    out = {}
+    for name, (layer, _) in METALS.items():
+        width, space = (5.0, 3.0) if name == "TopMetal1" else (1.0, 0.42)
+        index = layout.find_layer(layer, 22)
+        region = kdb.Region() if index is None else kdb.Region(top.begin_shapes_rec(index)).merged()
+        out[name] = {
+            "shapes": region.count(),
+            "min_width_um": width,
+            "width_violations": region.width_check(round(width / layout.dbu)).count(),
+            "min_space_um": space,
+            "space_violations": region.space_check(round(space / layout.dbu)).count(),
+        }
+    return out
 
 
 def seal(mode: str, source: str, target: str) -> None:
