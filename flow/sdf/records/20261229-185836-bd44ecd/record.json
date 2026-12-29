@@ -1,0 +1,304 @@
+{
+  "commit": "bd44ecdd55847d4c99791279ac447b1b4dc58a17",
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@06e558f074904665748c3c4c62f544a0a5dba083",
+  "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "par_record": "20261229-021601-6ac3c36",
+  "sha256": {
+    "flow/sdf/run.py": "6b3236ef40127a90db315153d0e14e01379104840e8bbfceaf6b18a7cc908907",
+    "flow/par/records/20261229-021601-6ac3c36/trng_digital.v": "b0142ebc45665cf911d1008d9096e2940e49a5d234b806adb77be5169fc987b9",
+    "flow/par/records/20261229-021601-6ac3c36/trng_digital.def": "1b408092baf790c13808d19ab564fe432126d69466010e090e611c7963539643",
+    "flow/par/records/20261229-021601-6ac3c36/trng_digital_route.spef": "30c6c49d640d16d53905c23df99c9dc641813e578b14b1e984fdbdff15d82618",
+    "verification/digital/trng_digital_bench.v": "2cbe09dd575da5b7cef31aa9c4e0c765569a3defd592372add1ff48e5c3f2167",
+    "verification/digital/test_digital.py": "77b38600f5d6c798f0c0983b93bb728af5a5611196ef8ff4ccd2dec1d610168b",
+    "verification/digital/digital_cases.py": "ab15a2d3510dc537477039b1f37dcce5e05b7c5a84aa4488d166bb5516892df4",
+    "verification/digital_model.py": "85ecd097b76a6fd64f1549fa66bee9dae27ef41c6d33793886a2c418728448cb",
+    "verification/conditioner_model.py": "66413661a138ae0452834b6aad1c6333a117df50850cffe208e67981b6d4c1a7",
+    "verification/health_model.py": "a58f2c20e3b4daac7c059deef86d804599aeabd9fd1e14e4b2e0b5bfba57ff0a",
+    "layout/toolchain.json": "96edae3bedd3b035ca83ab36fe4453f2bc76f753bfc395226e8aecfe550b2df3",
+    "sim/pdk.json": "74f166fec67376f6b48e02adc0ed7c7c46e8806458b77847485ceee55207dfc3"
+  },
+  "cases": [
+    "test_a_trip_takes_priority_over_a_coincident_clear",
+    "test_each_ring_liveness_rct_trips_at_its_own_cutoff",
+    "test_enabled_clear_fault_on_a_ready_edge_transfers_nothing",
+    "test_first_trip_on_a_ready_edge_transfers_nothing",
+    "test_long_random_stream_matches_the_model",
+    "test_random_stimulus_matches_the_model_cycle_by_cycle",
+    "test_rct_and_apt_trip_at_their_cutoffs",
+    "test_retrip_on_the_last_rerun_sample_latches_fault",
+    "test_single_transient_trip_recovers_into_a_fresh_word",
+    "test_test_req_acceptance_rules",
+    "test_test_req_on_a_ready_edge_transfers_nothing"
+  ],
+  "not_applicable": {
+    "test_block_fault_acceptance_trace": "its retrip lands inside the re-run only on a ring with C_LIVE < L; C_LIVE (1076, 1076, 1076), L 1076",
+    "test_raw_tap_is_never_gated": "it holds a ring from re-run sample 5 and needs the trip before the re-run of L = 1076 samples passes; the shortest C_LIVE is 1076"
+  },
+  "corners": {
+    "slow": {
+      "corner": "slow_1p08V_125C",
+      "delays": "max",
+      "cases_passed": 11,
+      "declared": 1926,
+      "evaluated": 1866,
+      "evaluated_as_klt_reports": 1438,
+      "unevaluated": {
+        "events_never_seen": 60
+      },
+      "violated": 0,
+      "limits_raised_to_zero": 642,
+      "delay_entries": {
+        "IOPATH": 2932,
+        "INTERCONNECT": 2527
+      },
+      "dropped": {
+        "iopath_cond_expression": {
+          "count": 656,
+          "reason": "Icarus Verilog's SDF parser accepts only a bare signal or a simple equality as a conditional-path condition; an operator expression (e.g. '(COND ~CLK&~D&SETN (IOPATH ...))', OpenSTA's write_sdf shape for state-dependent arcs) is 'Invalid/malformed COND' and aborts the whole annotation. Those COND-wrapped IOPATH entries were removed before annotation and counted here, and 'arcs' names every affected cell arc. The cell's unconditional arcs are kept, but the state-dependent delay detail of the dropped arcs is NOT represented in this run. A dropped arc with no unconditional IOPATH on the same from/to in the same cell would run with no delay, so the run is refused before the build (issue #9513) and a refusal's 'count' and 'arcs' cover only those arcs. Simple 'COND D' / 'COND D==1'b1' and CONDELSE entries stay in the SDF, counted as 'iopath_cond_unsupported'",
+          "arcs": [
+            {
+              "celltype": "sg13cmos5l_a21o_1",
+              "from": "B1",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13cmos5l_a21oi_1",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_a22oi_1",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_a22oi_1",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_a22oi_1",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_a22oi_1",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_mux2_1",
+              "from": "S",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13cmos5l_o21ai_1",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_xnor2_1",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_xnor2_1",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_xor2_1",
+              "from": "A",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13cmos5l_xor2_1",
+              "from": "B",
+              "to": "X"
+            }
+          ]
+        },
+        "iopath_cond_unsupported": {
+          "count": 18,
+          "reason": "Icarus Verilog applies no COND-wrapped IOPATH entry. A simple condition (e.g. '(COND D (IOPATH ...))' or '(COND D==1'b1 ...)') and CONDELSE parse, but the simulator discards the entry unannotated ('COND not supported.' / 'CONDELSE not supported.', printed only under 'vvp -sdf-warn', which this run passes). Those entries were left in the SDF and counted here, and 'arcs' names every affected cell arc. Each listed arc still carries the delay of the unconditional IOPATH on the same from/to in the same cell, because an arc with none is refused before the build (issue #9513); only the state-dependent delay detail of the conditional entries is not represented in this run",
+          "arcs": [
+            {
+              "celltype": "sg13cmos5l_a21o_1",
+              "from": "A1",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13cmos5l_a21o_1",
+              "from": "A2",
+              "to": "X"
+            }
+          ]
+        },
+        "zero_delay_alias_port_interconnect": {
+          "count": 2,
+          "reason": "Icarus Verilog cannot insert an intermodpath onto a top-level port bit the gate-level netlist drives through a Verilog 'assign' alias (the shape a P&R backend produces for a constant/tie-cell-driven output: 'assign uio_oe[0] = net0;'), so every INTERCONNECT entry with such a destination fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same destination is left in place and still fails loudly"
+        },
+        "zero_delay_bus_port_source_interconnect": {
+          "count": 3,
+          "reason": "Icarus Verilog can fail to insert an intermodpath for an INTERCONNECT entry whose source is a bit-selected top-level input port -- such an entry fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same source is left in place and still fails loudly"
+        },
+        "zero_delay_internal_bus_net_interconnect": {
+          "count": 512,
+          "reason": "Icarus Verilog fails to insert an intermodpath for EVERY INTERCONNECT entry that runs across a bit-select of an internal wire -- both endpoints are ordinary instance pins, and the entry's text is byte-identical to an entry on a scalar net that annotates cleanly, so the decision is made from the netlist the run already compiles (measured live on Icarus 13.0, issue #6075: 0-of-N entries applied at any fanout, unlike a top-level port bit's last-declared-survivor rule). Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same net is left in place and still fails loudly"
+        }
+      },
+      "annotated_entries": 4268,
+      "annotated_share_pct": 78.18281736581791
+    },
+    "fast": {
+      "corner": "fast_1p32V_m40C",
+      "delays": "min",
+      "cases_passed": 11,
+      "declared": 1926,
+      "evaluated": 1869,
+      "evaluated_as_klt_reports": 1441,
+      "unevaluated": {
+        "events_never_seen": 57
+      },
+      "violated": 0,
+      "limits_raised_to_zero": 642,
+      "delay_entries": {
+        "IOPATH": 2932,
+        "INTERCONNECT": 2527
+      },
+      "dropped": {
+        "iopath_cond_expression": {
+          "count": 656,
+          "reason": "Icarus Verilog's SDF parser accepts only a bare signal or a simple equality as a conditional-path condition; an operator expression (e.g. '(COND ~CLK&~D&SETN (IOPATH ...))', OpenSTA's write_sdf shape for state-dependent arcs) is 'Invalid/malformed COND' and aborts the whole annotation. Those COND-wrapped IOPATH entries were removed before annotation and counted here, and 'arcs' names every affected cell arc. The cell's unconditional arcs are kept, but the state-dependent delay detail of the dropped arcs is NOT represented in this run. A dropped arc with no unconditional IOPATH on the same from/to in the same cell would run with no delay, so the run is refused before the build (issue #9513) and a refusal's 'count' and 'arcs' cover only those arcs. Simple 'COND D' / 'COND D==1'b1' and CONDELSE entries stay in the SDF, counted as 'iopath_cond_unsupported'",
+          "arcs": [
+            {
+              "celltype": "sg13cmos5l_a21o_1",
+              "from": "B1",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13cmos5l_a21oi_1",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_a22oi_1",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_a22oi_1",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_a22oi_1",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_a22oi_1",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_mux2_1",
+              "from": "S",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13cmos5l_o21ai_1",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_xnor2_1",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_xnor2_1",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "sg13cmos5l_xor2_1",
+              "from": "A",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13cmos5l_xor2_1",
+              "from": "B",
+              "to": "X"
+            }
+          ]
+        },
+        "iopath_cond_unsupported": {
+          "count": 18,
+          "reason": "Icarus Verilog applies no COND-wrapped IOPATH entry. A simple condition (e.g. '(COND D (IOPATH ...))' or '(COND D==1'b1 ...)') and CONDELSE parse, but the simulator discards the entry unannotated ('COND not supported.' / 'CONDELSE not supported.', printed only under 'vvp -sdf-warn', which this run passes). Those entries were left in the SDF and counted here, and 'arcs' names every affected cell arc. Each listed arc still carries the delay of the unconditional IOPATH on the same from/to in the same cell, because an arc with none is refused before the build (issue #9513); only the state-dependent delay detail of the conditional entries is not represented in this run",
+          "arcs": [
+            {
+              "celltype": "sg13cmos5l_a21o_1",
+              "from": "A1",
+              "to": "X"
+            },
+            {
+              "celltype": "sg13cmos5l_a21o_1",
+              "from": "A2",
+              "to": "X"
+            }
+          ]
+        },
+        "zero_delay_alias_port_interconnect": {
+          "count": 2,
+          "reason": "Icarus Verilog cannot insert an intermodpath onto a top-level port bit the gate-level netlist drives through a Verilog 'assign' alias (the shape a P&R backend produces for a constant/tie-cell-driven output: 'assign uio_oe[0] = net0;'), so every INTERCONNECT entry with such a destination fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same destination is left in place and still fails loudly"
+        },
+        "zero_delay_bus_port_source_interconnect": {
+          "count": 3,
+          "reason": "Icarus Verilog can fail to insert an intermodpath for an INTERCONNECT entry whose source is a bit-selected top-level input port -- such an entry fails with 'Could not find intermodpath!'. Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same source is left in place and still fails loudly"
+        },
+        "zero_delay_internal_bus_net_interconnect": {
+          "count": 512,
+          "reason": "Icarus Verilog fails to insert an intermodpath for EVERY INTERCONNECT entry that runs across a bit-select of an internal wire -- both endpoints are ordinary instance pins, and the entry's text is byte-identical to an entry on a scalar net that annotates cleanly, so the decision is made from the netlist the run already compiles (measured live on Icarus 13.0, issue #6075: 0-of-N entries applied at any fanout, unlike a top-level port bit's last-declared-survivor rule). Entries whose every min:typ:max delay value is zero model no delay at any corner, so they are removed before annotation and counted here instead of failing the run -- a non-zero-delay entry on the same net is left in place and still fails loudly"
+        }
+      },
+      "annotated_entries": 4268,
+      "annotated_share_pct": 78.18281736581791
+    }
+  },
+  "control": {
+    "clock_ns": 3,
+    "cases": [
+      "test_first_trip_on_a_ready_edge_transfers_nothing",
+      "test_single_transient_trip_recovers_into_a_fresh_word",
+      "test_test_req_on_a_ready_edge_transfers_nothing"
+    ],
+    "with_sdf": {
+      "statuses": {
+        "test_first_trip_on_a_ready_edge_transfers_nothing": "failed",
+        "test_single_transient_trip_recovers_into_a_fresh_word": "failed",
+        "test_test_req_on_a_ready_edge_transfers_nothing": "failed",
+        "sdf_timing_checks": "failed"
+      },
+      "violated": 26
+    },
+    "without_sdf": {
+      "statuses": {
+        "test_first_trip_on_a_ready_edge_transfers_nothing": "passed",
+        "test_single_transient_trip_recovers_into_a_fresh_word": "passed",
+        "test_test_req_on_a_ready_edge_transfers_nothing": "passed"
+      }
+    }
+  },
+  "files_sha256": {
+    "control-sdf.json": "98609ecc4523fc2473c00959b278396a763a4c606f1ca08581e23f69c02a95df",
+    "control-zero-delay.json": "bfcf3695eb2851613f99367d85ac0fea5031564e87074d8e705eac1a3a3f276b",
+    "sim-fast.json": "74514aca21028439ff46d33f665d2dc2777e991e6aade8e7dabf536dd0d52912",
+    "sim-slow.json": "813ee02025f3ccecfbf88dad48212a84139f2f2ce0b5081e848238c4b70ee474",
+    "sta.json": "d43ebbae191bd2272ed201af2c1ff794965f9ed83b1ab06f0776e34babf53eb5",
+    "timing-checks-fast.log": "23a065974d7fc5c0cb48be879cb33f22db1cfff711c9d3b3e59f1dae4984b964",
+    "timing-checks-slow.log": "27dcf98a31e6be4f7eb524e14a5aa9f02091e09128550ed46734b065bfc93a07",
+    "trng_digital.fast_1p32V_m40C.sdf": "ed10917fc334ec017b3d615ae4758b368d7af238c449dee6617712d99884e334",
+    "trng_digital.slow_1p08V_125C.sdf": "23e7eb8b1f335d2376a8f4100f90ed293126ddefcc80a1b3963fba8f1b7b9a7c"
+  }
+}
