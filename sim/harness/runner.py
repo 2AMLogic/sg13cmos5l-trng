@@ -628,10 +628,6 @@ class StagedDeck:
     seed: int | None = None
 
     @property
-    def measure_names(self) -> tuple[str, ...]:
-        return tuple(self.tb.measure)
-
-    @property
     def refs(self) -> dict:
         return {
             "deck": self.deck_path.name, "log": self.log_path.name,

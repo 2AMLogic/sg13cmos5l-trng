@@ -49,7 +49,6 @@ record per run is written under `jitter-energy/records/`. All results are
 
 ```bash
 python3 -m sim.harness.sampler_aperture                     # the bench, recorded
-python3 -m sim.harness.sampler_aperture --mismatch --draws 8  # seeded mismatch draws, recorded
 python3 -m sim.harness.sampler_aperture --no-write --skip-jitter --tuples nominal  # explore
 ```
 
@@ -73,14 +72,19 @@ and records, at the three tuples of `jitter-energy`:
 - that the offset sweep stays inside half the loaded ring's period
   (`sweep_inside_half_period`) and above the neighbouring opposite edge as
   the sampler sees it (`sweep_clear_of_neighbouring_edge_<dir>`): the latch
-  closes `h` past the clock pin's crossing, and a probe below `-(T_0 / 2 - h)`
-  is decided by the next edge, which is why the grid ends at -100 ps.
+  closes some delay past the clock pin's crossing, so probes near `-T_0 / 2`
+  are decided by the next edge, which is why the grid ends at -100 ps. The
+  check estimates that delay as the first clean hold `h`; this is a screen, not
+  a proof, and an unbracketed window is still reported as not resolved.
 
-`--mismatch` runs the mismatch mode (sg13g2-trng issue #68): seeded draws of
-the sampler's 28 devices under the corner's `mos_*_mismatch` section, the ring
-held nominal, each window found by a bracketing search whose limit stays clear
-of the neighbouring edge. Its record states the draws per tuple and how many
-searches resolved and how many reached the limit.
+The mismatch mode (`--mismatch`, sg13g2-trng issue #68) is imported but **not
+yet configured**: `bench.json` has no `mismatch` section, so the flag is inert
+and the run stops with an error saying so. Its configuration lands with the
+nominal record that gives it its control windows. Once configured, it makes
+seeded draws of the sampler's 28 devices under the corner's `mos_*_mismatch`
+section, holds the ring nominal, and finds each window by a bracketing search
+whose limit stays clear of the neighbouring edge; its record states the draws per
+tuple and how many searches resolved and how many reached the limit.
 
 Multi-deck phases go to the fleet as `klt sim` requests; pass
 `--max-workers 2` and let `--capacity-wait-s` (600 s by default) wait out a

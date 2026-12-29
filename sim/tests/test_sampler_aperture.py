@@ -514,7 +514,7 @@ def test_the_fleet_stages_the_seed_with_the_deck(tmp_path):
     (tmp_path / "t.sp").write_text("* empty\n")
     point = corners.PvtPoint(corners.CORNERS["tt"], 25.0, 1.2, sample_seed=68001)
     staged = runner.stage_point(tb, _pdk(tmp_path), point, tmp_path / "w", seed=68001)
-    assert staged.seed == 68001 and staged.measure_names == ("m",)
+    assert staged.seed == 68001
     assert ".options seed=68001 seedinfo" in staged.deck_path.read_text()
     job = je.DeckJob("trial", tb, point, ("wave.txt",), je.Tuple("nominal", "tt", 25.0, 1.2, 1e-7))
     assert je.job_seed(job) is None

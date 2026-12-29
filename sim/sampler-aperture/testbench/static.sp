@@ -1,8 +1,8 @@
 * sim/sampler-aperture :: static stimulus -- the sampler cell alone with its
+* data pin and clock held, for the cell's leakage
 *
 * Imported from 2AMLogic/sg13g2-trng sim/sampler-aperture/testbench/static.sp
 * at ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1, unchanged apart from this note.
-* data pin and clock held, for the cell's leakage
 *
 * The design netlist (design/sampler/sampler.sp) is injected ahead of this
 * fragment by sim.harness.sampler_aperture; the harness owns models, .temp and

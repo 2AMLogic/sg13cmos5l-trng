@@ -64,7 +64,9 @@ local-mismatch draws of the sampler's devices, each searched for its window
 by bracketing (:mod:`sim.harness.sampler_mismatch`).  It shares this module's
 decks, waveform readers and resolution criterion; ``MismatchConfig``
 (``bench.json``'s ``mismatch`` section) is its configuration, and its record
-states the number of draws and how many searches reached the limit.
+states the number of draws and how many searches reached the limit.  This
+repo's ``bench.json`` has no such section yet, so the mode refuses to run; it
+lands with the nominal record that gives it its control windows.
 
 Noise-free transient SPICE has no thermal noise to widen a metastable
 window: the window measured here is the cell's geometric one (the data
@@ -2097,7 +2099,9 @@ def neighbour_edge_check(bench: Bench, t0_s: float, direction: str, aperture: di
     hold), and the ring moves on meanwhile: a probe whose clock crosses
     ``h`` before the next opposite edge is decided by that edge, not by the
     one swept.  So the grid must end at least one coarse step above
-    ``-(T_0 / 2 - h)``.  A direction without a window has no ``h`` to state
+    ``-(T_0 / 2 - h)``.  The first clean hold only estimates the latch's delay,
+    and can understate it, so passing is a screen and does not show that every
+    probe was decided by the swept edge.  A direction without a window has no ``h`` to state
     and is not judged here."""
     lo, step = bench.sweep["lo_s"], bench.sweep["coarse_step_s"]
     if aperture is None:
@@ -2114,12 +2118,13 @@ def neighbour_edge_check(bench: Bench, t0_s: float, direction: str, aperture: di
         "pass": passed,
         "detail": (
             f"{direction}: the sweep ends at {_ps(lo, 0)}, {_ps(lo - boundary, 1)} above the "
-            f"neighbouring-edge boundary {_ps(boundary, 1)} = -(T_0 / 2 - h) with T_0 {_ps(t0_s, 1)} "
-            f"and the latch's delay past the clock pin h = {_ps(h, 1)} (the first clean hold)"
+            f"estimated neighbouring-edge boundary {_ps(boundary, 1)} = -(T_0 / 2 - h) with T_0 {_ps(t0_s, 1)} "
+            f"and h = {_ps(h, 1)} (the first clean hold, an estimate of the latch's delay past the "
+            f"clock pin; a screen, not proof that every probe saw the swept edge)"
             if passed
             else f"{direction}: the sweep ends at {_ps(lo, 0)}, inside {_ps(boundary + step, 1)}, "
             f"one coarse step above the neighbouring-edge boundary {_ps(boundary, 1)} = -(T_0 / 2 - h) "
-            f"with h = {_ps(h, 1)}: the lowest offsets are decided by the next opposite edge"
+            f"with h = {_ps(h, 1)}: the lowest offsets may be decided by the next opposite edge"
         ),
     }
 
@@ -2640,10 +2645,12 @@ def render_evidence(
         "the loaded ring's period (check `sweep_inside_half_period`): past `T_0 / 2` the "
         "sampling edge would be nearer another edge of the same kind than the one swept. "
         "It also ends above the neighbouring opposite edge as the sampler sees it (check "
-        "`sweep_clear_of_neighbouring_edge_<dir>`): the latch closes `h` past the clock pin's "
-        "crossing (`h` = the window's first clean hold), so a probe below `-(T_0 / 2 - h)` "
-        "is decided by the next edge, not the swept one -- which a sparse probe at -150 and "
-        "-200 ps showed on this ring, and why the grid ends at -100 ps",
+        "`sweep_clear_of_neighbouring_edge_<dir>`): the latch closes some delay past the clock "
+        "pin's crossing, so a probe near `-T_0 / 2` is decided by the next edge, not the swept "
+        "one -- which a sparse probe at -150 and -200 ps showed on this ring, and why the grid "
+        "ends at -100 ps. The check estimates that delay as the window's first clean hold `h` "
+        "and places the boundary at `-(T_0 / 2 - h)`: a screen, not proof that every probe saw "
+        "the swept edge",
         f"- **Resolution criterion**: {CRITERION}.",
         f"- **Noise**: {NOISE_NOTE}",
         "- **Jitter load**: " + JITTER_NOTE,

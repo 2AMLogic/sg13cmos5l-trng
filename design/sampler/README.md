@@ -92,25 +92,28 @@ master tracks the ring with the clock parked.
 
 ## What the bench measures
 
-`sim/sampler-aperture/` drives the real five-stage ring (sg13g2-trng `design/starved-ring/`)
-into the cell, sweeps the ring edge's arrival against one clock edge for a
-rising and a falling data edge, and extracts, per fixed PVT tuple, the paired
-setup and hold times, the resolution window `A_s` and the loaded ring period
-`T₀`, then compares `T₀` with `2 · A_s · margin`. Its append-only records are
-under `sim/sampler-aperture/records/` of sg13g2-trng.
+`sim/sampler-aperture/` drives this repo's buffered three-stage ring
+`l050-3s-ob` (`design/starved-ring/`) into the cell, sweeps the ring edge's
+arrival against one clock edge for a rising and a falling data edge, and
+extracts, per fixed PVT tuple, the paired setup and hold times, the
+resolution window `A_s` and the loaded ring period `T₀`, then compares `T₀`
+with `2 · A_s · margin`. Its append-only records go under
+`sim/sampler-aperture/records/`; none is recorded in this repo yet.
 
 The clock pin is driven at the spec's slowest allowed input slew (1 ns,
 10–90 %). That slew is why the clock buffer has three stages: it is the
 worst case the boundary allows, and the cell has to work at it.
 
-The bench's **mismatch mode** (issue #68, `--mismatch`) measures how the
-local mismatch of these 28 minimum-size devices moves the window: seeded
-draws under the corner's `mos_*_mismatch` section, with the ring held at
-`mm_ok = 0` so the spread is the cell's alone, each window found by a
-bracketing search instead of the 100-deck sweep, against a mismatch-off
-control that must reproduce the record above and an `mm_ok = 0` negative
-control. Its records sit beside the nominal ones under
-`sim/sampler-aperture/records/` of sg13g2-trng.
+The bench's **mismatch mode** (issue #68, `--mismatch`) is **not yet
+configured in this repo**: `bench.json` has no `mismatch` section, so the
+flag is inert. The configuration lands with the nominal record that gives it
+its control windows. The mode is built to measure how the local mismatch of
+these 28 minimum-size devices moves the window: seeded draws under the
+corner's `mos_*_mismatch` section, with the ring held at `mm_ok = 0` so the
+spread is the cell's alone, each window found by a bracketing search instead
+of the 100-deck sweep, against a mismatch-off control that must reproduce
+the nominal record and an `mm_ok = 0` negative control. Its records will sit
+beside the nominal ones.
 
 ## Not decided here
 
@@ -135,7 +138,7 @@ reach of the shift is known only up to that grid.
 
 How those draws are followed is now decided in the bench
 ([issue #104](https://github.com/2AMLogic/sg13g2-trng/issues/104),
-[`https://github.com/2AMLogic/sg13g2-trng/blob/ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1/sim/harness/README.md`](../../https://github.com/2AMLogic/sg13g2-trng/blob/ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1/sim/harness/README.md)): a search whose grid
+[`https://github.com/2AMLogic/sg13g2-trng/blob/ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1/sim/harness/README.md`](https://github.com/2AMLogic/sg13g2-trng/blob/ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1/sim/harness/README.md)): a search whose grid
 holds no clean capture or no clean hold widens in that direction until it
 brackets or reaches the last admissible point. The limit leaves one
 opposite-edge slew between the clock and the nearer neighbouring crossing

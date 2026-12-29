@@ -1,8 +1,8 @@
 * sim/sampler-aperture :: data-pin load stimulus -- the sampler cell alone,
+* its data pin driven by the loaded ring node's edge rates
 *
 * Imported from 2AMLogic/sg13g2-trng sim/sampler-aperture/testbench/load.sp
 * at ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1, unchanged apart from this note.
-* its data pin driven by the loaded ring node's edge rates
 *
 * The design netlist (design/sampler/sampler.sp) is injected ahead of this
 * fragment by sim.harness.sampler_aperture; the harness owns models, .temp and
