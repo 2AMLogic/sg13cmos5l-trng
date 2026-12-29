@@ -15,11 +15,13 @@ related: "issue #1 (origin), #2 (PDK connection and smoke run), #3 (ring jitter,
 
 - 2026-12-28: Drafted as `proposed` by the Builder on issue #1. **It binds
   nothing yet.** Every row of `spec/target-spec.md` is a proposed target,
-  none is ratified and none is met: no schematic of the entropy source, no
-  RTL and no layout of this block exists. The only committed simulation
-  record, the PDK-connection smoke run
-  (`sim/ring-smoke/records/20261228-200404-ffe5017.md`), says of itself that
-  it supports no entropy, jitter or specification claim.
+  none is ratified and none is met. The PDK-connection smoke run
+  (`sim/ring-smoke/records/20261228-200404-ffe5017.md`) supports no entropy,
+  jitter or specification claim.
+- Issue #5 imported and synthesized the digital RTL. Its
+  [synthesis and bench record](../../flow/records/20261228-214144-2063363/record.md)
+  covers provisional parameters. The entropy-source schematic and composed
+  layout are pending.
 - Ratification is a merged PR. When the record is ready, the status is set
   to `RATIFIED` — or only the ratified rows are marked, for a partial
   ratification — in the ratifying PR before any review is requested
@@ -468,8 +470,7 @@ locked states require further evidence (spec open item 5).
 
 ### 11. Area — three budgets, no number
 
-AREA is **OPEN**. The draft left it open and this record does not fill it,
-because every input is a measurement that does not exist yet. The row traces
+AREA is **OPEN** pending area evidence for the final design. The row traces
 to three budgets, each with its assumptions and open entries stated in the
 spec's "Area budgets" table:
 
@@ -586,9 +587,9 @@ waits on a measurement on this pin.
 
 - **What**: adopt the sibling's proposal so the row has a value.
 - **Why rejected**: the sibling's own routed digital partition is
-  0.0469 mm², so the proposal is already contradicted by the only evidence
-  there is; here nothing is synthesized or routed and the analog part scales
-  with an unmeasured N. An unsourced value is `OPEN` by the issue's rule;
+  0.0469 mm², which exceeds its whole-block proposal. Here, the synthesis
+  record covers a provisional digital configuration. Routing is pending
+  and the analog part scales with an unmeasured N. The value stays `OPEN`;
   the superseding record that sets it will have #5 and #6 behind it.
 
 ### Relax TTFV to 151 µs now

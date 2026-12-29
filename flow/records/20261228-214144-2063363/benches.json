@@ -1,0 +1,90 @@
+{
+  "rtl_smoke": {
+    "fixture_consistent": "cutoffs match health_model.c_rct / c_apt",
+    "rtl_defaults_match_fixture": "RTL TRNG_HEALTH_* defaults equal the fixture",
+    "cocotb_bench": "4/4 cocotb tests passed",
+    "conditioner_bench": "8/8 cocotb tests passed",
+    "digital_bench": "13/13 cocotb tests passed",
+    "digital_small_bench": "13/13 cocotb tests passed",
+    "conditioner_negative_control": "wrong_polynomial: mismatch at randomized block 0 (RTL 0x591BD0DE, model 0x7B4015EC); no_state_clear: mismatch at randomized block 1 (RTL 0xF1D0B1AA, model 0x582F1703)",
+    "digital_negative_control": "retrip_off_by_one: test_retrip_on_the_last_rerun_sample_latches_fault failed at retrip_last_sample; no_first_trip_flush: test_first_trip_on_a_ready_edge_transfers_nothing failed at trip_edge_data_valid; retrip_does_not_latch: test_block_fault_acceptance_trace failed at retrip_latches"
+  },
+  "health_test_faults": {
+    "fixture_rct_disabled": {
+      "case": "test_stuck_at_stream_trips_rct_at_the_configured_boundary",
+      "failed": [
+        "test_fault_is_sticky_until_reset",
+        "test_stuck_at_stream_trips_rct_at_the_configured_boundary"
+      ],
+      "caught": true
+    },
+    "fixture_apt_disabled": {
+      "case": "test_biased_stream_trips_apt_inside_the_window_without_rct",
+      "failed": [
+        "test_biased_stream_trips_apt_inside_the_window_without_rct"
+      ],
+      "caught": true
+    },
+    "digital_rct_disabled": {
+      "case": "test_rct_and_apt_trip_at_their_cutoffs",
+      "failed": [
+        "test_a_trip_takes_priority_over_a_coincident_clear",
+        "test_block_fault_acceptance_trace",
+        "test_first_trip_on_a_ready_edge_transfers_nothing",
+        "test_long_random_stream_matches_the_model",
+        "test_random_stimulus_matches_the_model_cycle_by_cycle",
+        "test_raw_tap_is_never_gated",
+        "test_rct_and_apt_trip_at_their_cutoffs",
+        "test_retrip_on_the_last_rerun_sample_latches_fault",
+        "test_single_transient_trip_recovers_into_a_fresh_word",
+        "test_test_req_acceptance_rules"
+      ],
+      "caught": true
+    },
+    "digital_apt_disabled": {
+      "case": "test_rct_and_apt_trip_at_their_cutoffs",
+      "failed": [
+        "test_rct_and_apt_trip_at_their_cutoffs"
+      ],
+      "caught": true
+    },
+    "digital_liveness_disabled": {
+      "case": "test_each_ring_liveness_rct_trips_at_its_own_cutoff",
+      "failed": [
+        "test_block_fault_acceptance_trace",
+        "test_each_ring_liveness_rct_trips_at_its_own_cutoff",
+        "test_long_random_stream_matches_the_model",
+        "test_random_stimulus_matches_the_model_cycle_by_cycle",
+        "test_raw_tap_is_never_gated",
+        "test_retrip_on_the_last_rerun_sample_latches_fault"
+      ],
+      "caught": true
+    }
+  },
+  "netlist": {
+    "status": "pass",
+    "cases_run": [
+      "test_a_trip_takes_priority_over_a_coincident_clear",
+      "test_each_ring_liveness_rct_trips_at_its_own_cutoff",
+      "test_enabled_clear_fault_on_a_ready_edge_transfers_nothing",
+      "test_first_trip_on_a_ready_edge_transfers_nothing",
+      "test_long_random_stream_matches_the_model",
+      "test_random_stimulus_matches_the_model_cycle_by_cycle",
+      "test_rct_and_apt_trip_at_their_cutoffs",
+      "test_retrip_on_the_last_rerun_sample_latches_fault",
+      "test_single_transient_trip_recovers_into_a_fresh_word",
+      "test_test_req_acceptance_rules",
+      "test_test_req_on_a_ready_edge_transfers_nothing"
+    ],
+    "failed": [],
+    "not_applicable": {
+      "test_block_fault_acceptance_trace": "its retrip lands inside the re-run only on a ring with C_LIVE < L; C_LIVE (1076, 1076, 1076), L 1076",
+      "test_raw_tap_is_never_gated": "it holds a ring from re-run sample 5 and needs the trip before the re-run of L = 1076 samples passes; the shortest C_LIVE is 1076"
+    },
+    "control": {
+      "edit": "D of the `fault` flip-flop tied to 0",
+      "case": "test_retrip_on_the_last_rerun_sample_latches_fault",
+      "caught": true
+    }
+  }
+}

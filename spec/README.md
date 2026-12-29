@@ -11,9 +11,11 @@ operator's ratification attach to its PR head.
   corner matrix; the physical entropy model and sizing law; the health-test
   formulas with the assumptions every cutoff traces to; the time-to-first-word
   budget (which finds the draft bound missed by five clocks at the provisional
-  qualification length); and the area budgets. No row is met — no schematic
-  of the entropy source, no RTL and no layout of this block exists. The
-  README's target table is kept identical to the row table; CI checks that.
+  qualification length); and the area budgets. No row is met. The imported
+  digital partition has a [synthesis and bench record](../flow/records/20261228-214144-2063363/record.md)
+  for provisional parameters. The entropy-source schematic and composed
+  layout are pending. CI checks that the README's target table matches the
+  row table.
 - [`decision-records/DR-0001-target-spec.md`](decision-records/DR-0001-target-spec.md)
   — the first decision record (`proposed`): the basis for N, the raw entropy
   assumption and the per-ring liveness assumption behind every health-test

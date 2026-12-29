@@ -1,0 +1,2036 @@
+{
+  "edit": "first sg13cmos5l_nor2_1 becomes nand2_1",
+  "report": {
+    "schema_version": 1,
+    "engine": "yosys-sequential",
+    "engine_version": "0.67+post",
+    "yosys_binary": "~/.local/bin/yosys",
+    "sim_backend": "iverilog",
+    "status": "inconclusive",
+    "gold": {
+      "top": "trng_digital",
+      "sources": [
+        "./rtl/trng_digital.v",
+        "./rtl/trng_conditioner.v",
+        "./rtl/trng_health_test.v"
+      ],
+      "liberty": null,
+      "parameters": {},
+      "defines": {}
+    },
+    "gate": {
+      "top": "trng_digital",
+      "sources": [
+        "./flow/build/planted.v"
+      ],
+      "liberty": "./pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib",
+      "parameters": {},
+      "defines": {}
+    },
+    "port_map": null,
+    "timeout_s": 600,
+    "elapsed_s": 28.096,
+    "induction_depth": 4,
+    "counterexample": {
+      "cycles": [
+        {
+          "time": 1,
+          "inputs": {
+            "clk": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "rst_n": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "enable": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "clear_fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "test_req": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "raw_in": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "ring_in": {
+              "bin": "100",
+              "width": 3,
+              "value": 4
+            },
+            "data_ready": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            }
+          },
+          "gold_outputs": {
+            "raw_bit": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "raw_valid": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "data": {
+              "bin": "00000000000000000000000000000000",
+              "width": 32,
+              "value": 0
+            },
+            "data_valid": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault_src": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "trip_count": {
+              "bin": "0000000000000000",
+              "width": 16,
+              "value": 0
+            }
+          },
+          "gate_outputs": {
+            "raw_bit": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "raw_valid": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "data": {
+              "bin": "00000000000000000000000000000000",
+              "width": 32,
+              "value": 0
+            },
+            "data_valid": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault_src": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "trip_count": {
+              "bin": "0000000000000000",
+              "width": 16,
+              "value": 0
+            }
+          },
+          "diverging_outputs": []
+        },
+        {
+          "time": 2,
+          "inputs": {
+            "clk": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "rst_n": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "enable": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "clear_fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "test_req": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "raw_in": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "ring_in": {
+              "bin": "110",
+              "width": 3,
+              "value": 6
+            },
+            "data_ready": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            }
+          },
+          "gold_outputs": {
+            "raw_bit": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "raw_valid": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "data": {
+              "bin": "00000000000000000000000000000000",
+              "width": 32,
+              "value": 0
+            },
+            "data_valid": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault_src": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "trip_count": {
+              "bin": "0000000000000000",
+              "width": 16,
+              "value": 0
+            }
+          },
+          "gate_outputs": {
+            "raw_bit": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "raw_valid": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "data": {
+              "bin": "00000000000000000000000000000000",
+              "width": 32,
+              "value": 0
+            },
+            "data_valid": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault_src": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "trip_count": {
+              "bin": "0000000000000000",
+              "width": 16,
+              "value": 0
+            }
+          },
+          "diverging_outputs": []
+        },
+        {
+          "time": 3,
+          "inputs": {
+            "clk": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "rst_n": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "enable": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "clear_fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "test_req": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "raw_in": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "ring_in": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "data_ready": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            }
+          },
+          "gold_outputs": {
+            "raw_bit": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "raw_valid": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "data": {
+              "bin": "00000000000000000000000000000000",
+              "width": 32,
+              "value": 0
+            },
+            "data_valid": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault_src": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "trip_count": {
+              "bin": "0000000000000000",
+              "width": 16,
+              "value": 0
+            }
+          },
+          "gate_outputs": {
+            "raw_bit": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "raw_valid": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "data": {
+              "bin": "00000000000000000000000000000000",
+              "width": 32,
+              "value": 0
+            },
+            "data_valid": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault_src": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "trip_count": {
+              "bin": "0000000000000000",
+              "width": 16,
+              "value": 0
+            }
+          },
+          "diverging_outputs": []
+        },
+        {
+          "time": 4,
+          "inputs": {
+            "clk": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "rst_n": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "enable": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "clear_fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "test_req": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "raw_in": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "ring_in": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "data_ready": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            }
+          },
+          "gold_outputs": {
+            "raw_bit": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "raw_valid": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "data": {
+              "bin": "00000000000000000000000000000000",
+              "width": 32,
+              "value": 0
+            },
+            "data_valid": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault_src": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "trip_count": {
+              "bin": "0000000000000000",
+              "width": 16,
+              "value": 0
+            }
+          },
+          "gate_outputs": {
+            "raw_bit": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "raw_valid": {
+              "bin": "1",
+              "width": 1,
+              "value": 1
+            },
+            "data": {
+              "bin": "00000000000000000000000000000000",
+              "width": 32,
+              "value": 0
+            },
+            "data_valid": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault": {
+              "bin": "0",
+              "width": 1,
+              "value": 0
+            },
+            "fault_src": {
+              "bin": "000",
+              "width": 3,
+              "value": 0
+            },
+            "trip_count": {
+              "bin": "0000000000000000",
+              "width": 16,
+              "value": 0
+            }
+          },
+          "diverging_outputs": []
+        }
+      ],
+      "diverging_outputs": [],
+      "first_diverging_cycle": null,
+      "confirmed_by_simulation": false,
+      "simulation": {
+        "engine": "icarus",
+        "engine_version": "13.0",
+        "four_state": true,
+        "cycles": [
+          {
+            "time": 1,
+            "gold_outputs": {
+              "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "data_valid": "x",
+              "fault": "x",
+              "fault_src": "xxx",
+              "raw_bit": "x",
+              "raw_valid": "1",
+              "trip_count": "xxxxxxxxxxxxxxxx"
+            },
+            "gate_outputs": {
+              "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "data_valid": "x",
+              "fault": "x",
+              "fault_src": "xxx",
+              "raw_bit": "x",
+              "raw_valid": "1",
+              "trip_count": "xxxxxxxxxxxxxxxx"
+            },
+            "diverging_outputs": []
+          },
+          {
+            "time": 2,
+            "gold_outputs": {
+              "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "data_valid": "x",
+              "fault": "x",
+              "fault_src": "xxx",
+              "raw_bit": "x",
+              "raw_valid": "1",
+              "trip_count": "xxxxxxxxxxxxxxxx"
+            },
+            "gate_outputs": {
+              "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "data_valid": "x",
+              "fault": "x",
+              "fault_src": "xxx",
+              "raw_bit": "x",
+              "raw_valid": "1",
+              "trip_count": "xxxxxxxxxxxxxxxx"
+            },
+            "diverging_outputs": []
+          },
+          {
+            "time": 3,
+            "gold_outputs": {
+              "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "data_valid": "x",
+              "fault": "x",
+              "fault_src": "xxx",
+              "raw_bit": "x",
+              "raw_valid": "1",
+              "trip_count": "xxxxxxxxxxxxxxxx"
+            },
+            "gate_outputs": {
+              "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "data_valid": "x",
+              "fault": "x",
+              "fault_src": "xxx",
+              "raw_bit": "x",
+              "raw_valid": "1",
+              "trip_count": "xxxxxxxxxxxxxxxx"
+            },
+            "diverging_outputs": []
+          },
+          {
+            "time": 4,
+            "gold_outputs": {
+              "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "data_valid": "x",
+              "fault": "x",
+              "fault_src": "xxx",
+              "raw_bit": "1",
+              "raw_valid": "1",
+              "trip_count": "xxxxxxxxxxxxxxxx"
+            },
+            "gate_outputs": {
+              "data": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "data_valid": "x",
+              "fault": "x",
+              "fault_src": "xxx",
+              "raw_bit": "1",
+              "raw_valid": "1",
+              "trip_count": "xxxxxxxxxxxxxxxx"
+            },
+            "diverging_outputs": []
+          }
+        ],
+        "diverging_outputs": [],
+        "iverilog_binary": "~/.local/bin/iverilog",
+        "vvp_binary": "~/.local/bin/vvp"
+      },
+      "simulation_cross_check": null
+    },
+    "diagnostics": [
+      {
+        "severity": "info",
+        "code": "equiv_cutpoint_refinement",
+        "message": "stage 1 re-ran equiv_make 3x with 10 internal wire(s) blacklisted -- same-named gold/gate wires that could not be proven equivalent and so were dropped as cut points (no top-level port is ever dropped; see artifacts.stage1_blacklist_path for the exact list)"
+      },
+      {
+        "severity": "info",
+        "code": "equiv_transition_not_proven",
+        "message": "register-transition check not proven: found a state and input where compared bits differ: reg.u_conditioner.tail_valid[0].D -- not a mismatch verdict by itself; the bounded counterexample search (stage 2) decides"
+      },
+      {
+        "severity": "warning",
+        "code": "counterexample_not_reproduced",
+        "message": "re-running the solver's counterexample trace through the flattened netlists via iverilog/vvp did not reproduce a diverging output on any replayed cycle -- treat this counterexample with suspicion"
+      }
+    ],
+    "transition_check": {
+      "status": "not_proven",
+      "registers": {
+        "gold": 214,
+        "gate": 214,
+        "mapped": 214
+      },
+      "register_types": {
+        "$_DFF_PN0_": 214
+      },
+      "compared": {
+        "output_bits": 55,
+        "register_input_bits": 642
+      },
+      "mapping": [
+        {
+          "names": [
+            "apt_index[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_index[9]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_matches[9]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "apt_ref[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[0]",
+            "u_conditioner.data[0]",
+            "u_conditioner.head_word[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[10]",
+            "u_conditioner.data[10]",
+            "u_conditioner.head_word[10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[11]",
+            "u_conditioner.data[11]",
+            "u_conditioner.head_word[11]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[12]",
+            "u_conditioner.data[12]",
+            "u_conditioner.head_word[12]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[13]",
+            "u_conditioner.data[13]",
+            "u_conditioner.head_word[13]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[14]",
+            "u_conditioner.data[14]",
+            "u_conditioner.head_word[14]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[15]",
+            "u_conditioner.data[15]",
+            "u_conditioner.head_word[15]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[16]",
+            "u_conditioner.data[16]",
+            "u_conditioner.head_word[16]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[17]",
+            "u_conditioner.data[17]",
+            "u_conditioner.head_word[17]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[18]",
+            "u_conditioner.data[18]",
+            "u_conditioner.head_word[18]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[19]",
+            "u_conditioner.data[19]",
+            "u_conditioner.head_word[19]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[1]",
+            "u_conditioner.data[1]",
+            "u_conditioner.head_word[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[20]",
+            "u_conditioner.data[20]",
+            "u_conditioner.head_word[20]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[21]",
+            "u_conditioner.data[21]",
+            "u_conditioner.head_word[21]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[22]",
+            "u_conditioner.data[22]",
+            "u_conditioner.head_word[22]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[23]",
+            "u_conditioner.data[23]",
+            "u_conditioner.head_word[23]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[24]",
+            "u_conditioner.data[24]",
+            "u_conditioner.head_word[24]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[25]",
+            "u_conditioner.data[25]",
+            "u_conditioner.head_word[25]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[26]",
+            "u_conditioner.data[26]",
+            "u_conditioner.head_word[26]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[27]",
+            "u_conditioner.data[27]",
+            "u_conditioner.head_word[27]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[28]",
+            "u_conditioner.data[28]",
+            "u_conditioner.head_word[28]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[29]",
+            "u_conditioner.data[29]",
+            "u_conditioner.head_word[29]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[2]",
+            "u_conditioner.data[2]",
+            "u_conditioner.head_word[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[30]",
+            "u_conditioner.data[30]",
+            "u_conditioner.head_word[30]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[31]",
+            "u_conditioner.data[31]",
+            "u_conditioner.head_word[31]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[3]",
+            "u_conditioner.data[3]",
+            "u_conditioner.head_word[3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[4]",
+            "u_conditioner.data[4]",
+            "u_conditioner.head_word[4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[5]",
+            "u_conditioner.data[5]",
+            "u_conditioner.head_word[5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[6]",
+            "u_conditioner.data[6]",
+            "u_conditioner.head_word[6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[7]",
+            "u_conditioner.data[7]",
+            "u_conditioner.head_word[7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[8]",
+            "u_conditioner.data[8]",
+            "u_conditioner.head_word[8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "data[9]",
+            "u_conditioner.data[9]",
+            "u_conditioner.head_word[9]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "fault[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "fault_src[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "fault_src[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "fault_src[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_ref[0][0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_ref[1][0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_ref[2][0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[0][9]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[1][9]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "live_run[2][9]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qual_count[9]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "qualified[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "raw_bit[0]",
+            "raw_s[0]",
+            "u_conditioner.sample_bit[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "raw_m[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "rct_ref[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "rct_run[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "rct_run[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "rct_run[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "rct_run[3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "rct_run[4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "rct_run[5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "rct_run[6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "rerun[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "ring_m[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "ring_m[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "ring_m[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "ring_s[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "ring_s[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "ring_s[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[11]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[12]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[13]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[14]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[15]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "trip_count[9]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.busy[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[11]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[12]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[13]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[14]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[15]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[16]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[17]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[18]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[19]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[20]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[21]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[22]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[23]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[24]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[25]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[26]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[27]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[28]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[29]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[30]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[31]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.crc_state[9]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.head_valid[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.sample_count[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.sample_count[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.sample_count[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.sample_count[3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.sample_count[4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.sample_count[5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.sample_count[6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_valid[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[0]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[10]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[11]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[12]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[13]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[14]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[15]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[16]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[17]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[18]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[19]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[1]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[20]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[21]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[22]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[23]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[24]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[25]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[26]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[27]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[28]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[29]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[2]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[30]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[31]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[3]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[4]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[5]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[6]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[7]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[8]"
+          ],
+          "type": "$_DFF_PN0_"
+        },
+        {
+          "names": [
+            "u_conditioner.tail_word[9]"
+          ],
+          "type": "$_DFF_PN0_"
+        }
+      ],
+      "violations": [
+        "reg.u_conditioner.tail_valid[0].D"
+      ],
+      "reason": "found a state and input where compared bits differ: reg.u_conditioner.tail_valid[0].D",
+      "hierarchy_separator_normalised": false,
+      "elapsed_s": 1.122
+    },
+    "artifacts": {
+      "script_path": "./flow/build/.klt/equiv/equiv_seq_stage1.ys",
+      "netlist_path": "./flow/build/.klt/equiv/equiv_seq_netlist.v",
+      "log_path": "./flow/build/.klt/equiv/equiv_seq_stage1.log",
+      "stage2_script_path": "./flow/build/.klt/equiv/equiv_seq_stage2.ys",
+      "stage2_log_path": "./flow/build/.klt/equiv/equiv_seq_stage2.log",
+      "stage1_blacklist_path": "./flow/build/.klt/equiv/equiv_seq_blacklist.txt",
+      "transition_miter_path": "./flow/build/.klt/equiv/equiv_seq_transition_miter.json",
+      "transition_script_path": "./flow/build/.klt/equiv/equiv_seq_transition.ys",
+      "transition_log_path": "./flow/build/.klt/equiv/equiv_seq_transition.log",
+      "attempt_dir": "./flow/build/.klt/equiv/runs/run-zeommush"
+    },
+    "provenance": {
+      "klt_version": "0.10.14",
+      "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+      "klt_reinstall_spec": "klayout-tools==0.10.14",
+      "klayout_version": "0.30.14",
+      "pdk": null,
+      "deck": null,
+      "input": {
+        "content_hash": "sha256:27941e2469be183e26f9f9bfa4355ca3bb6826c2e5b86f675c21a8b3c2c80578",
+        "role": "source",
+        "aux_content_hash": "sha256:34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad"
+      }
+    }
+  }
+}

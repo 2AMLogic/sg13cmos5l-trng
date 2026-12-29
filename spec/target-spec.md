@@ -1,11 +1,12 @@
 # Target specification — sg13cmos5l-trng (IHP SG13CMOS5L, 1.2 V `sg13_lv` CMOS)
 
 - **Status: PROPOSED (not ratified).** Every row is a proposed target; **no row is
-  ratified and no row is met.** Nothing of this block exists to measure: no
-  schematic of the entropy source, no RTL, no layout. The only committed
-  simulation record is the PDK-connection smoke run
-  ([`sim/ring-smoke/records/20261228-200404-ffe5017.md`](../sim/ring-smoke/records/20261228-200404-ffe5017.md)),
-  which supports no row here. Ratification is a merged PR: the record that
+  ratified and no row is met.** The
+  [PDK-connection smoke run](../sim/ring-smoke/records/20261228-200404-ffe5017.md)
+  checks simulator setup. The
+  [digital synthesis and bench record](../flow/records/20261228-214144-2063363/record.md)
+  covers provisional parameters. The entropy-source schematic and composed
+  layout are pending. Ratification is a merged PR: the record that
   argues these rows, [`DR-0001`](decision-records/DR-0001-target-spec.md),
   becomes binding when its PR merges with the `2am/ratification` status green
   after the independent EE and market reviews. Until then design work may
@@ -22,9 +23,9 @@
   is labelled by where it comes from — (P) the PDK at the pinned commit, read
   directly; (S) a pinned sibling repository's committed record or spec;
   (L) a public standard or public literature; (E) an engineering target chosen
-  here; (R) a committed simulation record in this repository (there is none
-  for any row yet). A figure marked **estimate** is a pre-silicon figure and
-  is never a measurement.
+  here; (R) a committed simulation record in this repository. No record
+  establishes compliance with a row yet. A figure marked **estimate** is a
+  pre-silicon figure and is never a measurement.
 
 ## Source classes, and what each figure is worth
 
@@ -585,6 +586,10 @@ AREA is **OPEN**: no number is proposed. It traces to three budgets, each
 with its assumptions and its open entries stated, and it keeps synthesized
 cell area and routed die area apart — they differ by the routing overhead,
 and the sibling's proposal failed precisely by conflating them.
+
+The [issue #5 synthesis record](../flow/records/20261228-214144-2063363/record.md)
+reports mapped cell area for the provisional bench configuration. The
+budgets below apply to the final configuration.
 
 | Budget | What it is | Here | SG13G2 comparison data (S) |
 |---|---|---|---|
