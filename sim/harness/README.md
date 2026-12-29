@@ -34,6 +34,21 @@ paragraph (what a block is expected to add, and how). Read those before
 editing — they say which changes belong in *this* package versus which
 belong in a block-specific replacement or subclass.
 
+## Jitter-energy bench (block-specific, issue #3)
+
+Imported from `2AMLogic/sg13g2-trng` `sim/harness/` at
+`ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1`:
+
+| Module | What it is | Changed here |
+|---|---|---|
+| `jitter.py`, `entropy.py`, `ring_start.py`, `klt_request.py` | jitter arithmetic, edge statistics, ring start lines, `klt sim` deck lists | source note only |
+| `jitter_energy.py` | the bench: calibration, start-up, trials, record | bound to this repo's PDK connection; replay/resume and `local-parallel` not taken |
+
+The core grew what the bench needs: `runner.stage_point` and a portable deck
+(`$PDK_ROOT/<variant>/...`) for the fleet, `runner.grade_output` shared by local
+and fleet points, `PvtPoint.sample_seed` to label repeated trials and
+`Testbench.deck_lines`.
+
 ## Extension points — what a block layers on top
 
 This core deliberately does not know:
