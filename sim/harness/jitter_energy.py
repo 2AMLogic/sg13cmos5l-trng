@@ -1976,22 +1976,28 @@ def run_bench(
     run.report["design"] = design
 
     try:
-        results = []
+        # One request per phase for all tuples: three fleet launches a run,
+        # not three per tuple.  Each deck carries its tuple on ``job.tup``.
+        def of(outcomes, tup):
+            return [o for o in outcomes if o.job.tup.name == tup.name]
+
+        cal = run.phase("cal", [j for tup in bench.tuples for j in calibration_jobs(bench, tup)])
+        calibrations = {tup.name: calibrate(bench, of(cal, tup)) for tup in bench.tuples}
+        # The unforced start-up decks ride with the first sense deck: they
+        # give the trial transient its length, and they take the ideal
+        # amplitude, which the correction below moves by a few per cent.
+        sense_jobs = []
         for tup in bench.tuples:
-            cal = run.phase("cal-" + tup.name, calibration_jobs(bench, tup))
-            calibration = calibrate(bench, cal)
-            na0 = calibration["amplitude_a"]
-            # The unforced start-up decks ride with the first sense deck: they
-            # give the trial transient its length, and they take the ideal
-            # amplitude, which the correction below moves by a few per cent.
-            sensed = run.phase(
-                "sense-a-" + tup.name,
-                [sense_job(bench, tup, na0, "a"), *startup_jobs(bench, tup, na0)],
-            )
-            sense0 = sensed[0]
-            startup = {o.job.kind: startup_result(bench, o) for o in sensed[1:]}
+            na0 = calibrations[tup.name]["amplitude_a"]
+            sense_jobs += [sense_job(bench, tup, na0, "a"), *startup_jobs(bench, tup, na0)]
+        sensed = run.phase("sense-a", sense_jobs)
+        prepared, tran_jobs = {}, []
+        for tup in bench.tuples:
+            calibration = calibrations[tup.name]
+            sense0, *starts = of(sensed, tup)
+            startup = {o.job.kind: startup_result(bench, o) for o in starts}
             before = delivered(bench, sense0)
-            na = na0 * math.sqrt(
+            na = calibration["amplitude_a"] * math.sqrt(
                 min(
                     4.0,
                     max(
@@ -2005,8 +2011,13 @@ def run_bench(
             )
             calibration["amplitude_used_a"] = na
             trial_tuple = replace(tup, tstop_s=trial_tstop(bench, tup, startup))
-            jobs = transient_jobs(bench, trial_tuple, na)
-            outcomes = run.phase("tran-" + tup.name, [*jobs, sense_job(bench, tup, na, "b")])
+            prepared[tup.name] = (trial_tuple, calibration, before, startup)
+            tran_jobs += [*transient_jobs(bench, trial_tuple, na), sense_job(bench, tup, na, "b")]
+        tran = run.phase("tran", tran_jobs)
+        results = []
+        for tup in bench.tuples:
+            trial_tuple, calibration, before, startup = prepared[tup.name]
+            outcomes = of(tran, tup)
             after = delivered(bench, outcomes[-1])
             control = next(o for o in outcomes if o.job.kind == "control")
             trials_ok = [o for o in outcomes if o.job.kind == "trial"]
