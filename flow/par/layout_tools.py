@@ -7,7 +7,7 @@
     layout_tools.py layers in.gds               # metal and via layers drawn
     layout_tools.py cut-strap in.gds out.gds    # control: drop one Metal4 VDD strap
     layout_tools.py cut-straps in.gds out.gds   # control: drop every Metal4 VDD strap
-    layout_tools.py cut-rail in.gds out.gds in.def   # control: isolate one rail
+    layout_tools.py cut-rail in.gds out.gds in.def   # control: take one rail off the grid
 
 ``rows`` and ``layers`` print JSON.
 
@@ -192,20 +192,23 @@ def cut_straps(source: str, target: str, every: bool) -> None:
 
 
 def cut_rail(source: str, target: str, def_path: str) -> None:
-    """Remove every Via1 landing on one mid-core rail, cutting it off the grid."""
+    """Remove the grid's vias from one mid-core rail, cutting it off the grid.
+
+    Only instances are deleted: the standard cells stay placed, so the result
+    can still be extracted with them as black boxes. The PDN's Via1 stacks are
+    the ``VIA_via1_*`` cells; the router's signal vias are named differently.
+    """
     layout = read(source)
     top = layout.top_cell()
-    top.flatten(True)
     all_rails = rails(def_rows(def_path))
     rail = all_rails[len(all_rails) // 2]
-    band = kdb.DBox(rail["x0"], rail["y"] - 0.3, rail["x1"], rail["y"] + 0.3).to_itype(layout.dbu)
-    shapes = top.shapes(layout.layer(*VIAS[0][1]))
-    hit = [s for s in shapes.each() if s.bbox().touches(band)]
-    if not hit:
-        raise SystemExit(f"no Via1 on the rail at y = {rail['y']}")
-    for shape in hit:
-        shapes.erase(shape)
-    print(f"removed {len(hit)} Via1 on the {rail['net']} rail at y = {rail['y']} um", file=sys.stderr)
+    band = kdb.DBox(rail["x0"], rail["y"] - 0.3, rail["x1"], rail["y"] + 0.3)
+    hit = [i for i in top.each_inst() if i.cell.name.startswith("VIA_via1_") and i.dbbox().touches(band)]
+    if not hit or any(i.size() != 1 for i in hit):
+        raise SystemExit(f"no single PDN via instances on the rail at y = {rail['y']}")
+    for instance in hit:
+        instance.delete()
+    print(f"removed {len(hit)} PDN via stacks from the {rail['net']} rail at y = {rail['y']} um", file=sys.stderr)
     layout.write(target)
 
 

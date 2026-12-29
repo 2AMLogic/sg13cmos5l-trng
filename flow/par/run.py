@@ -375,7 +375,7 @@ def summary(run_id: str, commit: str, r: dict) -> str:
         "| Metal fill left out | PDK deck fails " + ", ".join(controls["drc_without_fill"]["violated_rules"]) + " |",
         "| One Metal4 VDD strap removed | **still connected**: rows pass, one island. The grid is redundant |",
         f"| All Metal4 VDD straps removed | {len(every['rows']['open_rails'])} rails open; VDD in {every['erc_islands']['VDD']} islands |",
-        f"| Via1 removed from one rail | {len(rail['rows']['open_rails'])} rail open; VDD in {rail['erc_islands']['VDD']} islands; LVS power `{rail['lvs']['power']}`, signals `{rail['lvs']['status']}` |",
+        f"| PDN Via1 stacks removed from one rail | {len(rail['rows']['open_rails'])} rail open; VDD in {rail['erc_islands']['VDD']} islands; LVS power `{rail['lvs']['power']}`, signals `{rail['lvs']['status']}` |",
         f"| One NOR turned into a NAND in the LVS reference | LVS `{controls['lvs_wrong_reference_gate']['status']}` |",
         f"| n-well tie required under a layer never drawn | {controls['erc_impossible_nwell_tie']['missing_tie_findings']} `missing_tie` findings |",
         "",
