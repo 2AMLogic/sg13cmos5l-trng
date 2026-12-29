@@ -64,12 +64,28 @@ The three gates, and where each is read:
    `"kind": "supply"` over every strap layer, reporting one electrical
    island per supply and zero `missing_tie`.
 
-No `request-par.json` is scaffolded here, so gate 1 above stays out of
-reach until one is: the scaffold generator has
-no PDN strap geometry for this PDK — no verified tap and endcap masters or
-strap layers to put in a `power` block. That is a gap in the generator's
-coverage, not a statement about this PDK's standard-cell library, which the
-generator has not characterized. To enable gate 1, establish which tap and
-endcap masters and strap layers this PDK's flow uses, and write the
-`power` block from what you establish — or add that geometry to the
-generator's `pnr_power_*` tables and regenerate.
+[par/request-par.json](par/request-par.json) uses the generator's built-in
+`sg13cmos5l` preset (klayout-tools#11310, in the pinned klt): Metal1 row rails,
+Metal4 and TopMetal1 straps. The library has no tap or endcap cells, so the
+response says `tapless: true` with no tapcell master, and gate 1 reads
+`power.pdn: true` with a complete grid. The ties are inside the standard cells;
+gate 3 is what checks them.
+
+## Place and route
+
+```sh
+source .cache/env.sh
+python3 flow/par/run.py          # about 20 minutes; also needs cocotb
+```
+
+`par/run.py` routes the recorded synthesis netlist, adds metal fill, runs
+post-route STA at three corners, LVS with power, ERC, a probe of every row
+rail, both DRC decks and the negative controls, and writes a new directory
+under `par/records/` only if all pass. `record.md` there is the summary with
+die area, utilization and timing. To use a newer synthesis netlist, update
+`SYNTH_NETLIST` in `par/run.py` and `netlist` in `par/request-par.json`.
+
+Metal fill: the PDK's filler fills only inside a seal ring and leaves Metal2
+and Metal3 under the 35 % density minimum, so the runner first fills those two
+with `klt fill` (`par/fill-rules-*.json`), then runs the PDK filler with a
+temporary ring.

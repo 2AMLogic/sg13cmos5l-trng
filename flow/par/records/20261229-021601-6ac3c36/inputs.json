@@ -1,0 +1,30 @@
+{
+  "commit": "6ac3c363fa1ba6609fd9dbe799c0edc0c24848cb",
+  "pdk_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "klt": "0.10.14",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "klayout_binary": "KLayout 0.30.12",
+  "klayout_wheel": "klayout==0.30.14",
+  "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "sha256": {
+    "flow/records/20261228-214144-2063363/trng_digital_synth.v": "9805bd9596aa8e26142bbbc05252dbb97e597f97dd7fcd2276c0c0a19ed5dd08",
+    "sim/pdk.json": "74f166fec67376f6b48e02adc0ed7c7c46e8806458b77847485ceee55207dfc3",
+    "layout/toolchain.json": "9880062aeb6916a14cae6dbe461c0e7e9b53d304eb463c3e6764c693a58ab1b8",
+    "flow/par/layout_tools.py": "2b8d3e22500a53fccf159e028a8198c06b1bbaf9f6aa1f932f511d9d3d50ebda",
+    "flow/par/run.py": "3a00e31df1ef0c9036a39605f641623c759018cddb9492d860b595f065259cf3",
+    "flow/par/erc-spec.json": "9ec1a4bacf4727b6938642dc406f3ab314d3682c589d4e27e711384adf8fa20a",
+    "flow/par/fill-rules-1um.json": "e601e45885150b00f85e20bc79e1538067fd0c9ed4090feb087c927b52db836a",
+    "flow/par/fill-rules-2um.json": "f271af0f1986ef3f37d658c11114115b6d7c0602f3d5bfff34b9334bdd08c654",
+    "flow/par/fill-rules-5um.json": "6e9f33503b42932a9d030191f6bc256fde201137069d73d732d66d5bb0c6cff8",
+    "flow/par/request-lvs.json": "1b07714ece370fbce71ed1ebb39d9e5a3470f5213b3c3c558a519323a5f72547",
+    "flow/par/request-par.json": "d859e60c396304ee32f5443dbe11f7fed366fc9178ada197b0e1b9c26988fefc",
+    "flow/par/request-sta.json": "0d3fc217d82bb9ad8bca0a3ee9e9936926934fc3b0138363cc3260edcb8e4559"
+  },
+  "artifacts_sha256": {
+    "trng_digital.gds": "6cb9a0b228533738522e62954051f9b30d53de1b58aa36dc9e5809ea6ac8a04b",
+    "trng_digital.def": "1b408092baf790c13808d19ab564fe432126d69466010e090e611c7963539643",
+    "trng_digital.v": "b0142ebc45665cf911d1008d9096e2940e49a5d234b806adb77be5169fc987b9",
+    "trng_digital_route.spef": "30c6c49d640d16d53905c23df99c9dc641813e578b14b1e984fdbdff15d82618",
+    "trng_digital.gate.spice": "78ebb46cfcf1372f143ba676eb23b4f59f4ee8a8fdd25e69f4ed252780a1ab98"
+  }
+}

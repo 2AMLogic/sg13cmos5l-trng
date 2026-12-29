@@ -1,0 +1,51 @@
+{
+  "metals_and_vias_drawn": [
+    "Metal1",
+    "Metal2",
+    "Metal3",
+    "Metal4",
+    "TopMetal1",
+    "Via1",
+    "Via2",
+    "Via3",
+    "TopVia1"
+  ],
+  "absent_layers_drawn": [],
+  "fill": {
+    "Metal1": {
+      "shapes": 212,
+      "min_width_um": 1.0,
+      "width_violations": 0,
+      "min_space_um": 0.42,
+      "space_violations": 0
+    },
+    "Metal2": {
+      "shapes": 2863,
+      "min_width_um": 1.0,
+      "width_violations": 0,
+      "min_space_um": 0.42,
+      "space_violations": 0
+    },
+    "Metal3": {
+      "shapes": 3773,
+      "min_width_um": 1.0,
+      "width_violations": 0,
+      "min_space_um": 0.42,
+      "space_violations": 0
+    },
+    "Metal4": {
+      "shapes": 1492,
+      "min_width_um": 1.0,
+      "width_violations": 0,
+      "min_space_um": 0.42,
+      "space_violations": 0
+    },
+    "TopMetal1": {
+      "shapes": 208,
+      "min_width_um": 5.0,
+      "width_violations": 0,
+      "min_space_um": 3.0,
+      "space_violations": 0
+    }
+  }
+}
