@@ -267,6 +267,7 @@ class Bench:
     checks: dict[str, float]
     options: tuple[str, ...]
     source: Path
+    manifest_bytes: bytes
     #: the candidate cell the bench measures, when ``--candidate`` named one
     candidate: Candidate | None = None
     #: the bytes of every netlist and fragment, read once at load: what is
@@ -331,7 +332,8 @@ def load_bench(path: Path) -> Bench:
     """Load and validate ``sim/jitter-energy/testbench/bench.json``."""
     path = Path(path)
     try:
-        raw = json.loads(path.read_text(), object_pairs_hook=no_duplicate_keys)
+        manifest_bytes = path.read_bytes()
+        raw = json.loads(manifest_bytes.decode("utf-8"), object_pairs_hook=no_duplicate_keys)
     except (OSError, ValueError) as exc:
         raise BenchError(f"{path}: {exc}") from exc
     raw = _exact(
@@ -501,6 +503,7 @@ def load_bench(path: Path) -> Bench:
         checks=checks,
         options=tuple(options),
         source=path,
+        manifest_bytes=manifest_bytes,
     )
 
 
@@ -617,7 +620,7 @@ def _testbench(bench: Bench, netlist: Path, name: str, analyses, measure, params
         name=name,
         # bench.json stands in for the core's tb.json: its bytes are what the
         # record's manifest hash names.
-        manifest_bytes=bench.source.read_bytes(),
+        manifest_bytes=bench.manifest_bytes,
         netlist=netlist,
         netlist_bytes=bench.bytes_of(netlist),
         # The unforced start-up and the cell's own decks take no start line.
@@ -1110,6 +1113,7 @@ def calibrate(bench: Bench, outcomes: list[DeckOutcome]) -> dict:
             spots[f"{f[i]:.3e}"] = sv[i] / z2[i] if z2[i] > 0 else float("nan")
         flat = band_flatness([sv[i] for i in band], [z2[i] for i in band])
         states[state] = {
+            "band_samples": len(band),
             "noise_band_integral_v2": jitter.band_integral(
                 [f[i] for i in band], [sv[i] for i in band]
             ),
@@ -1560,6 +1564,14 @@ def _worker_model_drift(pins: dict, variant: str, pdk) -> list:
             toolchain_mod.Drift(
                 "pdk_variant", variant, str(pdk.get("variant") or "unknown"),
                 "the worker simulated a different or unreported PDK variant",
+            )
+        )
+    if pinned and (pdk.get("stamp_scope") != "executed" or pdk.get("models_staged") is not False):
+        out.append(
+            toolchain_mod.Drift(
+                "pdk_stamp", "executed, models_staged=false",
+                f"{pdk.get('stamp_scope')!r}, models_staged={pdk.get('models_staged')!r}",
+                "the worker's install digest must describe the models used for this run",
             )
         )
     if pinned and pins.get("worker_pdk_installs", {}).get(digest) != pinned:

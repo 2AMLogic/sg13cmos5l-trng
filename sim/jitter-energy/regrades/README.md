@@ -21,21 +21,37 @@ All six fleet reports name variant `ihp-sg13cmos5l`, PDK revision
 artifact 2AMLogic/2am pinned for this PDK (commit `f0e8d4cd6`), built by
 `infra/aws/build-ihp-pdk-artifact.py` from the tarball `sim/pdk.json` pins,
 with every link into `ihp-sg13g2` replaced by a copy. The sibling models are
-therefore from the same commit. This rests on the build script and the
-reported install digest; the reports carry no per-file model hashes.
+therefore from the same commit. All six reports identify the executed models
+with `stamp_scope: executed` and `models_staged: false`. The harness now
+requires both fields before accepting the install digest.
 
 ## Band flatness
 
-The recorded `*_band_is_white` checks used only the displayed frequencies.
-**Not yet regraded over the full band**: the raw spectra were not retained and
-the fleet refused or had not completed the calibration reruns (2026-12-29).
-When it has capacity, run from a set-up checkout:
+The new grades use all 170 samples in the 100 MHz to 5 GHz band for each
+pull-up and pull-down calibration. Both cells pass all six checks at the
+original max/min limit of 1.5.
 
-```
-python3 -m sim.harness.regrade 20261229-041611-b5d4a45
-python3 -m sim.harness.regrade 20261229-041714-b5d4a45
-```
+| Cell | Full-band results |
+|---|---|
+| `l050-3s-ob` | [20261229-041611-b5d4a45.json](20261229-041611-b5d4a45.json) |
+| Five-stage | [20261229-041714-b5d4a45.json](20261229-041714-b5d4a45.json) |
 
-It reruns the 12 calibration decks of a record as one fleet request, checks
-them byte for byte against the retained decks and writes
-`regrades/<record-id>.json`.
+The regrade checks the manifest hash against the record, each deck against the
+retained deck and the original fleet report, and the included `frozen/cell.sp`
+against the retained fragment. It performs these checks before submitting the
+decks. At each operating point the rerun target density must agree with the
+recorded target to within 0.1% of the recorded value. This tolerance covers
+numerical differences in the deterministic calibration and is independent of
+the bench's tolerance for transient noise injection. All six target densities
+matched at the saved precision.
+
+The calibration reruns used the repository's pinned CMOS5L and SG13G2 model
+trees and ngspice 47 via `klt sim --backend local`, with one process at a time.
+Each JSON contains the input hashes, PDK provenance and per-state results.
+The original transient measurements remain in their respective records.
+
+Run a new addendum with `python3 -m sim.harness.regrade <record-id>`. The
+default backend is batch. Supply `--backend local` to use the pinned local
+installation. To replay an existing addendum from a checkout with the tools
+set up, call `sim.harness.regrade.regrade(record_id, backend="local")` from
+Python and inspect the returned result.

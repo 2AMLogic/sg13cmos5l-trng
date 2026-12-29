@@ -57,6 +57,15 @@ Records (`sim/jitter-energy/records/`):
   supersede them by grading the same retained fleet outputs again; nothing was
   simulated again.
 
+The full-band calibration replays used the same pinned models and verified the
+decks and included stimulus against the retained inputs. Both cells pass all
+six flatness checks across 170 samples per calibration state and operating
+point. The largest max/min ratio is 1.395, below the 1.5 limit, and the
+replayed target densities match the recorded values at the saved precision.
+The regrade supports retaining the proposed cell and ring count.
+[Five-stage regrade](../../sim/jitter-energy/regrades/20261229-041714-b5d4a45.json)
+· [`l050-3s-ob` regrade](../../sim/jitter-energy/regrades/20261229-041611-b5d4a45.json)
+
 ## Sizing
 
 The law and constants are DR-0001's proposed ones: `Q_H0` = 3.96 × 10⁻³

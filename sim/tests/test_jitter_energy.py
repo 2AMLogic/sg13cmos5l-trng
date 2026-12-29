@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import shutil
+from types import SimpleNamespace
 
 import pytest
 
-from sim.harness import corners, jitter, klt_request, report, ring_start, runner, toolchain
+from sim.harness import corners, jitter, klt_request, regrade, report, ring_start, runner, toolchain
 from sim.harness import jitter_energy as je
 from sim.harness.pdk import Pdk
 
@@ -101,7 +103,12 @@ def _dispatch(variant="ihp-sg13cmos5l", install=None):
     pins = toolchain.load_pins()
     if install is None:
         install = next(iter(pins["worker_pdk_installs"]))
-    pdk = {"variant": variant, "install": {"version": pins["pdk_version"], "sha256": install}}
+    pdk = {
+        "variant": variant,
+        "install": {"version": pins["pdk_version"], "sha256": install},
+        "stamp_scope": "executed",
+        "models_staged": False,
+    }
     return {"resolved": klt_request.BATCH, "engine_version": "47", "worker_pdk": pdk}
 
 
@@ -116,6 +123,20 @@ def test_worker_must_report_the_pinned_variant_and_a_known_install():
     assert drift(_dispatch(install="0" * 64)) == ["pdk_install"]
     split = {**_dispatch(), "worker_pdks": [_dispatch()["worker_pdk"], None]}
     assert {"pdk_variant", "pdk_install"} <= set(drift(split))
+
+
+@pytest.mark.parametrize(
+    ("scope", "staged"), [("image", True), ("image", False), ("executed", True), (None, None)]
+)
+def test_worker_install_digest_must_cover_the_executed_models(scope, staged):
+    dispatch = _dispatch()
+    if scope is None:
+        del dispatch["worker_pdk"]["stamp_scope"]
+        del dispatch["worker_pdk"]["models_staged"]
+    else:
+        dispatch["worker_pdk"].update(stamp_scope=scope, models_staged=staged)
+    summary = {"pins": toolchain.load_pins()}
+    assert [d.tool for d in je._worker_drift(summary, dispatch, "ihp-sg13cmos5l")] == ["pdk_stamp"]
 
 
 def test_flatness_sees_an_excursion_between_the_display_frequencies():
@@ -150,11 +171,49 @@ def test_edges_digest_is_that_of_the_evidence_file(tmp_path):
 def test_the_stimulus_is_the_one_captured_at_load(tmp_path):
     shutil.copytree(je.SIM_DIR.parent / "design", tmp_path / "design")
     shutil.copytree(BENCH.parent, tmp_path / "sim" / "jitter-energy" / "testbench")
-    bench = je.load_bench(tmp_path / "sim" / "jitter-energy" / "testbench" / "bench.json")
+    manifest = tmp_path / "sim" / "jitter-energy" / "testbench" / "bench.json"
+    manifest_before = manifest.read_bytes()
+    bench = je.load_bench(manifest)
     before = bench.ring_fragment.read_bytes()
     bench.ring_fragment.write_text("* edited after load\n")
-    job = je.transient_jobs(bench, bench.tuples[0], 1e-7)[0]
-    assert job.tb.captured_netlist() == before
+    modified = json.loads(manifest_before)
+    modified["trials"] *= 2
+    manifest.write_text(json.dumps(modified))
+    jobs = je.transient_jobs(bench, bench.tuples[0], 1e-7)
+    assert len(jobs) == bench.trials + 1
+    assert bench.trials == modified["trials"] // 2
+    assert all(job.tb.manifest_bytes == manifest_before for job in jobs)
+    assert all(job.tb.captured_netlist() == before for job in jobs)
+
+
+def test_regrade_rejects_an_edited_include_even_if_the_deck_matches(tmp_path):
+    retained = tmp_path / "retained"
+    staged = tmp_path / "staged"
+    for root in (retained, staged):
+        (root / "frozen").mkdir(parents=True)
+        (root / "frozen" / "cell.sp").write_text("Vhold out 0 {vdd_val/2}\n")
+        (root / "cal.spice").write_text('.include "frozen/cell.sp"\n')
+    deck = staged / "cal.spice"
+    digest = hashlib.sha256(deck.read_bytes()).hexdigest()
+    (retained / "cal-klt-report.json").write_text(
+        json.dumps({"units": [{"deck": deck.name, "deck_sha256": digest}]})
+    )
+    staged_decks = [SimpleNamespace(deck_path=deck, tb=SimpleNamespace(netlist=staged / "cell.sp"))]
+    assert regrade._verify_stimulus(staged_decks, retained)["deck_sha256"] == {deck.name: digest}
+
+    (staged / "frozen" / "cell.sp").write_text("Vhold out 0 {vdd_val/3}\n")
+    with pytest.raises(je.BenchError, match="frozen/cell.sp: staged stimulus differs"):
+        regrade._verify_stimulus(staged_decks, retained)
+
+
+@pytest.mark.parametrize(("multiple", "passes"), [(1.0005, True), (1.002, False), (10, False)])
+def test_regrade_checks_target_agreement_when_flatness_passes(multiple, passes):
+    states = {state: {"band_flatness_ratio": 1.2, "band_samples": 170} for state in je.STATES}
+    original = {"tuple": "nominal", "calibration": {"target_density_a2_hz": 1e-24, "states": states}}
+    rerun = {"target_density_a2_hz": multiple * 1e-24, "states": states}
+    target, flatness = regrade._compare_calibration(original, rerun, 1.5)
+    assert all(check["pass"] for check in flatness)
+    assert target["pass"] == passes
 
 
 def test_a_relative_sim_dir_is_resolved(monkeypatch):
