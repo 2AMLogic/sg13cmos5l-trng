@@ -34,6 +34,17 @@ claim.
 Corner grids go through `klt sim` (the Spot batch fleet), not through many local
 ngspice jobs. The harness runs ngspice locally, so use it here for single points.
 
+## Jitter and energy (issue #3)
+
+```bash
+python3 -m sim.harness.jitter_energy --candidate l050-3s-ob --tuples nominal
+```
+
+`--candidate` names a cell of `jitter-energy/testbench/bench.json`. Each phase
+of two or more decks goes to the batch fleet as one `klt sim` request; one
+record per run is written under `jitter-energy/records/`. All results are
+**estimates** from simulation with calibrated noise.
+
 ## Tests
 
 ```bash
