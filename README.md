@@ -35,17 +35,18 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing has been laid out or taped out,
-and nothing has been measured on silicon. Ring jitter has been estimated in
-simulation, and a ring cell and count are proposed
+**Just opened, specification phase.** Only the digital section has a layout,
+with bench parameters. Nothing has been taped out or measured on silicon. Ring
+jitter has been estimated in simulation, and a ring cell and count are proposed
 ([DR-0002](spec/decision-records/DR-0002-ring-cell-and-count.md)).
 
 **Not being built yet:**
 
-- **The analog design.** There is no schematic and no layout here. `sim/` is
+- **The analog design.** There is no analog schematic or layout here. `sim/` is
   connected to the PDK and holds a smoke ring and a ring jitter bench
-  ([sim/README.md](sim/README.md)), whose results are estimates. The digital RTL is imported from
-  sg13g2-trng and synthesized ([flow/README.md](flow/README.md)), not placed.
+  ([sim/README.md](sim/README.md)), whose results are estimates. The digital RTL
+  is imported from sg13g2-trng, synthesized, and placed and routed on its own
+  ([flow/README.md](flow/README.md)).
 - **A cryptographic generator (DRBG).** The integrator supplies it.
 - **Protection against side-channel or fault attacks**, beyond the health tests.
 

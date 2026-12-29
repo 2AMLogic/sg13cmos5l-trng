@@ -1,0 +1,117 @@
+{
+  "stackup": [
+    {
+      "name": "GatPoly",
+      "layer": "5/0",
+      "role": "gate",
+      "active_layer": "1/0"
+    },
+    {
+      "name": "Metal1",
+      "layer": "8/0",
+      "label_layer": "8/25"
+    },
+    {
+      "name": "Metal2",
+      "layer": "10/0",
+      "label_layer": "10/25"
+    },
+    {
+      "name": "Metal3",
+      "layer": "30/0"
+    },
+    {
+      "name": "Metal4",
+      "layer": "50/0"
+    },
+    {
+      "name": "TopMetal1",
+      "layer": "126/0",
+      "label_layer": "126/25"
+    }
+  ],
+  "vias": [
+    {
+      "name": "Cont",
+      "layer": "6/0",
+      "between": [
+        "GatPoly",
+        "Metal1"
+      ]
+    },
+    {
+      "name": "Via1",
+      "layer": "19/0",
+      "between": [
+        "Metal1",
+        "Metal2"
+      ]
+    },
+    {
+      "name": "Via2",
+      "layer": "29/0",
+      "between": [
+        "Metal2",
+        "Metal3"
+      ]
+    },
+    {
+      "name": "Via3",
+      "layer": "49/0",
+      "between": [
+        "Metal3",
+        "Metal4"
+      ]
+    },
+    {
+      "name": "TopVia1",
+      "layer": "125/0",
+      "between": [
+        "Metal4",
+        "TopMetal1"
+      ]
+    }
+  ],
+  "nets": [
+    {
+      "name": "VDD",
+      "kind": "supply"
+    },
+    {
+      "name": "VSS",
+      "kind": "supply"
+    }
+  ],
+  "ties": [
+    {
+      "name": "psub_vss",
+      "well_layer": null,
+      "well_complement_of": [
+        "31/0"
+      ],
+      "tap_layer": "1/0",
+      "tap_requires": [
+        "14/0"
+      ],
+      "connect_to": "Metal1",
+      "through": "Cont",
+      "net": "VSS"
+    },
+    {
+      "name": "nwell_vdd",
+      "well_layer": "31/0",
+      "tap_layer": "1/0",
+      "tap_requires": [
+        "31/0"
+      ],
+      "tap_excludes": [
+        "14/0"
+      ],
+      "connect_to": "Metal1",
+      "through": "Cont",
+      "net": "VDD"
+    }
+  ],
+  "common_native_substrate": true,
+  "_comment": "Layer numbers from the PDK's sg13cmos5l.map and layer properties. One island per supply. sg13cmos5l_stdcell draws no n+ implant, so the n-well tie is active inside NWell with no pSD (14/0) over it; the substrate tie is active under pSD. Fill (datatype 22) is floating and not part of the stack."
+}

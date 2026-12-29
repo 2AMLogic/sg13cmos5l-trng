@@ -1,0 +1,1936 @@
+{
+  "schema_version": 2,
+  "engine": "openroad",
+  "engine_version": null,
+  "hdl_toplevel": "trng_digital",
+  "status": "ok",
+  "def_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "verilog_path": null,
+  "geometry_source": "routed",
+  "wire_load_model": null,
+  "wire_load_mode": null,
+  "macros": [],
+  "blackboxed_cells": [],
+  "clock_mode": "propagated",
+  "clock_targets": {
+    "clocks": [
+      {
+        "port": "clk",
+        "period_ns": 125.0
+      }
+    ],
+    "clock_groups": []
+  },
+  "clock_uncertainty": {
+    "applied": false
+  },
+  "clock_transition": {
+    "applied": false
+  },
+  "timing_derate": {
+    "applied": false
+  },
+  "io_constraints": {
+    "input_delay_ns": null,
+    "output_delay_ns": null,
+    "input_delays": {
+      "rst_n": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "enable": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "clear_fault": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "test_req": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "raw_in": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "ring_in[0]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "ring_in[1]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "ring_in[2]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data_ready": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      }
+    },
+    "output_delays": {
+      "raw_bit": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "raw_valid": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[0]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[1]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[2]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[3]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[4]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[5]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[6]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[7]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[8]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[9]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[10]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[11]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[12]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[13]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[14]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[15]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[16]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[17]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[18]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[19]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[20]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[21]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[22]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[23]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[24]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[25]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[26]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[27]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[28]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[29]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[30]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data[31]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "data_valid": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "fault": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "fault_src[0]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "fault_src[1]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "fault_src[2]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[0]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[1]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[2]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[3]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[4]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[5]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[6]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[7]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[8]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[9]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[10]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[11]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[12]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[13]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[14]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      },
+      "trip_count[15]": {
+        "min_ns": 0.0,
+        "max_ns": 25.0
+      }
+    },
+    "output_load_pf": 0.05,
+    "output_loads": null
+  },
+  "spef_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "provenance": {
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13cmos5l",
+      "source": "--pdk-root flag",
+      "version": null,
+      "install": null,
+      "store_layout": "flat"
+    },
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:1b408092baf790c13808d19ab564fe432126d69466010e090e611c7963539643",
+      "role": "layout"
+    },
+    "request_sha256": "2fa748ec985743adcc4dec9254e421c8b0a267087fc4f5ae618ffccc785d19e9"
+  },
+  "corners": [
+    {
+      "corner": "typ_1p20V_25C",
+      "engine_log": {
+        "invocation_id": "19187b954d214a569172e21a6a2a3ed8",
+        "script_name": "sta_trng_digital__typ_1p20V_25C.tcl",
+        "script_path": {
+          "path": "flow/par/.klt/sta/sta_trng_digital__typ_1p20V_25C.tcl",
+          "scope": "repo"
+        },
+        "script_sha256": "bdfc7b5612dc7801dbee9674b81add49456ca8d0588b9c928cef04c779e2b38c",
+        "metrics_path": {
+          "path": "flow/par/.klt/sta/trng_digital__typ_1p20V_25C_metrics.json",
+          "scope": "repo"
+        },
+        "argv": [
+          "openroad",
+          "-no_init",
+          "-exit",
+          "-metrics",
+          "flow/par/.klt/sta/trng_digital__typ_1p20V_25C_metrics.json",
+          "flow/par/.klt/sta/sta_trng_digital__typ_1p20V_25C.tcl"
+        ],
+        "env_overrides": {
+          "KLT_OPENROAD_INVOCATION_ID": "19187b954d214a569172e21a6a2a3ed8",
+          "KLT_OPENROAD_CIDFILE": "flow/par/.klt/sta/openroad-logs/19187b954d214a569172e21a6a2a3ed8/container.cid"
+        },
+        "outcome": "exited",
+        "returncode": 0,
+        "container_id": null,
+        "directory": {
+          "path": "flow/par/.klt/sta/openroad-logs/19187b954d214a569172e21a6a2a3ed8",
+          "scope": "repo"
+        },
+        "stdout_path": {
+          "path": "flow/par/.klt/sta/openroad-logs/19187b954d214a569172e21a6a2a3ed8/stdout.log",
+          "scope": "repo"
+        },
+        "stderr_path": {
+          "path": "flow/par/.klt/sta/openroad-logs/19187b954d214a569172e21a6a2a3ed8/stderr.log",
+          "scope": "repo"
+        },
+        "metadata_path": {
+          "path": "flow/par/.klt/sta/openroad-logs/19187b954d214a569172e21a6a2a3ed8/invocation.json",
+          "scope": "repo"
+        },
+        "retention_errors": []
+      },
+      "worst_slack_ns": 73.9338,
+      "total_negative_slack_ns": 0,
+      "worst_hold_slack_ns": -0.01544,
+      "total_negative_hold_slack_ns": -0.06065,
+      "fmax_mhz": 19.5824,
+      "timing_status": "constrained",
+      "constraint_completeness": {
+        "status": "complete",
+        "unconstrained_endpoints": {
+          "status": "ok",
+          "count": 0,
+          "sample": [],
+          "truncated": false,
+          "reason": null
+        },
+        "unclocked_registers": {
+          "status": "ok",
+          "count": 0,
+          "sample": [],
+          "truncated": false,
+          "reason": null
+        },
+        "sample_limit": 20
+      },
+      "liberty_warnings": {
+        "count": 0,
+        "by_code": {
+          "STA-1253": 0,
+          "STA-1311": 0
+        },
+        "sample": [],
+        "sample_limit": 5,
+        "truncated": false
+      },
+      "macro_liberties": [],
+      "setup_violation_count": 0,
+      "hold_violation_count": 4,
+      "worst_setup_path": {
+        "status": "ok",
+        "check_type": "output_setup",
+        "engine_check_role": "output setup",
+        "startpoint": "enable",
+        "endpoint": "data_valid",
+        "startpoint_register_net": null,
+        "endpoint_register_net": null,
+        "slack_ns": 73.93383,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "worst_hold_path": {
+        "status": "ok",
+        "check_type": "hold",
+        "engine_check_role": "hold",
+        "startpoint": "ring_in[2]",
+        "endpoint": "_838_/D",
+        "startpoint_register_net": null,
+        "endpoint_register_net": "ring_m[2]",
+        "slack_ns": -0.01544,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "worst_paths_by_group": {
+        "status": "ok",
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "output_setup",
+            "engine_check_role": "output setup",
+            "startpoint": "enable",
+            "endpoint": "data_valid",
+            "startpoint_register_net": null,
+            "endpoint_register_net": null,
+            "slack_ns": 73.93383
+          },
+          {
+            "check_type": "recovery",
+            "engine_check_role": "recovery",
+            "startpoint": "rst_n",
+            "endpoint": "_832_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "live_ref[2][0]",
+            "slack_ns": 99.90962
+          }
+        ],
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[2]",
+            "endpoint": "_838_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[2]",
+            "slack_ns": -0.01544
+          },
+          {
+            "check_type": "removal",
+            "engine_check_role": "removal",
+            "startpoint": "rst_n",
+            "endpoint": "_865_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "qual_count[6]",
+            "slack_ns": 0.05107
+          }
+        ]
+      },
+      "clock_skew_ns": 0.00903,
+      "estimated_power_mw": 0.1545,
+      "power_basis": {
+        "activity_source": "engine_default",
+        "activity": null,
+        "duty": null,
+        "parasitics": "spef_annotated"
+      },
+      "power_breakdown_mw": {
+        "internal": 0.132629,
+        "switching": 0.0203723,
+        "leakage": 0.00154792,
+        "total": 0.154549,
+        "by_group": {
+          "sequential": {
+            "internal": 0.0937,
+            "switching": 0.000414,
+            "leakage": 9.92e-05,
+            "total": 0.0942
+          },
+          "combinational": {
+            "internal": 0.000568,
+            "switching": 0.0011,
+            "leakage": 8.4e-05,
+            "total": 0.00175
+          },
+          "clock": {
+            "internal": 0.0384,
+            "switching": 0.0189,
+            "leakage": 0.00136,
+            "total": 0.0586
+          },
+          "macro": {
+            "internal": 0.0,
+            "switching": 0.0,
+            "leakage": 0.0,
+            "total": 0.0
+          },
+          "pad": {
+            "internal": 0.0,
+            "switching": 0.0,
+            "leakage": 0.0,
+            "total": 0.0
+          }
+        }
+      },
+      "port_paths": {
+        "rst_n": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "recovery",
+            "engine_check_role": "recovery",
+            "startpoint": "rst_n",
+            "endpoint": "_832_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "live_ref[2][0]",
+            "slack_ns": 99.90962,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "removal",
+            "engine_check_role": "removal",
+            "startpoint": "rst_n",
+            "endpoint": "_865_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "qual_count[6]",
+            "slack_ns": 0.05107,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "raw_in": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "raw_in",
+            "endpoint": "_834_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "raw_m",
+            "slack_ns": 99.88808,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "raw_in",
+            "endpoint": "_834_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "raw_m",
+            "slack_ns": -0.01521,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "ring_in[0]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "ring_in[0]",
+            "endpoint": "_836_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[0]",
+            "slack_ns": 99.88781,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[0]",
+            "endpoint": "_836_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[0]",
+            "slack_ns": -0.01491,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "enable": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "output_setup",
+            "engine_check_role": "output setup",
+            "startpoint": "enable",
+            "endpoint": "data_valid",
+            "startpoint_register_net": null,
+            "endpoint_register_net": null,
+            "slack_ns": 73.93383,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "output_hold",
+            "engine_check_role": "output hold",
+            "startpoint": "enable",
+            "endpoint": "raw_valid",
+            "startpoint_register_net": null,
+            "endpoint_register_net": null,
+            "slack_ns": 0.0,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        }
+      },
+      "reg_to_reg": {
+        "status": "ok",
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "_835_/Q",
+            "endpoint": "u_conditioner/_713_/D",
+            "startpoint_register_net": "raw_s",
+            "endpoint_register_net": "u_conditioner/tail_word[22]",
+            "slack_ns": 120.41741
+          }
+        ],
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "_834_/Q",
+            "endpoint": "_835_/D",
+            "startpoint_register_net": "raw_m",
+            "endpoint_register_net": "raw_s",
+            "slack_ns": 0.18889
+          }
+        ]
+      },
+      "violating_endpoints": {
+        "status": "ok",
+        "reason": null,
+        "setup": [],
+        "setup_truncated": false,
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[2]",
+            "endpoint": "_838_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[2]",
+            "slack_ns": -0.01544,
+            "path_group": "clk"
+          },
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "raw_in",
+            "endpoint": "_834_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "raw_m",
+            "slack_ns": -0.01521,
+            "path_group": "clk"
+          },
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[1]",
+            "endpoint": "_837_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[1]",
+            "slack_ns": -0.01508,
+            "path_group": "clk"
+          },
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[0]",
+            "endpoint": "_836_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[0]",
+            "slack_ns": -0.01491,
+            "path_group": "clk"
+          }
+        ],
+        "hold_truncated": false
+      },
+      "spef_annotation": {
+        "nets_annotated": 995,
+        "nets_total": 995,
+        "design_nets_annotated": 995,
+        "design_nets_total": 995,
+        "design_nets_missing_sample": [],
+        "reader_warning_count": 0,
+        "reader_warning_sample": [],
+        "unannotated_driver_count": 2,
+        "partially_unannotated_driver_count": 2,
+        "floating_driver_count": 2,
+        "floating_driver_sample": [
+          "clkload0/X",
+          "clkload1/Y"
+        ],
+        "unannotated_driver_sample": [],
+        "unannotated_driver_detail": [],
+        "partially_unannotated_driver_sample": [
+          "enable",
+          "raw_valid",
+          "_362_/A",
+          "_644_/A",
+          "_703_/A",
+          "_706_/A",
+          "_835_/Q",
+          "raw_bit"
+        ],
+        "delay_changed": true,
+        "annotation_complete": true,
+        "annotation_warning": null
+      },
+      "electrical_checks": {
+        "parasitics_source": "spef",
+        "max_transition": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "pins",
+            "population": 3524,
+            "limited_count": 3457,
+            "unlimited_count": 67,
+            "unlimited_sample": [
+              "VDD",
+              "VSS",
+              "clear_fault",
+              "clk",
+              "data_ready"
+            ],
+            "skipped_count": 0
+          }
+        },
+        "max_capacitance": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "pF",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "pins",
+            "population": 3524,
+            "limited_count": 985,
+            "unlimited_count": 10,
+            "unlimited_sample": [
+              "clear_fault",
+              "clk",
+              "data_ready",
+              "enable",
+              "raw_in"
+            ],
+            "skipped_count": 2529
+          }
+        },
+        "min_pulse_width": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "worst_slack_ns": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "checks",
+            "population": 432,
+            "limited_count": 428,
+            "unlimited_count": 4,
+            "unlimited_sample": [
+              "clkload0/X (low)",
+              "clkload0/X (high)",
+              "clkload1/Y (low)",
+              "clkload1/Y (high)"
+            ],
+            "skipped_count": 0
+          }
+        },
+        "min_period": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "worst_slack_ns": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "pins",
+            "population": 216,
+            "limited_count": 0,
+            "unlimited_count": 216,
+            "unlimited_sample": [
+              "_767_/CLK",
+              "_768_/CLK",
+              "_769_/CLK",
+              "_770_/CLK",
+              "_771_/CLK"
+            ],
+            "skipped_count": 0
+          }
+        }
+      },
+      "clock_propagation": {
+        "clock": "clk",
+        "clock_sinks": 214,
+        "max_network_latency_ns": 0.245265,
+        "clock_sinks_sample": [
+          "_832_/CLK",
+          "_865_/CLK"
+        ],
+        "by_clock": {
+          "clk": {
+            "clock_sinks": 214,
+            "max_network_latency_ns": 0.245265,
+            "clock_sinks_sample": [
+              "_832_/CLK",
+              "_865_/CLK"
+            ]
+          }
+        }
+      },
+      "sdf": null,
+      "deck": {
+        "name": "sg13cmos5l_stdcell__typ_1p20V_25C",
+        "content_hash": "sha256:34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad",
+        "released": false,
+        "path": {
+          "path": "pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib",
+          "scope": "repo"
+        }
+      }
+    },
+    {
+      "corner": "fast_1p32V_m40C",
+      "engine_log": {
+        "invocation_id": "fb8ca44db0664d46805bf300ed99bb5a",
+        "script_name": "sta_trng_digital__fast_1p32V_m40C.tcl",
+        "script_path": {
+          "path": "flow/par/.klt/sta/sta_trng_digital__fast_1p32V_m40C.tcl",
+          "scope": "repo"
+        },
+        "script_sha256": "ce283021faa29357d5fdd75452fc1f280b3346358a2d4e8dc6b3e1d4e1e6676d",
+        "metrics_path": {
+          "path": "flow/par/.klt/sta/trng_digital__fast_1p32V_m40C_metrics.json",
+          "scope": "repo"
+        },
+        "argv": [
+          "openroad",
+          "-no_init",
+          "-exit",
+          "-metrics",
+          "flow/par/.klt/sta/trng_digital__fast_1p32V_m40C_metrics.json",
+          "flow/par/.klt/sta/sta_trng_digital__fast_1p32V_m40C.tcl"
+        ],
+        "env_overrides": {
+          "KLT_OPENROAD_INVOCATION_ID": "fb8ca44db0664d46805bf300ed99bb5a",
+          "KLT_OPENROAD_CIDFILE": "flow/par/.klt/sta/openroad-logs/fb8ca44db0664d46805bf300ed99bb5a/container.cid"
+        },
+        "outcome": "exited",
+        "returncode": 0,
+        "container_id": null,
+        "directory": {
+          "path": "flow/par/.klt/sta/openroad-logs/fb8ca44db0664d46805bf300ed99bb5a",
+          "scope": "repo"
+        },
+        "stdout_path": {
+          "path": "flow/par/.klt/sta/openroad-logs/fb8ca44db0664d46805bf300ed99bb5a/stdout.log",
+          "scope": "repo"
+        },
+        "stderr_path": {
+          "path": "flow/par/.klt/sta/openroad-logs/fb8ca44db0664d46805bf300ed99bb5a/stderr.log",
+          "scope": "repo"
+        },
+        "metadata_path": {
+          "path": "flow/par/.klt/sta/openroad-logs/fb8ca44db0664d46805bf300ed99bb5a/invocation.json",
+          "scope": "repo"
+        },
+        "retention_errors": []
+      },
+      "worst_slack_ns": 74.2854,
+      "total_negative_slack_ns": 0,
+      "worst_hold_slack_ns": -0.003,
+      "total_negative_hold_slack_ns": -0.01135,
+      "fmax_mhz": 19.7182,
+      "timing_status": "constrained",
+      "constraint_completeness": {
+        "status": "complete",
+        "unconstrained_endpoints": {
+          "status": "ok",
+          "count": 0,
+          "sample": [],
+          "truncated": false,
+          "reason": null
+        },
+        "unclocked_registers": {
+          "status": "ok",
+          "count": 0,
+          "sample": [],
+          "truncated": false,
+          "reason": null
+        },
+        "sample_limit": 20
+      },
+      "liberty_warnings": {
+        "count": 0,
+        "by_code": {
+          "STA-1253": 0,
+          "STA-1311": 0
+        },
+        "sample": [],
+        "sample_limit": 5,
+        "truncated": false
+      },
+      "macro_liberties": [],
+      "setup_violation_count": 0,
+      "hold_violation_count": 4,
+      "worst_setup_path": {
+        "status": "ok",
+        "check_type": "output_setup",
+        "engine_check_role": "output setup",
+        "startpoint": "enable",
+        "endpoint": "data_valid",
+        "startpoint_register_net": null,
+        "endpoint_register_net": null,
+        "slack_ns": 74.28542,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "worst_hold_path": {
+        "status": "ok",
+        "check_type": "hold",
+        "engine_check_role": "hold",
+        "startpoint": "ring_in[2]",
+        "endpoint": "_838_/D",
+        "startpoint_register_net": null,
+        "endpoint_register_net": "ring_m[2]",
+        "slack_ns": -0.003,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "worst_paths_by_group": {
+        "status": "ok",
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "output_setup",
+            "engine_check_role": "output setup",
+            "startpoint": "enable",
+            "endpoint": "data_valid",
+            "startpoint_register_net": null,
+            "endpoint_register_net": null,
+            "slack_ns": 74.28542
+          },
+          {
+            "check_type": "recovery",
+            "engine_check_role": "recovery",
+            "startpoint": "rst_n",
+            "endpoint": "_832_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "live_ref[2][0]",
+            "slack_ns": 99.9291
+          }
+        ],
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[2]",
+            "endpoint": "_838_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[2]",
+            "slack_ns": -0.003
+          },
+          {
+            "check_type": "removal",
+            "engine_check_role": "removal",
+            "startpoint": "rst_n",
+            "endpoint": "_865_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "qual_count[6]",
+            "slack_ns": 0.04392
+          }
+        ]
+      },
+      "clock_skew_ns": 0.00638,
+      "estimated_power_mw": 0.195,
+      "power_basis": {
+        "activity_source": "engine_default",
+        "activity": null,
+        "duty": null,
+        "parasitics": "spef_annotated"
+      },
+      "power_breakdown_mw": {
+        "internal": 0.163346,
+        "switching": 0.0262628,
+        "leakage": 0.0054121,
+        "total": 0.195021,
+        "by_group": {
+          "sequential": {
+            "internal": 0.114,
+            "switching": 0.000534,
+            "leakage": 0.000217,
+            "total": 0.114
+          },
+          "combinational": {
+            "internal": 0.000738,
+            "switching": 0.00142,
+            "leakage": 0.000212,
+            "total": 0.00237
+          },
+          "clock": {
+            "internal": 0.049,
+            "switching": 0.0243,
+            "leakage": 0.00498,
+            "total": 0.0783
+          },
+          "macro": {
+            "internal": 0.0,
+            "switching": 0.0,
+            "leakage": 0.0,
+            "total": 0.0
+          },
+          "pad": {
+            "internal": 0.0,
+            "switching": 0.0,
+            "leakage": 0.0,
+            "total": 0.0
+          }
+        }
+      },
+      "port_paths": {
+        "rst_n": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "recovery",
+            "engine_check_role": "recovery",
+            "startpoint": "rst_n",
+            "endpoint": "_832_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "live_ref[2][0]",
+            "slack_ns": 99.9291,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "removal",
+            "engine_check_role": "removal",
+            "startpoint": "rst_n",
+            "endpoint": "_865_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "qual_count[6]",
+            "slack_ns": 0.04392,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "raw_in": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "raw_in",
+            "endpoint": "_834_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "raw_m",
+            "slack_ns": 99.92184,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "raw_in",
+            "endpoint": "_834_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "raw_m",
+            "slack_ns": -0.00286,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "ring_in[0]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "ring_in[0]",
+            "endpoint": "_836_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[0]",
+            "slack_ns": 99.9217,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[0]",
+            "endpoint": "_836_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[0]",
+            "slack_ns": -0.0027,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "enable": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "output_setup",
+            "engine_check_role": "output setup",
+            "startpoint": "enable",
+            "endpoint": "data_valid",
+            "startpoint_register_net": null,
+            "endpoint_register_net": null,
+            "slack_ns": 74.28542,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "output_hold",
+            "engine_check_role": "output hold",
+            "startpoint": "enable",
+            "endpoint": "raw_valid",
+            "startpoint_register_net": null,
+            "endpoint_register_net": null,
+            "slack_ns": 0.0,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        }
+      },
+      "reg_to_reg": {
+        "status": "ok",
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "_835_/Q",
+            "endpoint": "u_conditioner/_713_/D",
+            "startpoint_register_net": "raw_s",
+            "endpoint_register_net": "u_conditioner/tail_word[22]",
+            "slack_ns": 121.99345
+          }
+        ],
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "_834_/Q",
+            "endpoint": "_835_/D",
+            "startpoint_register_net": "raw_m",
+            "endpoint_register_net": "raw_s",
+            "slack_ns": 0.12588
+          }
+        ]
+      },
+      "violating_endpoints": {
+        "status": "ok",
+        "reason": null,
+        "setup": [],
+        "setup_truncated": false,
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[2]",
+            "endpoint": "_838_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[2]",
+            "slack_ns": -0.003,
+            "path_group": "clk"
+          },
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "raw_in",
+            "endpoint": "_834_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "raw_m",
+            "slack_ns": -0.00286,
+            "path_group": "clk"
+          },
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[1]",
+            "endpoint": "_837_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[1]",
+            "slack_ns": -0.00279,
+            "path_group": "clk"
+          },
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[0]",
+            "endpoint": "_836_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[0]",
+            "slack_ns": -0.0027,
+            "path_group": "clk"
+          }
+        ],
+        "hold_truncated": false
+      },
+      "spef_annotation": {
+        "nets_annotated": 995,
+        "nets_total": 995,
+        "design_nets_annotated": 995,
+        "design_nets_total": 995,
+        "design_nets_missing_sample": [],
+        "reader_warning_count": 0,
+        "reader_warning_sample": [],
+        "unannotated_driver_count": 2,
+        "partially_unannotated_driver_count": 2,
+        "floating_driver_count": 2,
+        "floating_driver_sample": [
+          "clkload0/X",
+          "clkload1/Y"
+        ],
+        "unannotated_driver_sample": [],
+        "unannotated_driver_detail": [],
+        "partially_unannotated_driver_sample": [
+          "enable",
+          "raw_valid",
+          "_362_/A",
+          "_644_/A",
+          "_703_/A",
+          "_706_/A",
+          "_835_/Q",
+          "raw_bit"
+        ],
+        "delay_changed": true,
+        "annotation_complete": true,
+        "annotation_warning": null
+      },
+      "electrical_checks": {
+        "parasitics_source": "spef",
+        "max_transition": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "pins",
+            "population": 3524,
+            "limited_count": 3457,
+            "unlimited_count": 67,
+            "unlimited_sample": [
+              "VDD",
+              "VSS",
+              "clear_fault",
+              "clk",
+              "data_ready"
+            ],
+            "skipped_count": 0
+          }
+        },
+        "max_capacitance": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "pF",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "pins",
+            "population": 3524,
+            "limited_count": 985,
+            "unlimited_count": 10,
+            "unlimited_sample": [
+              "clear_fault",
+              "clk",
+              "data_ready",
+              "enable",
+              "raw_in"
+            ],
+            "skipped_count": 2529
+          }
+        },
+        "min_pulse_width": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "worst_slack_ns": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "checks",
+            "population": 432,
+            "limited_count": 428,
+            "unlimited_count": 4,
+            "unlimited_sample": [
+              "clkload0/X (low)",
+              "clkload0/X (high)",
+              "clkload1/Y (low)",
+              "clkload1/Y (high)"
+            ],
+            "skipped_count": 0
+          }
+        },
+        "min_period": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "worst_slack_ns": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "pins",
+            "population": 216,
+            "limited_count": 0,
+            "unlimited_count": 216,
+            "unlimited_sample": [
+              "_767_/CLK",
+              "_768_/CLK",
+              "_769_/CLK",
+              "_770_/CLK",
+              "_771_/CLK"
+            ],
+            "skipped_count": 0
+          }
+        }
+      },
+      "clock_propagation": {
+        "clock": "clk",
+        "clock_sinks": 214,
+        "max_network_latency_ns": 0.167574,
+        "clock_sinks_sample": [
+          "_832_/CLK",
+          "_865_/CLK"
+        ],
+        "by_clock": {
+          "clk": {
+            "clock_sinks": 214,
+            "max_network_latency_ns": 0.167574,
+            "clock_sinks_sample": [
+              "_832_/CLK",
+              "_865_/CLK"
+            ]
+          }
+        }
+      },
+      "sdf": null,
+      "deck": {
+        "name": "sg13cmos5l_stdcell__fast_1p32V_m40C",
+        "content_hash": "sha256:af12d75a72d19648fa690027d29843fbae550aa91f4e40dd3339c7116d6e425d",
+        "released": false,
+        "path": {
+          "path": "pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib",
+          "scope": "repo"
+        }
+      }
+    },
+    {
+      "corner": "slow_1p08V_125C",
+      "engine_log": {
+        "invocation_id": "9e24b41537e04d088af220c8eec30151",
+        "script_name": "sta_trng_digital__slow_1p08V_125C.tcl",
+        "script_path": {
+          "path": "flow/par/.klt/sta/sta_trng_digital__slow_1p08V_125C.tcl",
+          "scope": "repo"
+        },
+        "script_sha256": "3d68e955afe805152ab54913a0e4dbc6619fed2ab219aab660de41ad5965be59",
+        "metrics_path": {
+          "path": "flow/par/.klt/sta/trng_digital__slow_1p08V_125C_metrics.json",
+          "scope": "repo"
+        },
+        "argv": [
+          "openroad",
+          "-no_init",
+          "-exit",
+          "-metrics",
+          "flow/par/.klt/sta/trng_digital__slow_1p08V_125C_metrics.json",
+          "flow/par/.klt/sta/sta_trng_digital__slow_1p08V_125C.tcl"
+        ],
+        "env_overrides": {
+          "KLT_OPENROAD_INVOCATION_ID": "9e24b41537e04d088af220c8eec30151",
+          "KLT_OPENROAD_CIDFILE": "flow/par/.klt/sta/openroad-logs/9e24b41537e04d088af220c8eec30151/container.cid"
+        },
+        "outcome": "exited",
+        "returncode": 0,
+        "container_id": null,
+        "directory": {
+          "path": "flow/par/.klt/sta/openroad-logs/9e24b41537e04d088af220c8eec30151",
+          "scope": "repo"
+        },
+        "stdout_path": {
+          "path": "flow/par/.klt/sta/openroad-logs/9e24b41537e04d088af220c8eec30151/stdout.log",
+          "scope": "repo"
+        },
+        "stderr_path": {
+          "path": "flow/par/.klt/sta/openroad-logs/9e24b41537e04d088af220c8eec30151/stderr.log",
+          "scope": "repo"
+        },
+        "metadata_path": {
+          "path": "flow/par/.klt/sta/openroad-logs/9e24b41537e04d088af220c8eec30151/invocation.json",
+          "scope": "repo"
+        },
+        "retention_errors": []
+      },
+      "worst_slack_ns": 73.3972,
+      "total_negative_slack_ns": 0,
+      "worst_hold_slack_ns": -0.07483,
+      "total_negative_hold_slack_ns": -0.29738,
+      "fmax_mhz": 19.3788,
+      "timing_status": "constrained",
+      "constraint_completeness": {
+        "status": "complete",
+        "unconstrained_endpoints": {
+          "status": "ok",
+          "count": 0,
+          "sample": [],
+          "truncated": false,
+          "reason": null
+        },
+        "unclocked_registers": {
+          "status": "ok",
+          "count": 0,
+          "sample": [],
+          "truncated": false,
+          "reason": null
+        },
+        "sample_limit": 20
+      },
+      "liberty_warnings": {
+        "count": 0,
+        "by_code": {
+          "STA-1253": 0,
+          "STA-1311": 0
+        },
+        "sample": [],
+        "sample_limit": 5,
+        "truncated": false
+      },
+      "macro_liberties": [],
+      "setup_violation_count": 0,
+      "hold_violation_count": 4,
+      "worst_setup_path": {
+        "status": "ok",
+        "check_type": "output_setup",
+        "engine_check_role": "output setup",
+        "startpoint": "enable",
+        "endpoint": "data_valid",
+        "startpoint_register_net": null,
+        "endpoint_register_net": null,
+        "slack_ns": 73.39722,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "worst_hold_path": {
+        "status": "ok",
+        "check_type": "hold",
+        "engine_check_role": "hold",
+        "startpoint": "ring_in[2]",
+        "endpoint": "_838_/D",
+        "startpoint_register_net": null,
+        "endpoint_register_net": "ring_m[2]",
+        "slack_ns": -0.07483,
+        "consistent_with_aggregate": true,
+        "reason": null
+      },
+      "worst_paths_by_group": {
+        "status": "ok",
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "output_setup",
+            "engine_check_role": "output setup",
+            "startpoint": "enable",
+            "endpoint": "data_valid",
+            "startpoint_register_net": null,
+            "endpoint_register_net": null,
+            "slack_ns": 73.39722
+          },
+          {
+            "check_type": "recovery",
+            "engine_check_role": "recovery",
+            "startpoint": "rst_n",
+            "endpoint": "_832_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "live_ref[2][0]",
+            "slack_ns": 99.89869
+          }
+        ],
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[2]",
+            "endpoint": "_838_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[2]",
+            "slack_ns": -0.07483
+          },
+          {
+            "check_type": "removal",
+            "engine_check_role": "removal",
+            "startpoint": "rst_n",
+            "endpoint": "_865_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "qual_count[6]",
+            "slack_ns": 0.04187
+          }
+        ]
+      },
+      "clock_skew_ns": 0.01314,
+      "estimated_power_mw": 0.1226,
+      "power_basis": {
+        "activity_source": "engine_default",
+        "activity": null,
+        "duty": null,
+        "parasitics": "spef_annotated"
+      },
+      "power_breakdown_mw": {
+        "internal": 0.105637,
+        "switching": 0.0156492,
+        "leakage": 0.00134428,
+        "total": 0.122631,
+        "by_group": {
+          "sequential": {
+            "internal": 0.0752,
+            "switching": 0.000318,
+            "leakage": 0.000465,
+            "total": 0.0759
+          },
+          "combinational": {
+            "internal": 0.000449,
+            "switching": 0.000844,
+            "leakage": 0.000328,
+            "total": 0.00162
+          },
+          "clock": {
+            "internal": 0.03,
+            "switching": 0.0145,
+            "leakage": 0.000552,
+            "total": 0.0451
+          },
+          "macro": {
+            "internal": 0.0,
+            "switching": 0.0,
+            "leakage": 0.0,
+            "total": 0.0
+          },
+          "pad": {
+            "internal": 0.0,
+            "switching": 0.0,
+            "leakage": 0.0,
+            "total": 0.0
+          }
+        }
+      },
+      "port_paths": {
+        "rst_n": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "recovery",
+            "engine_check_role": "recovery",
+            "startpoint": "rst_n",
+            "endpoint": "_832_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "live_ref[2][0]",
+            "slack_ns": 99.89869,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "removal",
+            "engine_check_role": "removal",
+            "startpoint": "rst_n",
+            "endpoint": "_865_/RESET_B",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "qual_count[6]",
+            "slack_ns": 0.04187,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "raw_in": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "raw_in",
+            "endpoint": "_834_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "raw_m",
+            "slack_ns": 99.89176,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "raw_in",
+            "endpoint": "_834_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "raw_m",
+            "slack_ns": -0.07442,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "ring_in[0]": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "ring_in[0]",
+            "endpoint": "_836_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[0]",
+            "slack_ns": 99.89129,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[0]",
+            "endpoint": "_836_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[0]",
+            "slack_ns": -0.07394,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        },
+        "enable": {
+          "direction": "input",
+          "setup": {
+            "status": "ok",
+            "check_type": "output_setup",
+            "engine_check_role": "output setup",
+            "startpoint": "enable",
+            "endpoint": "data_valid",
+            "startpoint_register_net": null,
+            "endpoint_register_net": null,
+            "slack_ns": 73.39722,
+            "consistent_with_aggregate": null,
+            "reason": null
+          },
+          "hold": {
+            "status": "ok",
+            "check_type": "output_hold",
+            "engine_check_role": "output hold",
+            "startpoint": "enable",
+            "endpoint": "raw_valid",
+            "startpoint_register_net": null,
+            "endpoint_register_net": null,
+            "slack_ns": 0.0,
+            "consistent_with_aggregate": null,
+            "reason": null
+          }
+        }
+      },
+      "reg_to_reg": {
+        "status": "ok",
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "setup",
+            "engine_check_role": "setup",
+            "startpoint": "_835_/Q",
+            "endpoint": "u_conditioner/_713_/D",
+            "startpoint_register_net": "raw_s",
+            "endpoint_register_net": "u_conditioner/tail_word[22]",
+            "slack_ns": 117.77526
+          }
+        ],
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "_834_/Q",
+            "endpoint": "_835_/D",
+            "startpoint_register_net": "raw_m",
+            "endpoint_register_net": "raw_s",
+            "slack_ns": 0.29732
+          }
+        ]
+      },
+      "violating_endpoints": {
+        "status": "ok",
+        "reason": null,
+        "setup": [],
+        "setup_truncated": false,
+        "hold": [
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[2]",
+            "endpoint": "_838_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[2]",
+            "slack_ns": -0.07483,
+            "path_group": "clk"
+          },
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "raw_in",
+            "endpoint": "_834_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "raw_m",
+            "slack_ns": -0.07442,
+            "path_group": "clk"
+          },
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[1]",
+            "endpoint": "_837_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[1]",
+            "slack_ns": -0.07419,
+            "path_group": "clk"
+          },
+          {
+            "check_type": "hold",
+            "engine_check_role": "hold",
+            "startpoint": "ring_in[0]",
+            "endpoint": "_836_/D",
+            "startpoint_register_net": null,
+            "endpoint_register_net": "ring_m[0]",
+            "slack_ns": -0.07394,
+            "path_group": "clk"
+          }
+        ],
+        "hold_truncated": false
+      },
+      "spef_annotation": {
+        "nets_annotated": 995,
+        "nets_total": 995,
+        "design_nets_annotated": 995,
+        "design_nets_total": 995,
+        "design_nets_missing_sample": [],
+        "reader_warning_count": 0,
+        "reader_warning_sample": [],
+        "unannotated_driver_count": 2,
+        "partially_unannotated_driver_count": 2,
+        "floating_driver_count": 2,
+        "floating_driver_sample": [
+          "clkload0/X",
+          "clkload1/Y"
+        ],
+        "unannotated_driver_sample": [],
+        "unannotated_driver_detail": [],
+        "partially_unannotated_driver_sample": [
+          "enable",
+          "raw_valid",
+          "_362_/A",
+          "_644_/A",
+          "_703_/A",
+          "_706_/A",
+          "_835_/Q",
+          "raw_bit"
+        ],
+        "delay_changed": true,
+        "annotation_complete": true,
+        "annotation_warning": null
+      },
+      "electrical_checks": {
+        "parasitics_source": "spef",
+        "max_transition": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "pins",
+            "population": 3524,
+            "limited_count": 3457,
+            "unlimited_count": 67,
+            "unlimited_sample": [
+              "VDD",
+              "VSS",
+              "clear_fault",
+              "clk",
+              "data_ready"
+            ],
+            "skipped_count": 0
+          }
+        },
+        "max_capacitance": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "pF",
+          "violation_count": 0,
+          "net_count": 0,
+          "worst_excess": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "pins",
+            "population": 3524,
+            "limited_count": 985,
+            "unlimited_count": 10,
+            "unlimited_sample": [
+              "clear_fault",
+              "clk",
+              "data_ready",
+              "enable",
+              "raw_in"
+            ],
+            "skipped_count": 2529
+          }
+        },
+        "min_pulse_width": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "worst_slack_ns": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "checks",
+            "population": 432,
+            "limited_count": 428,
+            "unlimited_count": 4,
+            "unlimited_sample": [
+              "clkload0/X (low)",
+              "clkload0/X (high)",
+              "clkload1/Y (low)",
+              "clkload1/Y (high)"
+            ],
+            "skipped_count": 0
+          }
+        },
+        "min_period": {
+          "coverage": "checked",
+          "limit_source": "liberty",
+          "unit": "ns",
+          "violation_count": 0,
+          "worst_slack_ns": null,
+          "worst_pin": null,
+          "limit_census": {
+            "count_unit": "pins",
+            "population": 216,
+            "limited_count": 0,
+            "unlimited_count": 216,
+            "unlimited_sample": [
+              "_767_/CLK",
+              "_768_/CLK",
+              "_769_/CLK",
+              "_770_/CLK",
+              "_771_/CLK"
+            ],
+            "skipped_count": 0
+          }
+        }
+      },
+      "clock_propagation": {
+        "clock": "clk",
+        "clock_sinks": 214,
+        "max_network_latency_ns": 0.37992,
+        "clock_sinks_sample": [
+          "_832_/CLK",
+          "_865_/CLK"
+        ],
+        "by_clock": {
+          "clk": {
+            "clock_sinks": 214,
+            "max_network_latency_ns": 0.37992,
+            "clock_sinks_sample": [
+              "_832_/CLK",
+              "_865_/CLK"
+            ]
+          }
+        }
+      },
+      "sdf": null,
+      "deck": {
+        "name": "sg13cmos5l_stdcell__slow_1p08V_125C",
+        "content_hash": "sha256:3ee222c580ba33acb2131ac2bf224ff8ee9700751835b73aaec72b670bb31d3c",
+        "released": false,
+        "path": {
+          "path": "pdks/ihp-open-pdk/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib",
+          "scope": "repo"
+        }
+      }
+    }
+  ],
+  "spef_content_hash": "sha256:30c6c49d640d16d53905c23df99c9dc641813e578b14b1e984fdbdff15d82618"
+}

@@ -11,7 +11,7 @@ docstrings refer to that repository). Written here:
 | `check_upstream.py` | Fails if an imported file differs from the pin (`--upstream DIR` also checks the manifest against a clone) |
 | `health_faults.py` | One seeded fault per health test; the guarding case must fail |
 | `netlist_sim.py` | The digital bench on the mapped netlist, zero delay, with one planted netlist fault |
-| `tests/test_upstream_pin.py`, `tests/test_flow_records.py` | Drift check and record freshness |
+| `tests/test_upstream_pin.py`, `tests/test_flow_records.py`, `tests/test_par_record.py` | Drift check and record freshness |
 
 Upstream's `gate_level.py` and `equivalence.py` are tied to SG13G2 and are not
 imported; `netlist_sim.py` and `flow/run.py` do their jobs here.
