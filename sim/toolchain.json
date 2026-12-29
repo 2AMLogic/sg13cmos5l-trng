@@ -1,6 +1,11 @@
 {
   "_comment": "Checked before every recorded run. 44 is the first ngspice that loads OSDI 0.4 models, which the pinned openvaf-r emits.",
   "pdk_version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "_worker_pdk_installs": "Fleet PDK artifacts (install sha256 -> PDK commit) known to be self-contained: 2AMLogic/2am infra/aws/build-ihp-pdk-artifact.py builds ihp-sg13cmos5l from the commit tarball pinned in sim/pdk.json and replaces every link into ihp-sg13g2 with a copy. A worker reporting any other install is refused.",
+  "worker_pdk_installs": {
+    "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+    "ddd4df26f1788e9a4f4ba76c298fe30df5fe5b43d3848a00cbeba2b1d6a4d775": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14"
+  },
   "ngspice_min_major": 44,
   "python_min": "3.10"
 }

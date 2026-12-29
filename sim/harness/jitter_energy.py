@@ -269,6 +269,12 @@ class Bench:
     source: Path
     #: the candidate cell the bench measures, when ``--candidate`` named one
     candidate: Candidate | None = None
+    #: the bytes of every netlist and fragment, read once at load: what is
+    #: staged, submitted and retained, whatever happens to the working copy
+    captured: dict = field(default_factory=dict, repr=False, compare=False)
+
+    def bytes_of(self, path: Path) -> bytes:
+        return self.captured[path]
 
 
 _ANY = object()
@@ -467,7 +473,9 @@ def load_bench(path: Path) -> Bench:
     options = raw["options"]
     if not isinstance(options, list) or not all(isinstance(o, str) and o.strip() for o in options):
         raise BenchError(f"{path}: 'options' must be an array of non-blank strings")
+    netlists = [design, cell, ring, startup, *(c_design for _, _, c_design in pending)]
     return Bench(
+        captured={p: p.read_bytes() for p in netlists},
         design=design,
         cell_fragment=cell,
         ring_fragment=ring,
@@ -611,9 +619,10 @@ def _testbench(bench: Bench, netlist: Path, name: str, analyses, measure, params
         # record's manifest hash names.
         manifest_bytes=bench.source.read_bytes(),
         netlist=netlist,
+        netlist_bytes=bench.bytes_of(netlist),
         # The unforced start-up and the cell's own decks take no start line.
         deck_lines=(
-            ring_start.start_lines(bench.design.read_text())
+            ring_start.start_lines(bench.bytes_of(bench.design).decode())
             if netlist == bench.ring_fragment
             else ()
         ),
@@ -830,8 +839,12 @@ def run_local(jobs, pdk, workdir, *, hook, timeout_s, run_point=runner.run_point
     out = []
     for job in jobs:
         directory = Path(workdir) / job.point.corner_id
+        # The deck includes this copy of the captured bytes, not the live file.
+        frozen = directory / runner.FRAGMENT_DIRNAME / job.tb.netlist.name
+        frozen.parent.mkdir(parents=True, exist_ok=True)
+        frozen.write_bytes(job.tb.captured_netlist())
         result = run_point(
-            job.tb,
+            replace(job.tb, frozen_netlist=frozen.resolve()),
             pdk,
             job.point,
             directory,
@@ -1056,6 +1069,14 @@ def _interp_loglog(x, xs, ys) -> list[float]:
     return out
 
 
+def band_flatness(noise_v2_hz, z2_ohm2) -> float:
+    """Max over min of the equivalent density ``S_v / |Z|^2`` at every point
+    given (the whole calibration band), ``inf`` when any is not positive."""
+    density = [s / z if z > 0 else 0.0 for s, z in zip(noise_v2_hz, z2_ohm2)]
+    low = min(density, default=0.0)
+    return max(density) / low if low > 0 else float("inf")
+
+
 def calibrate(bench: Bench, outcomes: list[DeckOutcome]) -> dict:
     """The target density and the ``trnoise`` amplitude for one tuple, from
     its ``.noise`` and ``.ac`` decks."""
@@ -1087,8 +1108,7 @@ def calibrate(bench: Bench, outcomes: list[DeckOutcome]) -> dict:
         for target in (bench.sweep_f1_hz, 1e7, bench.f1_hz, 1e9, 1e10, bench.f2_hz):
             i = min(range(len(f)), key=lambda k: abs(f[k] - target))
             spots[f"{f[i]:.3e}"] = sv[i] / z2[i] if z2[i] > 0 else float("nan")
-        in_band = [v for key, v in spots.items() if bench.f1_hz <= float(key) <= bench.f2_hz]
-        flat = max(in_band) / min(in_band) if in_band and min(in_band) > 0 else float("inf")
+        flat = band_flatness([sv[i] for i in band], [z2[i] for i in band])
         states[state] = {
             "noise_band_integral_v2": jitter.band_integral(
                 [f[i] for i in band], [sv[i] for i in band]
@@ -1148,9 +1168,15 @@ def trial_stats(edges, vdd: float, supply_a: float, temp_c: float, ks=KS) -> dic
     }
 
 
+def edges_text(edges) -> str:
+    """A run's edge times as the evidence file holds them."""
+    return "".join(f"{t:.9e}\n" for t in edges)
+
+
 def edges_digest(edges) -> str:
-    """Digest of a run's edge times (replay detection across trials)."""
-    return hashlib.sha256("\n".join(f"{t:.6e}" for t in edges).encode()).hexdigest()
+    """SHA-256 of the run's evidence file (``evidence/edges/<run>.txt``), so
+    it can be checked from disk; also the replay detection across trials."""
+    return hashlib.sha256(edges_text(edges).encode()).hexdigest()
 
 
 def startup_summary(
@@ -1244,13 +1270,22 @@ def startup_check(startup: dict) -> dict:
     """Grade the unforced start-up: the ring must start with no forced
     initial condition when it carries the bench's noise equivalent."""
     noise, quiet = startup["startup-noise"], startup["startup-quiet"]
-    passed = noise["started"]
+    # A completed noise-free run may or may not oscillate; a deck that timed
+    # out or failed is no control at all.
+    completed = not noise["error"] and not quiet["error"]
+    passed = bool(completed and noise["started"])
     return {
         "name": "starts_unforced_with_noise",
         "pass": passed,
         "detail": f"no .ic, supply ramp: with the calibrated noise {_started_text(noise)}; "
         f"noise-free {_started_text(quiet)}"
-        + ("" if passed else " -- it needs a forced initial condition"),
+        + (
+            ""
+            if passed
+            else " -- it needs a forced initial condition"
+            if completed
+            else " -- a start-up deck did not complete"
+        ),
     }
 
 
@@ -1504,15 +1539,43 @@ def _retain(directory: Path, name: str, text: str) -> Path:
     return path
 
 
-def _toolchain(pdk, ngspice: str, allow_drift: bool):
-    pins = toolchain_mod.load_pins(SIM_DIR)
+def _toolchain(pdk, ngspice: str, allow_drift: bool, sim_dir: Path):
+    pins = toolchain_mod.load_pins(sim_dir)
     drifts = toolchain_mod.check(pdk.version, ngspice, sys.version.split()[0], pins)
     return drifts, toolchain_mod.summary(drifts, pins, allowed=allow_drift)
 
 
-def _worker_drift(tc_summary: dict, dispatch: dict) -> list:
-    """Check the fleet worker's engine and PDK against the pins, every
-    shard's own for a split run."""
+def _worker_model_drift(pins: dict, variant: str, pdk) -> list:
+    """The release string names the variant's revision only, and many of its
+    model files come from the sibling tree.  So a worker must report the
+    pinned variant and an install listed in ``worker_pdk_installs``: a
+    self-contained artifact, its sibling models copied in from that commit."""
+    pdk = pdk or {}
+    pinned = pins.get("pdk_version")
+    install = pdk.get("install")
+    digest = install.get("sha256") if isinstance(install, dict) else None
+    out = []
+    if pdk.get("variant") != variant:
+        out.append(
+            toolchain_mod.Drift(
+                "pdk_variant", variant, str(pdk.get("variant") or "unknown"),
+                "the worker simulated a different or unreported PDK variant",
+            )
+        )
+    if pinned and pins.get("worker_pdk_installs", {}).get(digest) != pinned:
+        out.append(
+            toolchain_mod.Drift(
+                "pdk_install", pinned, str(digest or "unknown"),
+                "the worker's install is not one known to hold the variant and its "
+                "sibling models at the pinned revision",
+            )
+        )
+    return out
+
+
+def _worker_drift(tc_summary: dict, dispatch: dict, variant: str) -> list:
+    """Check the fleet worker's engine, PDK variant and model revisions
+    against the pins, every shard's own for a split run."""
     if dispatch.get("resolved") != klt_request.BATCH:
         return []
     worker_pins = dict(tc_summary["pins"])
@@ -1521,8 +1584,11 @@ def _worker_drift(tc_summary: dict, dispatch: dict) -> list:
     if engine.split(".", 1)[0].isdigit():
         engine = f"ngspice-{engine}"
     drifts = []
-    for release in klt_request.worker_pdk_releases(dispatch):
-        drifts.extend(d for d in toolchain_mod.check(release, engine, "", worker_pins) if d not in drifts)
+    workers = dispatch.get("worker_pdks") or [dispatch.get("worker_pdk")]
+    for release, pdk in zip(klt_request.worker_pdk_releases(dispatch), workers):
+        found = toolchain_mod.check(release, engine, "", worker_pins)
+        found += _worker_model_drift(worker_pins, variant, pdk)
+        drifts.extend(d for d in found if d not in drifts)
     return drifts
 
 
@@ -1582,7 +1648,7 @@ class BenchRun:
     dispatches: list[dict] = field(init=False)
 
     def __post_init__(self) -> None:
-        self.sim_dir = Path(self.sim_dir or SIM_DIR)
+        self.sim_dir = Path(self.sim_dir or SIM_DIR).resolve()
         self.experiment_dir = self.sim_dir / self.experiment
         self.dispatches = []
         self.report = {"experiment": self.experiment, "status": "fail", "exit": EXIT_FAIL}
@@ -1638,7 +1704,9 @@ class BenchRun:
             pre = prerequisites(self.sim_dir, which=self.which, pdk_finder=pdk_finder)
             self.pdk = pre["pdk"]
             self.ngspice = ngspice_version()
-            drifts, self.toolchain = _toolchain(self.pdk, self.ngspice, self.allow_toolchain_drift)
+            drifts, self.toolchain = _toolchain(
+                self.pdk, self.ngspice, self.allow_toolchain_drift, self.sim_dir
+            )
         except (pdk_mod.PdkConfigError, toolchain_mod.PinsError, runner.NgspiceMissing) as exc:
             report["reason"] = str(exc)
             report["exit"] = EXIT_USAGE
@@ -1655,7 +1723,11 @@ class BenchRun:
         report["ngspice"] = self.ngspice
         report["toolchain"] = self.toolchain
 
-        self.design_texts = [Path(p).read_text() for p in designs(bench)]
+        captured = getattr(bench, "captured", {})
+        self.design_texts = [
+            captured[p].decode() if p in captured else Path(p).read_text()
+            for p in designs(bench)
+        ]
         self.hook = design_hook(self.design_texts)
         self.started = _dt.datetime.now(_dt.timezone.utc)
         self.git = report_mod.git_provenance(self.sim_dir.parent)
@@ -1708,8 +1780,9 @@ class BenchRun:
                 continue
             if o.result.deck_path and Path(o.result.deck_path).is_file():
                 deck_path = Path(o.result.deck_path)
-                # A fleet deck includes ``frozen/<fragment>``, retained here
-                # under ``units/frozen/``; a local deck includes the live file.
+                # A fleet deck includes ``frozen/<fragment>``, a local deck its
+                # own staged copy; both hold the bytes captured at load, retained
+                # here under ``units/frozen/``.
                 destination = frozen / job.tb.netlist.name
                 contents = job.tb.captured_netlist()
                 if not destination.exists():
@@ -1751,7 +1824,7 @@ class BenchRun:
         drift = [
             (dispatch["phase"], mismatch)
             for dispatch in self.dispatches
-            for mismatch in _worker_drift(self.toolchain, dispatch)
+            for mismatch in _worker_drift(self.toolchain, dispatch, self.pdk.variant)
         ]
         if not drift:
             return False
@@ -2079,7 +2152,7 @@ def run_bench(
     payload += [
         (
             evidence_dir / "edges" / f"{trial['corner_id']}.txt",
-            "".join(f"{t:.9e}\n" for t in trial.pop("edges")),
+            edges_text(trial.pop("edges")),
         )
         for r in results
         for trial in r["runs"]

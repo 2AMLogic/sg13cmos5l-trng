@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
+import shutil
 
 import pytest
 
-from sim.harness import corners, jitter, klt_request, report, ring_start, runner
+from sim.harness import corners, jitter, klt_request, report, ring_start, runner, toolchain
 from sim.harness import jitter_energy as je
 from sim.harness.pdk import Pdk
 
@@ -93,3 +95,69 @@ def test_repeated_trials_at_one_point_are_not_duplicate_results():
     assert report.reconcile_results(points, results)["complete"]
     twice = report.reconcile_results(points, [results[0], results[0]])
     assert not twice["complete"]
+
+
+def _dispatch(variant="ihp-sg13cmos5l", install=None):
+    pins = toolchain.load_pins()
+    if install is None:
+        install = next(iter(pins["worker_pdk_installs"]))
+    pdk = {"variant": variant, "install": {"version": pins["pdk_version"], "sha256": install}}
+    return {"resolved": klt_request.BATCH, "engine_version": "47", "worker_pdk": pdk}
+
+
+def test_worker_must_report_the_pinned_variant_and_a_known_install():
+    summary = {"pins": toolchain.load_pins()}
+
+    def drift(dispatch):
+        return [d.tool for d in je._worker_drift(summary, dispatch, "ihp-sg13cmos5l")]
+
+    assert drift(_dispatch()) == []
+    assert drift(_dispatch(variant="ihp-sg13g2")) == ["pdk_variant"]
+    assert drift(_dispatch(install="0" * 64)) == ["pdk_install"]
+    split = {**_dispatch(), "worker_pdks": [_dispatch()["worker_pdk"], None]}
+    assert {"pdk_variant", "pdk_install"} <= set(drift(split))
+
+
+def test_flatness_sees_an_excursion_between_the_display_frequencies():
+    z2 = [1.0] * 170
+    density = [1.0] * 170
+    density[97] = 2.0
+    assert je.band_flatness(density, z2) == 2.0
+    assert je.band_flatness(density, [0.0, *z2[1:]]) == math.inf
+
+
+@pytest.mark.parametrize("failed", ["startup-noise", "startup-quiet"])
+def test_startup_needs_both_decks_completed(failed):
+    deck = {
+        "error": None, "started": True, "first_edge_s": 1e-9, "n_edges": 9,
+        "period_s": 1e-9, "high_fraction": 1.0, "low_fraction": 0.0,
+    }
+    still = {**deck, "started": False, "n_edges": 0}
+    assert je.startup_check({"startup-noise": deck, "startup-quiet": still})["pass"]
+    startup = {"startup-noise": deck, "startup-quiet": still}
+    startup[failed] = {**startup[failed], "error": "timeout"}
+    assert not je.startup_check(startup)["pass"]
+
+
+def test_edges_digest_is_that_of_the_evidence_file(tmp_path):
+    edges = [1.23456789012345e-8, 2.5000000004e-8]
+    path = tmp_path / "edges.txt"
+    path.write_text(je.edges_text(edges))
+    assert je.edges_digest(edges) == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert je.edges_digest([float(x) for x in path.read_text().split()]) == je.edges_digest(edges)
+
+
+def test_the_stimulus_is_the_one_captured_at_load(tmp_path):
+    shutil.copytree(je.SIM_DIR.parent / "design", tmp_path / "design")
+    shutil.copytree(BENCH.parent, tmp_path / "sim" / "jitter-energy" / "testbench")
+    bench = je.load_bench(tmp_path / "sim" / "jitter-energy" / "testbench" / "bench.json")
+    before = bench.ring_fragment.read_bytes()
+    bench.ring_fragment.write_text("* edited after load\n")
+    job = je.transient_jobs(bench, bench.tuples[0], 1e-7)[0]
+    assert job.tb.captured_netlist() == before
+
+
+def test_a_relative_sim_dir_is_resolved(monkeypatch):
+    monkeypatch.chdir(je.SIM_DIR.parent)
+    run = je.BenchRun("jitter-energy", "sim", None, error=ValueError, run_decks=None, timeout_s=1)
+    assert run.sim_dir == je.SIM_DIR
