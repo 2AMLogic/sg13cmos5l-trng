@@ -1,0 +1,103 @@
+{
+  "_comment": [
+    "Jitter-energy bench parameters (issue #3). CHARACTERIZATION ONLY: nothing here",
+    "accepts a spec row. Imported from 2AMLogic/sg13g2-trng sim/jitter-energy/testbench/",
+    "bench.json at ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1. Differences: candidates",
+    "not measured here are dropped, and so is the 'control' block of the committed",
+    "candidate. That block compared E_cycle, period (0.5 %), a and the noise-off level",
+    "with a record of another PDK release and process, so it is no check on this pin;",
+    "the SG13G2 numbers are compared, not graded, in spec/decision-records/DR-0002.",
+    "Every other setting, and every check limit, is unchanged.",
+    "Run: python3 -m sim.harness.jitter_energy --candidate <name>"
+  ],
+  "design_netlist": "../../design/starved-ring/sro_ring.sp",
+  "cell_fragment": "testbench/cell.sp",
+  "ring_fragment": "testbench/ring.sp",
+  "startup_fragment": "testbench/ring_startup.sp",
+  "candidates": [
+    {
+      "name": "committed",
+      "design_netlist": "../../design/starved-ring/sro_ring.sp",
+      "nodes": 5,
+      "note": "five stages with W/L 0.15/0.50 starves: the cell sg13g2-trng has on main"
+    },
+    {
+      "name": "l050-3s",
+      "design_netlist": "../../design/starved-ring/candidates/l050-3s.sp",
+      "nodes": 3,
+      "note": "three stages of the committed cell: the stage-count lever alone"
+    },
+    {
+      "name": "l050-3s-ob",
+      "design_netlist": "../../design/starved-ring/candidates/l050-3s-ob.sp",
+      "nodes": 3,
+      "note": "l050-3s with an unstarved minimum-size output inverter between the ring and the out pin (issue #79): three ring nodes carry the noise sources, the output inverter none, so its own device noise is not modelled; the measured swing, period and jitter are the output inverter's"
+    },
+    {
+      "name": "l050-3s-puw030",
+      "design_netlist": "../../design/starved-ring/candidates/l050-3s-puw030.sp",
+      "nodes": 3,
+      "note": "l050-3s with the pull-up starve widened from 0.15 to 0.30 um (W/L 0.30/0.50), the first size of the wider-pull-up form (issue #79)"
+    }
+  ],
+  "tuples": [
+    {
+      "name": "nominal",
+      "corner": "tt",
+      "temp_c": 25,
+      "vdd": 1.2,
+      "tstop_s": 3e-07
+    },
+    {
+      "name": "slow_hot_low",
+      "corner": "ss",
+      "temp_c": 125,
+      "vdd": 1.08,
+      "tstop_s": 5.2e-07
+    },
+    {
+      "name": "fast_cold_high",
+      "corner": "ff",
+      "temp_c": -40,
+      "vdd": 1.32,
+      "tstop_s": 1.95e-07
+    }
+  ],
+  "trials": 8,
+  "nodes": 5,
+  "noise": {
+    "nt_s": 2e-12,
+    "states": {
+      "pull_down": 1.0,
+      "pull_up": 0.0
+    },
+    "f1_hz": 100000000.0,
+    "f2_hz": 5000000000.0,
+    "sweep_f1_hz": 1000000.0,
+    "points_per_decade": 100
+  },
+  "transient": {
+    "tstep_s": 5e-13,
+    "tmax_s": 1e-12,
+    "startup_s": 2e-08,
+    "sense_tstart_s": 2e-08,
+    "sense_tstop_s": 6e-08,
+    "startup_ramp_s": 5e-09,
+    "startup_tstop_s": 6e-08,
+    "startup_periods": 250
+  },
+  "checks": {
+    "min_periods": 200,
+    "control_max_fraction": 0.05,
+    "calibration_tolerance": 0.1,
+    "white_band_max_ratio": 1.5,
+    "max_linearity_residual": 0.25,
+    "min_high_fraction": 0.9,
+    "max_low_fraction": 0.1
+  },
+  "options": [
+    "reltol=1e-5",
+    "abstol=1e-14",
+    "vntol=1e-9"
+  ]
+}
