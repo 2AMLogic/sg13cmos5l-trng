@@ -97,7 +97,8 @@ class KltSimError(RuntimeError):
 class KltReplayError(KltSimError):
     """A retained request cannot be replayed as this phase's: it is another
     request (another campaign, timeout or job cap) or its report is
-    unreadable.  Raised only by a resumed run; nothing was submitted."""
+    unreadable or its collection is incomplete.  Nothing further is
+    submitted."""
 
     def __init__(self, message: str) -> None:
         super().__init__(message, code=0)

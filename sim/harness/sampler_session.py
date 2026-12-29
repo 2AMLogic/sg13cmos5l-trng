@@ -112,12 +112,25 @@ def _toolchains(report, expected_ids, outdir):
     return stamps
 
 
+def _collection_failed(unit):
+    """A unit klt filled in for a job or shard whose results it did not get."""
+    if unit["status"] == "pass":
+        return False
+    codes = [str(entry.get("code", "")) for entry in unit.get("diagnostics") or []]
+    return any(code == "lost_shard" or code.startswith("batch_") for code in codes)
+
+
 def _validate_report(report, request, inputs, outdir):
-    """Check structure and files before the ordinary waveform grading path."""
+    """Check a collection is complete and its files match the report.
+
+    Returns the worker toolchains and the digest of every collected file. Fleet
+    reports can carry null content hashes, so the journal keeps these digests.
+    """
     ids = [deck["id"] for deck in request["decks"]]
     if [unit["id"] for unit in report["units"]] != ids:
         raise ValueError("report units differ from the requested deck list")
     engine = report["environment"]["engine_version"]
+    files = {}
     for deck, unit in zip(request["decks"], report["units"]):
         unit_id = deck["id"]
         if unit.get("resumed"):
@@ -126,23 +139,32 @@ def _validate_report(report, request, inputs, outdir):
             raise ValueError(f"{unit_id}: worker engine versions differ")
         if unit["deck_sha256"] != inputs[deck["deck"]]:
             raise ValueError(f"{unit_id}: reported deck digest differs")
-        if unit["status"] == "pass" and type(unit.get("exit_code")) is not int:
-            raise ValueError(f"{unit_id}: missing engine exit code")
         if unit["status"] not in ("pass", "error", "timeout"):
             raise ValueError(f"{unit_id}: unknown unit status")
+        if _collection_failed(unit):
+            raise ValueError(f"{unit_id}: the fleet job was not collected")
+        if unit["status"] != "timeout" and type(unit.get("exit_code")) is not int:
+            raise ValueError(f"{unit_id}: missing engine exit code")
         outputs = unit["outputs"]
         missing = unit.get("missing_outputs", [])
         if set(outputs) | set(missing) != set(deck.get("outputs", [])):
             raise ValueError(f"{unit_id}: outputs differ from the request")
         unit_dir = (outdir / unit_id).resolve()
-        paths = [outdir / unit["stdout"], outdir / unit["stderr"]]
-        paths.extend(unit_dir / name for name in outputs if name not in missing)
-        for path in paths:
+        hashes = unit.get("output_sha256") or {}
+        collected = [
+            (outdir / unit["stdout"], unit.get("stdout_sha256")),
+            (outdir / unit["stderr"], unit.get("stderr_sha256")),
+        ]
+        collected.extend(
+            (unit_dir / name, hashes.get(name)) for name in outputs if name not in missing
+        )
+        for path, reported in collected:
             if not path.resolve().is_relative_to(unit_dir) or not path.is_file():
                 raise ValueError(f"{unit_id}: invalid collected file {path}")
-            with path.open("rb") as stream:
-                stream.read(1)
-    return _toolchains(report, ids, outdir)
+            files[path.relative_to(outdir).as_posix()] = digest = _digest(path.read_bytes())
+            if reported is not None and reported != digest:
+                raise ValueError(f"{unit_id}: collected file differs from the report: {path}")
+    return _toolchains(report, ids, outdir), files
 
 
 class Session:
@@ -223,14 +245,22 @@ class Session:
             remote = report["environment"]["remote"]
             if remote.get("interrupted") or remote.get("unfinished_shards"):
                 raise ValueError("partial fleet report")
-            if path != original:
-                self.workers.update(_validate_report(report, request, inputs, artifacts))
-                if len(self.workers) != 1:
-                    raise ValueError("fleet worker toolchains differ across jobs")
+            saved = phases[phase]
+            checkpointed = "report_sha256" in saved
+            # A report first seen on disk has only klt's receipt to show
+            # that its jobs are the ones this workspace submitted.
+            if path != original and not checkpointed and not _receipt(artifacts)[1]:
+                raise ValueError("no fleet receipt ties this report to the submission")
+            workers, files = _validate_report(report, request, inputs, artifacts)
+            self.workers.update(workers)
+            if len(self.workers) != 1:
+                raise ValueError("fleet worker toolchains differ across jobs")
+            if checkpointed and saved.get("files") != files:
+                raise ValueError("collected files changed since they were checkpointed")
         except (AttributeError, KeyError, OSError, TypeError, ValueError) as exc:
             raise klt.KltReplayError(f"{report_path}: {exc}; {_outstanding(artifacts)}") from exc
-        if "report_sha256" not in phases[phase]:
-            phases[phase]["report_sha256"] = _digest(report_path.read_bytes())
+        if not checkpointed:
+            saved.update(report_sha256=_digest(report_path.read_bytes()), files=files)
             _save(self.path, self.state)
         if path != original:
             # Grade and retain through the ordinary attempt-local paths.

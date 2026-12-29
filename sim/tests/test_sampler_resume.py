@@ -94,6 +94,13 @@ class Fleet:
             "units": units,
             "environment": {"remote": remote, "engine_version": "47", "klt_version": "fixture"},
         }
+        # klt records the job IDs in the output directory before launching.
+        if phase == "ring":
+            shards = [{"job_id": name} for name in ("ring-1", "ring-2")]
+            (outdir / "batch-shards.json").write_text(json.dumps({"shards": shards}))
+        else:
+            receipt = {"job_id": f"job-{phase}"}
+            (outdir / "batch-receipt.json").write_text(json.dumps(receipt))
         (outdir / klt.REPORT_FILENAME).write_text(json.dumps(report))
         if self.interrupt:
             self.interrupt = False
@@ -192,6 +199,7 @@ def test_reject_before_submit(experiment, monkeypatch, change):
         experiment["ngspice_version"] = lambda: "ngspice-48"
     elif change == "in-flight":
         report.unlink()
+        (outdir / "batch-shards.json").unlink()
         (outdir / "batch-receipt.json").write_text(json.dumps({"job_id": "still-running"}))
     rejected = sa.run_bench(**experiment, resume=root, submitter=fleet)
     assert rejected["exit"] != 0
@@ -320,3 +328,107 @@ def test_concurrent_resume_refuses_before_submit(experiment, monkeypatch):
         refused = sa.run_bench(**experiment, resume=root, submitter=fleet)
     assert "already in use" in refused["reason"]
     assert fleet.jobs == ["ring"]
+
+
+def ring_artifacts(root):
+    return root / "ring" / "klt" / klt.ARTIFACTS_DIRNAME
+
+
+def test_report_without_receipt_is_unresolved(experiment, monkeypatch):
+    short_baseline(monkeypatch)
+    fleet = Fleet()
+    root = interrupted(experiment, fleet)
+    (ring_artifacts(root) / "batch-shards.json").unlink()
+    refused = sa.run_bench(**experiment, resume=root, submitter=fleet)
+    assert "no fleet receipt ties this report" in refused["reason"]
+    assert fleet.jobs == ["ring"]
+
+
+@pytest.mark.parametrize("code", ["batch_error", "lost_shard"])
+def test_failed_first_collection_is_not_checkpointed(experiment, monkeypatch, code):
+    short_baseline(monkeypatch)
+    fleet = Fleet()
+    fleet.interrupt = False
+    complete = {}
+
+    def lossy(path, **kwargs):
+        report = fleet(path, **kwargs)
+        complete.update(json.loads(json.dumps(report)))
+        unit = report["units"][-1]
+        unit.update(status="error", exit_code=None, diagnostics=[{"code": code}])
+        (kwargs["outdir"] / klt.REPORT_FILENAME).write_text(json.dumps(report))
+        return report
+
+    first = sa.run_bench(**experiment, submitter=lossy)
+    assert "was not collected" in first["reason"]
+    assert fleet.jobs == ["ring"]
+    root = Path(first["resume_workspace"])
+    journal = json.loads((root / "sampler-session.json").read_bytes())
+    assert "report_sha256" not in journal["phases"]["ring"]
+
+    # Attaching to the same jobs replaces the incomplete report.
+    (ring_artifacts(root) / klt.REPORT_FILENAME).write_text(json.dumps(complete))
+    finished = sa.run_bench(**experiment, resume=root, submitter=fleet)
+    assert finished["exit"] == 0, finished.get("reason")
+    assert fleet.jobs == ["ring", "coarse-nominal"]
+
+
+@pytest.mark.parametrize("name", ["stdout.bin", "stderr.bin", "output"])
+def test_changed_collected_file_is_refused(experiment, monkeypatch, name):
+    short_baseline(monkeypatch)
+    fleet = Fleet()
+    fleet.interrupt = False
+    first = sa.run_bench(**experiment, submitter=fleet)
+    root = Path(first["resume_workspace"])
+    report = json.loads((ring_artifacts(root) / klt.REPORT_FILENAME).read_bytes())
+    unit = report["units"][0]
+    if name == "output":
+        name = unit["outputs"][0]
+    (ring_artifacts(root) / unit["id"] / name).write_text("changed")
+    refused = sa.run_bench(**experiment, resume=root, submitter=fleet)
+    assert "collected files changed" in refused["reason"]
+    assert fleet.jobs == ["ring", "coarse-nominal"]
+
+
+def test_reported_output_hash_is_checked(experiment, monkeypatch):
+    short_baseline(monkeypatch)
+    fleet = Fleet()
+    root = interrupted(experiment, fleet)
+    path = ring_artifacts(root) / klt.REPORT_FILENAME
+    report = json.loads(path.read_bytes())
+    unit = report["units"][0]
+    unit["output_sha256"] = {unit["outputs"][0]: "0" * 64}
+    path.write_text(json.dumps(report))
+    refused = sa.run_bench(**experiment, resume=root, submitter=fleet)
+    assert "differs from the report" in refused["reason"]
+    assert fleet.jobs == ["ring"]
+
+
+def test_finish_partly_launched_split_phase(experiment, monkeypatch):
+    short_baseline(monkeypatch)
+    fleet = Fleet()
+    root = interrupted(experiment, fleet)
+    artifacts = ring_artifacts(root)
+    final = artifacts / klt.REPORT_FILENAME
+    attached = json.loads(final.read_bytes())
+
+    # One shard collected, the other never launched.
+    final.unlink()
+    pending = sa.run_bench(**experiment, resume=root, submitter=fleet)
+    assert "ring-1" in pending["reason"] and "ring-2" in pending["reason"]
+
+    # ``klt sim --resume`` launches it and marks the harvested units resumed.
+    harvested = json.loads(json.dumps(attached))
+    for unit in harvested["units"][:3]:
+        unit["resumed"] = True
+    final.write_text(json.dumps(harvested))
+    refused = sa.run_bench(**experiment, resume=root, submitter=fleet)
+    assert "cached unit" in refused["reason"]
+    assert fleet.jobs == ["ring"]
+
+    # ``klt sim --attach <shard map>`` then reports both original jobs.
+    final.write_text(json.dumps(attached))
+    finished = sa.run_bench(**experiment, resume=root, submitter=fleet)
+    assert finished["exit"] == 0, finished.get("reason")
+    assert finished["_dispatches"][0]["job_ids"] == ["ring-1", "ring-2"]
+    assert fleet.jobs == ["ring", "coarse-nominal"]

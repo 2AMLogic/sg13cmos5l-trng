@@ -65,7 +65,27 @@ klt sim "$request" --backend batch --attach "$job" -o "$out" \
     --format json --report-out "$out/klt-report.json"
 ```
 
+**If a split phase was only partly launched**, `batch-shards.json` lists
+shards as `pending` or `submitted`, and `--attach` cannot run them. Set
+`request` and `out` as above, then run these two commands in order.
+
+```sh
+klt sim "$request" --backend batch --resume --wait-for-capacity 600 -o "$out" \
+    --format json --report-out "$out/klt-report.json"
+klt sim "$request" --backend batch --attach "$out/batch-shards.json" -o "$out" \
+    --format json --report-out "$out/klt-report.json"
+```
+
+The first keeps the collected and running jobs and launches the outstanding
+shards. Its report marks reused decks `resumed`, which the harness refuses.
+The second rewrites the report from the jobs in the updated shard map. Do not
+delete the shard map or the collected files, and do not edit the request.
+
 Run the harness with `--resume` again once the complete report is present.
+A report found on disk is accepted only beside klt's receipt or shard map
+naming the same jobs. The harness checkpoints a phase only after every deck was
+collected. It records a digest of each collected file then, and refuses a file
+that later differs.
 Check an individual job with `klt sim "$request" --job-status "$job_id"`.
 A partial collection, an unlaunched shard, or a missing receipt can leave
 the phase unresolved. In that case reconcile the jobs with the fleet before
