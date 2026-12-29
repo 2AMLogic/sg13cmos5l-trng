@@ -1,3 +1,25 @@
+# sim harness
+
+The generic core below (`pdk.py`, `corners.py`, `toolchain.py`, `testbench.py`,
+`runner.py`, `evidence.py`, `report.py`, `strict_json.py`, `cli.py`) is the
+sim-harness-core scaffold, bound to the pinned IHP-Open-PDK install through
+`sim/pdk.json` (issue #2). On top of it sit two block-specific benches, each
+imported from [sg13g2-trng](https://github.com/2AMLogic/sg13g2-trng) at
+`ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1` and bound to this repo's pin:
+
+| Module | Bench |
+|---|---|
+| `jitter_energy.py`, `jitter.py`, `entropy.py`, `klt_request.py`, `ring_start.py` | the starved delay cell's `a` and `E_cycle` ([`sim/jitter-energy/`](../jitter-energy/), issue #3) |
+| `sampler_aperture.py`, `sampler_mismatch.py` | the sampler cell's window, its load on the ring and its jitter load ([`sim/sampler-aperture/`](../sampler-aperture/), issue #4) |
+
+`sampler_aperture.py` runs on `jitter_energy.BenchRun` and reuses that bench's
+calibration for its jitter phase. `runner.py` carries the seed machinery the
+mismatch mode needs: a deck composed with `seed=N` states
+`.options seed=N seedinfo` and runs `listing e`, and a seeded point is `ok`
+only with ngspice's acknowledgement and that listing.
+
+---
+
 # sim-harness-core
 
 The generic ~40% of an analog canary's `sim/` harness — PDK resolution, the

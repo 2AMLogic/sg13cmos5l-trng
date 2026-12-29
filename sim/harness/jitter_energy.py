@@ -837,6 +837,12 @@ def _delivered(outcome: klt_request.UnitOutcome | None, names) -> dict[str, Path
     }
 
 
+def job_seed(job) -> int | None:
+    """The seed a deck job carries: ``job.seed`` where the bench's job
+    defines one (the sampler-aperture bench's mismatch mode), else ``None``."""
+    return getattr(job, "seed", None)
+
+
 def run_local(jobs, pdk, workdir, *, hook, timeout_s, run_point=runner.run_point):
     """One ``ngspice -b`` per deck, each in its own directory."""
     out = []
@@ -854,6 +860,7 @@ def run_local(jobs, pdk, workdir, *, hook, timeout_s, run_point=runner.run_point
             timeout_s=timeout_s,
             num_threads=1,
             extra_subckts=hook,
+            seed=job_seed(job),
         )
         out.append(_collect(job, result, {name: directory / name for name in job.outputs}))
     return out
@@ -884,7 +891,7 @@ def _stage_klt(
         else capacity_wait_s
     )
     staged = [
-        runner.stage_point(job.tb, pdk, job.point, workdir, extra_subckts=hook)
+        runner.stage_point(job.tb, pdk, job.point, workdir, extra_subckts=hook, seed=job_seed(job))
         for job in jobs
     ]
     units = [
@@ -944,7 +951,7 @@ def _grade_klt(jobs, staged, units, report, outdir, dispatch, *, timeout_s):
         else:
             result = runner.grade_output(
                 deck.tb, deck.point, outcome.output, outcome.exit_code,
-                outcome.seconds, deck.refs,
+                outcome.seconds, deck.refs, seed=deck.seed,
             )
         result.dispatch = dict(dispatch)
         out.append(_collect(job, result, _delivered(outcome, job.outputs)))

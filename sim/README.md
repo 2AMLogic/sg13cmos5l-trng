@@ -45,6 +45,52 @@ of two or more decks goes to the batch fleet as one `klt sim` request; one
 record per run is written under `jitter-energy/records/`. All results are
 **estimates** from simulation with calibrated noise.
 
+## Sampler aperture and its load
+
+```bash
+python3 -m sim.harness.sampler_aperture                     # the bench, recorded
+python3 -m sim.harness.sampler_aperture --no-write --skip-jitter --tuples nominal  # explore
+```
+
+`sampler-aperture` is imported from sg13g2-trng `sim/sampler-aperture/` at the
+commit `design/sampler/README.md` records, bound to this repo's PDK pin. It
+drives the candidate sampler cell ([`design/sampler/`](../design/sampler/README.md))
+from the buffered three-stage ring ([DR-0002](../spec/decision-records/DR-0002-ring-cell-and-count.md))
+and records, at the three tuples of `jitter-energy`:
+
+- the paired setup and hold window for a rising and a falling data edge, as
+  `t_data - t_clk` at the clock pin (10-90 % slew 1 ns, the slowest edge
+  sg13g2-trng's boundary allows); a tuple or direction the sweep does not
+  bracket is recorded as **not resolved**, never as zero;
+- the ring's period bare and with the sampler attached, the loaded output
+  slews, the cell's data-pin load, its tracking and static power and the
+  energy of one sampling pulse;
+- the ring's period jitter bare and loaded, with the `jitter-energy` bench's
+  calibrated noise sources on (`jitter.trials` fresh runs and a noise-off
+  control each), so the change the sampler's load makes to the jitter is
+  measured on the same decks;
+- that the offset sweep stays inside half the loaded ring's period
+  (`sweep_inside_half_period`) and above the neighbouring opposite edge as
+  the sampler sees it (`sweep_clear_of_neighbouring_edge_<dir>`): the latch
+  closes some delay past the clock pin's crossing, so probes near `-T_0 / 2`
+  are decided by the next edge, which is why the grid ends at -100 ps. The
+  check estimates that delay as the first clean hold `h`; this is a screen, not
+  a proof, and an unbracketed window is still reported as not resolved.
+
+The mismatch mode (`--mismatch`, sg13g2-trng issue #68) is imported but **not
+yet configured**: `bench.json` has no `mismatch` section, so the flag is inert
+and the run stops with an error saying so. Its configuration lands with the
+nominal record that gives it its control windows. Once configured, it makes
+seeded draws of the sampler's 28 devices under the corner's `mos_*_mismatch`
+section, holds the ring nominal, and finds each window by a bracketing search
+whose limit stays clear of the neighbouring edge; its record states the draws per
+tuple and how many searches resolved and how many reached the limit.
+
+Multi-deck phases go to the fleet as `klt sim` requests; pass
+`--max-workers 2` and let `--capacity-wait-s` (600 s by default) wait out a
+capacity refusal. The tests that need neither ngspice nor the PDK are in
+`test_sampler_aperture.py` and `test_sampler_mismatch.py`.
+
 ## Tests
 
 ```bash

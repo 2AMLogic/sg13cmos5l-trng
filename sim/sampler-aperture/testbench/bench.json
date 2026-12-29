@@ -1,0 +1,132 @@
+{
+  "_comment": [
+    "Sampler-aperture bench parameters (issue #4). CHARACTERIZATION ONLY: nothing here",
+    "accepts a spec row. Imported from 2AMLogic/sg13g2-trng sim/sampler-aperture/testbench/",
+    "bench.json at ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1. Differences: the ring is this",
+    "repo's buffered three-stage candidate l050-3s-ob (the cell DR-0002 proposes; the ring",
+    "alone loads the sampler, through its output inverter), ring_tstop_s is sized for that",
+    "ring's period at each tuple, jitter_bench and jitter name the jitter phase (the ring's",
+    "period jitter bare and with the sampler attached, calibrated as the jitter-energy bench",
+    "calibrates it), and the sweep's low end is -100 ps instead of -200 ps. Every check limit is unchanged.",
+    "There is no 'mismatch' section yet: the mismatch mode's configuration lands with the",
+    "record that gives it its control windows, and until then --mismatch is inert.",
+    "  why lo_s = -100 ps   the issue's bound is half the ring's period, and the grid stays",
+    "                    inside it at every tuple (207 ps at the fast one). But the latch",
+    "                    closes some 200 ps (the clock buffer's delay) past the clock pin's",
+    "                    crossing, and this ring's half period is 207 to 585 ps: at an offset",
+    "                    near -T_0/2 the latch closes after the next opposite edge has come",
+    "                    and gone, and the sampled value is that edge's. A sparse local probe",
+    "                    at -150 and -200 ps showed exactly that at the nominal and fast",
+    "                    tuples (the 'down' sweep captured the old value again below -100",
+    "                    ps). The harness checks both bounds: sweep_inside_half_period, and",
+    "                    sweep_clear_of_neighbouring_edge_<dir>, which estimates the",
+    "                    boundary from the measured window's first clean hold.",
+    "Run from the repo root: python3 -m sim.harness.sampler_aperture",
+    "  design_netlists   paths relative to this directory, inlined into every deck after the",
+    "                    OSDI prelude: the starved ring whose output node is sampled, then the",
+    "                    candidate sampler cell. The fragments under testbench/ hold only the",
+    "                    bench's own stimulus.",
+    "  tuples            the three fixed tuples of issue #3 (typical; slow, 125 C, 1.08 V;",
+    "                    fast, -40 C, 1.32 V); corner is a harness corner name. ring_tstop_s",
+    "                    is how long the ring decks (bare, loaded reference) run: long enough",
+    "                    for the swept edge plus the whole sweep range and the observation",
+    "                    window, and for eight rising edges.",
+    "  clock             the clock pin's stimulus, sg13g2-trng's external boundary (Loads and",
+    "                    inputs): slew_10_90_s 1 ns is the slowest input slew the boundary",
+    "                    allows, so the worst case for the cell; high_s is the pulse's high",
+    "                    time after its ramp; lead_s is exported before the clock pin's 50 %",
+    "                    crossing and must exceed half the full-swing ramp; observe_s is",
+    "                    exported after it and must exceed the pulse's whole extent.",
+    "  sweep             the data-to-clock offset grid: lo_s..hi_s at coarse_step_s, then",
+    "                    fine_step_s inside the two coarse intervals that bracket the window.",
+    "                    edge_index picks which ring edge of each kind after start-up is the",
+    "                    data edge (the ring's period is settled by the fifth); periods is how",
+    "                    many trailing periods give T_0, the slews and the tracking power.",
+    "                    The grid stays inside half the loaded ring's period at every tuple",
+    "                    (the harness checks it: past T_0 / 2 the sampling edge is nearer",
+    "                    another edge of the same kind than the one swept).",
+    "  transient         solver settings shared with the jitter-energy bench; interp writes",
+    "                    the solution on the tstep grid, so an exported waveform is tstep_s",
+    "                    samples. static_tstop_s and load_settle_s belong to the cell-alone",
+    "                    decks.",
+    "  checks            the bench's own checks: min_ring_amplitude (fraction of VDD the",
+    "                    ring output must reach, both rails); max_period_spread (spread of the",
+    "                    trailing periods over their mean); max_plateau_spread (spread of the",
+    "                    setup plateau's clock-to-Q over its median); max_edge_shift_s (how far",
+    "                    the sampling pulse may move the swept ring edge); max_hold_disturbance",
+    "                    (fraction of VDD the slave may leave its rail while the clock is parked).",
+    "  jitter_bench      the jitter-energy bench's bench.json, whose candidate of the same",
+    "                    design netlist calibrates the ring's noise sources for the jitter",
+    "                    phase; jitter.trials is the noise-on runs per ring (bare, loaded)."
+  ],
+  "design_netlists": [
+    "../../design/starved-ring/candidates/l050-3s-ob.sp",
+    "../../design/sampler/sampler.sp"
+  ],
+  "fragments": {
+    "ring": "testbench/ring.sp",
+    "bare": "testbench/bare.sp",
+    "load": "testbench/load.sp",
+    "static": "testbench/static.sp"
+  },
+  "tuples": [
+    {
+      "name": "nominal",
+      "corner": "tt",
+      "temp_c": 25,
+      "vdd": 1.2,
+      "ring_tstop_s": 9e-09
+    },
+    {
+      "name": "slow_hot_low",
+      "corner": "ss",
+      "temp_c": 125,
+      "vdd": 1.08,
+      "ring_tstop_s": 1.2e-08
+    },
+    {
+      "name": "fast_cold_high",
+      "corner": "ff",
+      "temp_c": -40,
+      "vdd": 1.32,
+      "ring_tstop_s": 7.5e-09
+    }
+  ],
+  "clock": {
+    "slew_10_90_s": 1e-09,
+    "high_s": 2e-10,
+    "lead_s": 7e-10,
+    "observe_s": 3e-09
+  },
+  "sweep": {
+    "lo_s": -1e-10,
+    "hi_s": 2e-10,
+    "coarse_step_s": 1e-11,
+    "fine_step_s": 1e-12,
+    "edge_index": 5,
+    "periods": 6
+  },
+  "transient": {
+    "tstep_s": 2e-12,
+    "tmax_s": 2e-12,
+    "static_tstop_s": 5e-09,
+    "load_settle_s": 1e-09
+  },
+  "checks": {
+    "min_ring_amplitude": 0.9,
+    "max_period_spread": 0.005,
+    "max_plateau_spread": 0.1,
+    "max_edge_shift_s": 5e-12,
+    "max_hold_disturbance": 0.1
+  },
+  "options": [
+    "reltol=1e-5",
+    "abstol=1e-14",
+    "vntol=1e-9",
+    "interp"
+  ],
+  "jitter_bench": "../jitter-energy/testbench/bench.json",
+  "jitter": {
+    "trials": 8
+  }
+}
