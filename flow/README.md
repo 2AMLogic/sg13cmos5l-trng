@@ -108,4 +108,5 @@ netlist cannot drive. A new place-and-route record needs a new one of these.
 It differs from sg13g2-trng's `flow/par/sdf_sim.py` in evaluating timing checks,
 and in working around the pinned klt three times: the simulator reads the cell
 models without their comment lines; negative hold and removal limits are raised
-to 0; and evaluated checks are counted from the monitor log (klayout-tools#12080).
+to 0; and evaluated checks are counted from the monitor log (klayout-tools#12086,
+#12087 and #12080 respectively).
