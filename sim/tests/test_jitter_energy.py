@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from sim.harness import corners, jitter, klt_request, ring_start, runner
+from sim.harness import corners, jitter, klt_request, report, ring_start, runner
 from sim.harness import jitter_energy as je
 from sim.harness.pdk import Pdk
 
@@ -83,3 +83,13 @@ def test_jitter_arithmetic():
 def test_noise_off_control_refuses_a_jittering_quiet_run():
     assert jitter.noise_off_control(1e-16, [1e-12] * 8, 0.05)["pass"]
     assert not jitter.noise_off_control(2e-13, [1e-12] * 8, 0.05)["pass"]
+
+
+def test_repeated_trials_at_one_point_are_not_duplicate_results():
+    points = [
+        corners.PvtPoint(corners.CORNERS["tt"], 25.0, 1.2, sample_seed=i) for i in (1, 2)
+    ]
+    results = [runner.PointResult(point=p, status="ok") for p in points]
+    assert report.reconcile_results(points, results)["complete"]
+    twice = report.reconcile_results(points, [results[0], results[0]])
+    assert not twice["complete"]
