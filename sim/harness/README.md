@@ -18,6 +18,60 @@ mismatch mode needs: a deck composed with `seed=N` states
 `.options seed=N seedinfo` and runs `listing e`, and a seeded point is `ok`
 only with ngspice's acknowledgement and that listing.
 
+## Continue a sampler-aperture fleet run
+
+Start the baseline with a scratch parent that will survive the builder session.
+The harness prints `sampler resume workspace` to stderr before the first phase.
+
+```sh
+python3 -m sim.harness.sampler_aperture --backend batch --workdir "$HOME/sampler-runs" \
+    --max-workers 2 --max-units-per-job 3 --max-concurrent-jobs 1
+```
+
+Keep that entire printed directory, including `sampler-session.json`, the
+staged decks, receipts, reports and collected waveforms. To continue, repeat
+the original command and add the path that was printed on the **first** run.
+
+```sh
+python3 -m sim.harness.sampler_aperture --backend batch --workdir "$HOME/sampler-runs" \
+    --max-workers 2 --max-units-per-job 3 --max-concurrent-jobs 1 \
+    --resume "$HOME/sampler-runs/bench-<timestamp>-<suffix>"
+```
+
+The same procedure applies to `--mismatch` with a configured mismatch bench.
+Repeat the original tuple selection, mode, ring, timeout, capacity wait and
+worker and job limits. Each attempt recomposes the requests in fresh scratch,
+checks their settings, deck and include bytes, then grades the retained fleet
+outputs in phase order. It submits only phases beyond that verified sequence.
+Local phases run again. A recorded continuation writes a fresh append-only
+record with every fleet job ID, including each shard, and marks replayed
+phases in its JSON evidence. Earlier incomplete bundles keep their diagnostics.
+The session journal is required for replay. Older scratch directories without
+one lack the pre-submission history.
+
+**If the phase is still in flight**, the harness stops and identifies its
+request directory and any job IDs in klt's receipt or shard map. Wait for
+a still-running client to collect it. If the client has exited and the jobs
+were launched, use the same klt version, request, fleet configuration and
+phase output directory to collect them. For example, for the baseline's
+`ring` phase, set `workspace` to the printed directory and `job` to the job
+ID in `batch-receipt.json`. For a split phase, set `job` to the full path
+of its `batch-shards.json`.
+
+```sh
+request="$workspace/ring/klt/klt-request.json"
+out="$workspace/ring/klt/klt"
+klt sim "$request" --backend batch --attach "$job" -o "$out" \
+    --format json --report-out "$out/klt-report.json"
+```
+
+Run the harness with `--resume` again once the complete report is present.
+Check an individual job with `klt sim "$request" --job-status "$job_id"`.
+A partial collection, an unlaunched shard, or a missing receipt can leave
+the phase unresolved. In that case reconcile the jobs with the fleet before
+retrying. Preserve the original inputs and journal. The harness refuses
+malformed or incompatible retained data and mixed worker toolchains.
+
 ---
 
 # sim-harness-core

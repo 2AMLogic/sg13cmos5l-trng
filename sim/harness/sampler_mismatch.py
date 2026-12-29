@@ -5,8 +5,8 @@ BLOCK-SPECIFIC campaign on top of the sampler-aperture bench
 (:mod:`sim.harness.sampler_aperture`), whose decks, waveform readers and
 resolution criterion it shares.  Imported from ``2AMLogic/sg13g2-trng``
 ``sim/harness/sampler_mismatch.py`` at ``ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1``
-and bound to this repo's PDK pin (issue #4): the replay/resume and
-``--compare-record`` paths were not taken.  It characterizes and accepts
+and bound to this repo's PDK pin (issue #4). Fleet rounds share the baseline
+bench's session journal and resume checks. It characterizes and accepts
 nothing.  Per fixed PVT tuple it runs
 
 1. **a control search** with mismatch off: the same search as the draws,
@@ -66,7 +66,7 @@ import statistics
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from . import corners, klt_request, runner
+from . import corners, klt_request, runner, sampler_session
 from . import pdk as pdk_mod
 from . import sampler_aperture as bench_mod
 from .jitter_energy import BenchRun, _corner, phase_lines
@@ -962,6 +962,7 @@ def run_campaign(
     max_units_per_job: int | None = None,
     max_concurrent_jobs: int | None = None,
     capacity_wait_s: float | None = None,
+    resume: Path | None = None,
 ) -> dict:
     """Run the mismatch campaign and return its report (see
     :func:`format_campaign`).  ``max_units_per_job`` caps the decks of one
@@ -1028,6 +1029,10 @@ def run_campaign(
     ):
         return run.report
     run.report["mode"] = MODE
+    return sampler_session.run_session(run, resume, _campaign, mode=MODE)
+
+
+def _campaign(run, session):
     bench = run.bench
     cfg = bench.mismatch
     lead, observe = bench.clock["lead_s"], bench.clock["observe_s"]
@@ -1050,8 +1055,8 @@ def run_campaign(
         "coarse_step_s": cfg.coarse_step_s,
         "search_step_s": cfg.search_step_s,
         "control_record": cfg.control_record,
-        "max_units_per_job": max_units_per_job,
-        "max_concurrent_jobs": max_concurrent_jobs,
+        "max_units_per_job": run.max_units_per_job,
+        "max_concurrent_jobs": run.max_concurrent_jobs,
     }
 
     try:
@@ -1144,6 +1149,7 @@ def run_campaign(
             k += 1
     except (ApertureError, klt_request.KltSimError) as exc:
         return run.aborted(exc)
+    session.finish(run.dispatches)
     if run.drift_refused():
         return run.report
     campaign["probe_decks"] = len(probe_decks)
@@ -1160,7 +1166,7 @@ def run_campaign(
     run.report["_design_sha"] = design_sha
     run.report["_dispatches"] = run.dispatches
     run.report["campaign"] = campaign
-    if no_write:
+    if run.bundle is None:
         return run.report
 
     tb, points, ref_results = (
