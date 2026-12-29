@@ -548,15 +548,19 @@ def _coverage_from_record(record: dict) -> dict | None:
 
 
 def _point_key(point) -> tuple:
-    """Actual PVT identity (process, temperature, supply), never the
-    rounded ``corner_id`` artifact name."""
-    return (point.corner.name, round(point.temp_c, 6), round(point.vdd, 6))
+    """Actual PVT identity (process, temperature, supply) and, for one of
+    several samples at it, the sample number -- never the rounded
+    ``corner_id`` artifact name."""
+    return (
+        point.corner.name, round(point.temp_c, 6), round(point.vdd, 6),
+        point.sample_seed or 0,
+    )
 
 
 def _key_samples(keys) -> list[dict]:
     return [
-        {"corner": c, "temp_c": t, "vdd": v}
-        for c, t, v in sorted(keys)[:COVERAGE_SAMPLE_LIMIT]
+        {"corner": c, "temp_c": t, "vdd": v, **({"sample_seed": seed} if seed else {})}
+        for c, t, v, seed in sorted(keys)[:COVERAGE_SAMPLE_LIMIT]
     ]
 
 
