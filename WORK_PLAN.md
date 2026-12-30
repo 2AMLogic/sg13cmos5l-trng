@@ -7,13 +7,12 @@ The generated timestamp dates the snapshot. Check the live GitHub labels for cha
 <!-- Maintained automatically by the Guide triage agent. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-29T13:06:15Z (snapshot; compare against live labels)_
+_Generated: 2026-12-30T14:11:39Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#8**: Propose the target specification and DR-0001 (#1) *(held: champion ratification hold)*
-- **#13**: Import the sampler cell and aperture bench, and measure its load on the ring (#4) *(held: champion merge-risk hold: human evidence gate)*
 
 ## Very Important
 
@@ -26,7 +25,8 @@ _None._
 `loom:important`; taken before unlabelled work.
 
 - **#1**: Ratify the draft target specification through EE and market review
-- **#3**: Measure ring jitter on this process and choose the ring cell and ring count
+- **#15**: Run the sampler aperture bench and commit its first records *(held)*
+- **#16**: Size the five rings so their frequencies do not lock together *(held)*
 
 ## Ready
 
@@ -45,8 +45,6 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#1**: Ratify the draft target specification through EE and market review
-- **#3**: Measure ring jitter on this process and choose the ring cell and ring count
-- **#4**: Measure the sampler window and its load on the ring
 
 ## PRs Awaiting Review
 
@@ -59,19 +57,19 @@ _None._
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
 - **#8**: Propose the target specification and DR-0001 (#1) *(held: champion ratification hold)*
-- **#13**: Import the sampler cell and aperture bench, and measure its load on the ring (#4) *(held: champion merge-risk hold: human evidence gate)*
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
 - **#1**: Ratify the draft target specification through EE and market review *(curated)*
-- **#3**: Measure ring jitter on this process and choose the ring cell and ring count *(curated)*
-- **#4**: Measure the sampler window and its load on the ring *(curated)*
+- **#15**: Run the sampler aperture bench and commit its first records *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-- **#11**: Remove the unused Loom Node workspace stub *(hermit)*
+- **#11**: Remove the unused Loom Node workspace stub *(hermit)* *(held)*
+- **#22**: Remove three uncalled functions from the imported sim harness *(hermit)* *(held)*
+- **#23**: Share sampler run setup across baseline and mismatch modes *(hermit)* *(held)*
 
 ## Epics
 
@@ -81,15 +79,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 1 |
 | Very important | 0 |
-| Important | 2 |
+| Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
-| Held, no other bucket | 0 |
+| In Progress (`loom:building`) | 1 |
+| Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 2 |
-| Curated | 3 |
-| Architect / Hermit proposals | 1 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 2 |
+| Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
