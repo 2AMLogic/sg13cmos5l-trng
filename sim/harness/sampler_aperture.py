@@ -3,9 +3,9 @@
 BLOCK-SPECIFIC runner on top of the generic core.  Imported from
 ``2AMLogic/sg13g2-trng`` ``sim/harness/sampler_aperture.py`` at
 ``ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1`` and bound to this repo's PDK pin
-(issue #4): the ``local-parallel`` backend and the replay/resume paths were
-not taken, the offset sweep is checked against half the ring's period, and
+(issue #4). The offset sweep is checked against half the ring's period and
 a fourth phase measures the ring's period jitter with the sampler attached.
+Both modes support ``--resume WORKSPACE`` for interrupted fleet runs.
 It characterizes and accepts nothing: no spec row is checked and no row is
 claimed met.  Per fixed PVT tuple it
 
@@ -95,7 +95,7 @@ import sys
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from . import corners, jitter, jitter_energy, klt_request, ring_start, runner
+from . import corners, jitter, jitter_energy, klt_request, ring_start, runner, sampler_session
 from . import entropy as entropy_mod
 from . import pdk as pdk_mod
 from . import testbench as testbench_mod
@@ -2334,6 +2334,7 @@ def run_bench(
     max_concurrent_jobs: int | None = None,
     capacity_wait_s: float | None = None,
     skip_jitter: bool = False,
+    resume: Path | None = None,
 ) -> dict:
     """Run the phases and return the bench report (see :func:`main`).
 
@@ -2377,6 +2378,8 @@ def run_bench(
             run_point=run_point,
             submitter=submitter,
             ngspice_version=ngspice_version,
+            pdk_finder=pdk_finder,
+            resume=resume,
             supersedes=supersedes,
             draws=draws,
             max_units_per_job=max_units_per_job,
@@ -2429,9 +2432,16 @@ def run_bench(
         tuples=tuples,
         no_write=no_write,
         tune=tune,
+        pdk_finder=pdk_finder,
         ngspice_version=ngspice_version,
     ):
         return run.report
+    return sampler_session.run_session(
+        run, resume, _baseline, mode="baseline", skip_jitter=skip_jitter,
+    )
+
+
+def _baseline(run, session, skip_jitter):
     bench = run.bench
     design_sha = {
         p.relative_to(run.sim_dir.parent).as_posix(): hashlib.sha256(text.encode()).hexdigest()
@@ -2544,13 +2554,14 @@ def run_bench(
         run.report["tuples"] = results
     except (ApertureError, klt_request.KltSimError) as exc:
         return run.aborted(exc)
+    session.finish(run.dispatches)
     if run.drift_refused():
         return run.report
     run.judge([c for r in results for c in r["checks"]])
     run.report["_outcomes"] = sweep_outcomes
     run.report["_design_sha"] = design_sha
     run.report["_dispatches"] = run.dispatches
-    if no_write:
+    if run.bundle is None:
         return run.report
 
     # The sweep deck IDs identify individual results. The physical tuples
@@ -3001,6 +3012,8 @@ def main(argv: list[str] | None = None) -> int:
         timeout_s=DEFAULT_TIMEOUT_S,
         backends=("auto", "local", "batch"),
         options=(
+            ("--resume", dict(type=Path, metavar="WORKSPACE",
+                              help="continue from the original sampler scratch workspace")),
             (
                 "--max-workers",
                 dict(
