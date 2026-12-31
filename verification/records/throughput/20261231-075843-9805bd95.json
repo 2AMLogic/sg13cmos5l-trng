@@ -1,0 +1,99 @@
+{
+  "started_utc": "2026-12-31T07:58:43.151641+00:00",
+  "simulation": "zero-delay functional, no SDF",
+  "sha256": {
+    "flow/records/20261228-214144-2063363/trng_digital_synth.v": "9805bd9596aa8e26142bbbc05252dbb97e597f97dd7fcd2276c0c0a19ed5dd08",
+    "verification/throughput/trng_throughput_bench.v": "8bf65de90ec08f4075694a3c2ba277cd0be9abb5116fb3f6a3ea04af74684eb1",
+    "verification/throughput/test_throughput.py": "16e2866d1ef92260bdb5681f7fce2dd68d57c0a8a947cdac9ba17b959305ff9e",
+    "verification/throughput.py": "bba72be1a7635d07768c6ddd3e3f946d3d2ea92a3d50f7d3ef0cdc99fed29325",
+    "verification/smoke.py": "99fc886e23ee325304ce3ec49540f9d21c7909d310366f7730fea26fe29edef2",
+    "verification/netlist_sim.py": "4f42283ab19aaafcf27ed4abfe660302d2af67f63d40a804729e0fd283286555",
+    "verification/digital_model.py": "85ecd097b76a6fd64f1549fa66bee9dae27ef41c6d33793886a2c418728448cb",
+    "verification/conditioner_model.py": "66413661a138ae0452834b6aad1c6333a117df50850cffe208e67981b6d4c1a7",
+    "verification/health_model.py": "a58f2c20e3b4daac7c059deef86d804599aeabd9fd1e14e4b2e0b5bfba57ff0a"
+  },
+  "cell_models_sha256": {
+    "sg13cmos5l_stdcell.v": "b0adbc84c8f78feb01c3d8d9d55e9818ee6502347d336f3a1f846e6a5d64e0a2",
+    "sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"
+  },
+  "pdk_commit": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "tools": {
+    "python": "3.12.3",
+    "cocotb": "2.1.0",
+    "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "vvp": "Icarus Verilog runtime version 13.0 (stable) (v13_0)"
+  },
+  "stream_seed": 47047,
+  "samples_sha256": "988c1405cd179f78c4aa9187b975cf563db8c7a29514d4ff770003bcef86fdb7",
+  "first_word_cycle": 1204,
+  "window_start_cycle": 1205,
+  "window_periods": 1000064,
+  "model_words_in_window": 7813,
+  "runs": [
+    {
+      "accepted_handshakes": 7814,
+      "fed_cycles": 1001269,
+      "final": {
+        "fault": 0,
+        "fault_src": 0,
+        "trip_count": 0
+      },
+      "period_measured_ns": 125.0,
+      "period_ns": 125.0,
+      "ready_cycles": 1001269,
+      "sim_time_steps": 125159876000,
+      "stall_at": 0,
+      "stall_cycles": 0,
+      "stall_len": 0,
+      "accepted_in_window": 7813,
+      "first_difference_cycle": null,
+      "words_per_s": 62500.0,
+      "bits_per_s": 2000000.0,
+      "bound_bits_per_s": 2000000,
+      "at_or_above_bound": true
+    },
+    {
+      "accepted_handshakes": 7814,
+      "fed_cycles": 1001269,
+      "final": {
+        "fault": 0,
+        "fault_src": 0,
+        "trip_count": 0
+      },
+      "period_measured_ns": 25.0,
+      "period_ns": 25.0,
+      "ready_cycles": 1001269,
+      "sim_time_steps": 25031976000,
+      "stall_at": 0,
+      "stall_cycles": 0,
+      "stall_len": 0,
+      "accepted_in_window": 7813,
+      "first_difference_cycle": null,
+      "words_per_s": 312500.0,
+      "bits_per_s": 10000000.0,
+      "bound_bits_per_s": 10000000,
+      "at_or_above_bound": true
+    }
+  ],
+  "negative_control": {
+    "accepted_handshakes": 7784,
+    "fed_cycles": 1001269,
+    "final": {
+      "fault": 0,
+      "fault_src": 0,
+      "trip_count": 0
+    },
+    "period_measured_ns": 125.0,
+    "period_ns": 125.0,
+    "ready_cycles": 997269,
+    "sim_time_steps": 125159876000,
+    "stall_at": 501237,
+    "stall_cycles": 4000,
+    "stall_len": 4000,
+    "accepted_in_window": 7783,
+    "first_difference_cycle": 501300,
+    "caught": true,
+    "missing_words": 30,
+    "matches_stalled_model": true
+  }
+}
