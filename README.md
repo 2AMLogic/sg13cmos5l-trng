@@ -69,32 +69,56 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using IHP SG13CMOS5L, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification (PROPOSED, not ratified — [`spec/target-spec.md`](spec/target-spec.md), issue #1)
 
-| Parameter | Target | Stretch | Source, and what must be re-derived here |
-|---|---|---|---|
-| Supply (`VDD`) and temperature | 1.2 V ± 10 % (1.08–1.32 V), −40 to 125 °C, `sg13_lv` devices | — | [sg13g2-trng](https://github.com/2AMLogic/sg13g2-trng) `VDD` row; same nominal supply as the PDK cell library |
-| Entropy source | N free-running starved ring oscillators, each with its own sampler, sampled bits XOR-combined | — | sg13g2-trng `ENT-SRC` row. N is OPEN here and there. |
-| Raw min-entropy | ≥ 0.50 bit per sample at the rated clock, worst corner and mismatch | ≥ 0.75 | sg13g2-trng proposed target. Re-derive from noise simulated on this process. |
-| Raw tap | Raw bit always available, never gated; sample clock ≥ 8.0 MHz | — | sg13g2-trng `RAW-TAP` row. The upper clock limit is OPEN. |
-| Conditioner | CRC-32, 128 raw bits in, one 32-bit word out | 256 in | sg13g2-trng `COND` row; independent of process |
-| Conditioned min-entropy | ≥ 0.99 bit per bit | — | sg13g2-trng proposed target; follows the raw row |
-| Health tests | RCT and APT of [NIST SP 800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final) §4.4 on the raw bits, window 1024, plus a stopped-ring test per ring; sticky fault flag | — | sg13g2-trng `HT` row. Cutoffs follow from the raw entropy and N, so they are re-derived. |
-| Time to first valid word | ≤ 150 µs at 8.0 MHz | — | sg13g2-trng proposed target. Check it: with that repo's current stopped-ring cutoff (1076) the count alone is 1204 samples, 150.5 µs. |
-| Conditioned rate | ≥ 2.0 Mbit/s at 8.0 MHz | ≥ 10 Mbit/s | sg13g2-trng proposed target; 8.0 MHz × 32/128 |
-| Supply ripple | With ±30 mV ripple, 10 kHz to 200 MHz, the raw entropy row holds or output is gated within 2048 samples | — | sg13g2-trng proposed target |
-| Active power (`tt`, 25 °C, 1.2 V) | ≤ 1.0 mW | ≤ 0.4 mW | sg13g2-trng proposed target; re-derive with N |
-| Area | OPEN | — | sg13g2-trng proposes ≤ 0.04 mm², but its routed digital part alone has a 0.047 mm² die at N = 3. Set after issue #5. |
+Every row below is a **proposed target; none is ratified and none is met.**
+The canonical specification — test conditions, the external load model, the
+corner matrix, the entropy model and sizing law, the health-test formulas and
+their assumptions, the time-to-first-word budget and the area budgets — is
+[`spec/target-spec.md`](spec/target-spec.md), argued by
+[`spec/decision-records/DR-0001-target-spec.md`](spec/decision-records/DR-0001-target-spec.md);
+this table is kept identical to it row for row. `OPEN` means no number is
+proposed yet. A value taken from a sibling block is a starting point, not a
+result for this process, and every pre-silicon entropy figure is an estimate.
 
-Every row is a draft. `OPEN` means no number is proposed yet. A value taken from
-a sibling block is a starting point, not a result for this process.
+| ID | Parameter | Target | Stretch | Source | Status |
+|---|---|---|---|---|---|
+| `VDD` | Supply (`VDD`, `sg13_lv` CMOS) and temperature | 1.2 V ± 10 % (1.08–1.32 V) across −40 °C to +125 °C on `sg13_lv` devices | — | (P) Liberty corners, process spec, model card; (S) sibling `VDD` | PROPOSED (target), unmeasured |
+| `ENT-SRC` | Entropy source | N free-running starved ring oscillators in `sg13_lv`, each with its own sampler, the sampled bits XOR-combined; N set by the sizing law at the entropy-binding corner. Final N is **OPEN** pending loaded-array qualification | metastability hybrid as a secondary tap on the ring core | (S) sibling `ENT-SRC` topology; (L) Sunar–Martin–Stinson for N ≥ 2; (E) N ≤ 6 | PROPOSED (target), unmeasured |
+| `H-RAW` | Raw min-entropy (`H_min` per raw bit, stochastic noise model) | ≥ 0.50 bit/sample at the rated sample clock, worst-case PVT and mismatch | ≥ 0.75 bit/sample | (S) sibling proposed target; (L) Baudet et al. for the planning expression; (E) M = 1.5 | PROPOSED (target), unmeasured |
+| `RAW-TAP` | Raw tap and sample-clock window | Unconditioned, un-gated raw-bit tap at the sampler output, always available. Fixed sample clock `f_s`: 8.0 MHz ≤ `f_s` ≤ `f_s,max`, where `f_s,max` is the ceiling the sizing law sets at the entropy-binding corner. The final ceiling is **OPEN** pending loaded-array qualification | — | (S) sibling `RAW-TAP`; (E) the 8.0 MHz floor is the RATE floor × K | PROPOSED (target), unmeasured |
+| `COND` | Conditioner | CRC-32 LFSR compressor, polynomial `0xEDB88320`, state cleared per block, K = 4 (128 raw bits in, one 32-bit word out) | K = 8 (256 in); a vetted conditioner | (S) sibling `COND`, process-independent; (R) known-answer vector reproduced in DR-0001 | PROPOSED (target), unmeasured |
+| `H-COND` | Conditioned output min-entropy | ≥ 0.99 bit/bit, credited per SP 800-90B §3.1.5.2 for a non-vetted conditioner; raw bypass tap preserved for SP 800-90B testing | full-entropy credit through a vetted conditioner | (L) SP 800-90B §3.1.5.2; (S) sibling `H-COND` | PROPOSED (target), unmeasured |
+| `HT` | Health tests (NIST SP 800-90B §4.4) | Hardware RCT and APT on the raw stream, window W = 1024, false-alarm rate α ≤ 2⁻³⁰ per evaluation per test (per-test design point 2⁻⁴³, so that all N + 1 per-sample tests and the APT stay inside a 2⁻⁴⁰ block budget for N ≤ 6), plus a per-ring liveness RCT on each ring's own sampled bit, start-up qualification, and a sticky fault flag. Cutoffs at the provisional design point: C_RCT = 87, C_APT = 828, C_LIVE = 1076 per ring | — | (L) SP 800-90B §4.3, §4.4; (S) sibling `HT`; (E) α design point, H₀ = 0.5, H_ring = 0.04 | PROPOSED (target), unmeasured |
+| `TTFV` | Time to first valid word | ≤ 150 µs from the enable edge to the first accepted word at `f_s` = 8.0 MHz with `data_ready` high | — | (S) sibling proposed target and its 1205-clock bench record; (E) the inherited design point | PROPOSED (target), unmeasured |
+| `RATE` | Conditioned throughput | ≥ 2.0 Mbit/s sustained at the conditioned port (`tt`, 1.2 V, 27 °C analog, `f_s` = 8.0 MHz, `data_ready` high) | ≥ 10 Mbit/s (`f_s` = 40 MHz, inside `f_s,max`) | (S) sibling proposed target; (E) the operator's floor, kept | PROPOSED (target), unmeasured |
+| `INJ` | Supply-ripple resilience | With ±30 mV sinusoidal `VDD` ripple from 10 kHz to 200 MHz, the H-RAW floor holds or the first health-test trip gates conditioned output within 2048 samples | — | (S) sibling proposed target; (L) Markettos–Moore for the threat | PROPOSED (target), unmeasured |
+| `PWR` | Active power (`tt`, 27 °C analog, 1.2 V) | ≤ 1.0 mW with `enable` high, rings running, 50 fF loads, conditioned stream flowing | ≤ 0.4 mW | (S) sibling proposed target; (E) planning split | PROPOSED (target), unmeasured |
+| `AREA` | Area (block bounding box) | **OPEN.** Set from final digital, analog and integration area evidence under "Area budgets" | — | (P) gate-equivalent size; (S) sibling proposal as comparison data only | PROPOSED (target), unmeasured; **no number** |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
-separate market reviewer, neither the author of the PR or of the design, read centrally pinned
+Source classes: (P) the PDK at the pinned commit; (S) a pinned sibling
+repository's record or spec; (L) a public standard or paper ([NIST SP 800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final)
+among them); (E) an engineering target chosen in DR-0001; (R) a record in
+this repository.
+
+Two findings the rows carry. **Time to first valid word:** the inherited
+digital partition alone takes 1205 clocks at 8.0 MHz (150.6 µs) at the
+provisional qualification length — five clocks over the draft's 150 µs before
+any ring settling; the bound is attainable only if the measured per-ring
+entropy shortens the qualification. **Area:** the sibling proposes
+≤ 0.04 mm² while its own routed digital partition is 0.0469 mm² at N = 3.
+Issues #5 and #6 record synthesized cell area and routed core and die area
+for a provisional digital configuration. The block area remains open
+pending area evidence for the final design.
+
+Ratification is a merged PR. A separate EE reviewer and a separate market
+reviewer, neither the author of the PR or of the design, read centrally pinned
 instructions and record their reviews against the PR's current head; the
 operator then ratifies, and the `2am/ratification` status turns green. The
 review instructions are not stored in this repo, and a new push to the PR
-starts the reviews over.
+starts the reviews over. Until then design work proceeds against the proposed
+rows; a row that a measurement shows cannot be met moves by a superseding
+decision record, never by an edit.
 
 ## Repo layout
 
