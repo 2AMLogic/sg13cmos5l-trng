@@ -1,0 +1,1347 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "batch": {
+    "capacity_wait_s": 1800.0,
+    "max_units_per_job": 28,
+    "max_concurrent_jobs": 6
+  },
+  "options": {
+    "timeout_s": 120,
+    "max_workers": 2
+  },
+  "decks": [
+    {
+      "id": "tt-s3-up-p0108_25c_1.20v",
+      "deck": "tt-s3-up-p0108_25c_1.20v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-s3-down-p0055_25c_1.20v",
+      "deck": "tt-s3-down-p0055_25c_1.20v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68001",
+      "deck": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68001",
+      "deck": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68002",
+      "deck": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68002",
+      "deck": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68003",
+      "deck": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68003",
+      "deck": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68004",
+      "deck": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68004",
+      "deck": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68005",
+      "deck": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68005",
+      "deck": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68006",
+      "deck": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68006",
+      "deck": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68007",
+      "deck": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68007",
+      "deck": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68008",
+      "deck": "tt_mismatch-mm0-s3-up-p0108_25c_1.20v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68008",
+      "deck": "tt_mismatch-mm0-s3-down-p0055_25c_1.20v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0128_25c_1.20v_seed68001",
+      "deck": "tt_mismatch-s3-up-p0128_25c_1.20v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0070_25c_1.20v_seed68001",
+      "deck": "tt_mismatch-s3-down-p0070_25c_1.20v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0073_25c_1.20v_seed68002",
+      "deck": "tt_mismatch-s3-up-p0073_25c_1.20v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0020_25c_1.20v_seed68002",
+      "deck": "tt_mismatch-s3-down-p0020_25c_1.20v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0093_25c_1.20v_seed68003",
+      "deck": "tt_mismatch-s3-up-p0093_25c_1.20v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0040_25c_1.20v_seed68003",
+      "deck": "tt_mismatch-s3-down-p0040_25c_1.20v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0118_25c_1.20v_seed68004",
+      "deck": "tt_mismatch-s3-up-p0118_25c_1.20v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0060_25c_1.20v_seed68004",
+      "deck": "tt_mismatch-s3-down-p0060_25c_1.20v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0093_25c_1.20v_seed68005",
+      "deck": "tt_mismatch-s3-up-p0093_25c_1.20v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0035_25c_1.20v_seed68005",
+      "deck": "tt_mismatch-s3-down-p0035_25c_1.20v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0093_25c_1.20v_seed68006",
+      "deck": "tt_mismatch-s3-up-p0093_25c_1.20v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0040_25c_1.20v_seed68006",
+      "deck": "tt_mismatch-s3-down-p0040_25c_1.20v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0118_25c_1.20v_seed68007",
+      "deck": "tt_mismatch-s3-up-p0118_25c_1.20v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0055_25c_1.20v_seed68007",
+      "deck": "tt_mismatch-s3-down-p0055_25c_1.20v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0093_25c_1.20v_seed68008",
+      "deck": "tt_mismatch-s3-up-p0093_25c_1.20v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0040_25c_1.20v_seed68008",
+      "deck": "tt_mismatch-s3-down-p0040_25c_1.20v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0045_25c_1.20v_seed68008",
+      "deck": "tt_mismatch-s3-down-p0045_25c_1.20v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0128_25c_1.20v_seed68009",
+      "deck": "tt_mismatch-s3-up-p0128_25c_1.20v_seed68009.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0060_25c_1.20v_seed68009",
+      "deck": "tt_mismatch-s3-down-p0060_25c_1.20v_seed68009.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0088_25c_1.20v_seed68010",
+      "deck": "tt_mismatch-s3-up-p0088_25c_1.20v_seed68010.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0030_25c_1.20v_seed68010",
+      "deck": "tt_mismatch-s3-down-p0030_25c_1.20v_seed68010.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0103_25c_1.20v_seed68011",
+      "deck": "tt_mismatch-s3-up-p0103_25c_1.20v_seed68011.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0045_25c_1.20v_seed68011",
+      "deck": "tt_mismatch-s3-down-p0045_25c_1.20v_seed68011.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0108_25c_1.20v_seed68012",
+      "deck": "tt_mismatch-s3-up-p0108_25c_1.20v_seed68012.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0055_25c_1.20v_seed68012",
+      "deck": "tt_mismatch-s3-down-p0055_25c_1.20v_seed68012.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0073_25c_1.20v_seed68013",
+      "deck": "tt_mismatch-s3-up-p0073_25c_1.20v_seed68013.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0025_25c_1.20v_seed68013",
+      "deck": "tt_mismatch-s3-down-p0025_25c_1.20v_seed68013.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0030_25c_1.20v_seed68013",
+      "deck": "tt_mismatch-s3-down-p0030_25c_1.20v_seed68013.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0073_25c_1.20v_seed68014",
+      "deck": "tt_mismatch-s3-up-p0073_25c_1.20v_seed68014.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0015_25c_1.20v_seed68014",
+      "deck": "tt_mismatch-s3-down-p0015_25c_1.20v_seed68014.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0061_25c_1.20v_seed68015",
+      "deck": "tt_mismatch-s3-up-p0061_25c_1.20v_seed68015.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-m0002_25c_1.20v_seed68015",
+      "deck": "tt_mismatch-s3-down-m0002_25c_1.20v_seed68015.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0113_25c_1.20v_seed68016",
+      "deck": "tt_mismatch-s3-up-p0113_25c_1.20v_seed68016.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0065_25c_1.20v_seed68016",
+      "deck": "tt_mismatch-s3-down-p0065_25c_1.20v_seed68016.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0108_25c_1.20v_seed68017",
+      "deck": "tt_mismatch-s3-up-p0108_25c_1.20v_seed68017.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0055_25c_1.20v_seed68017",
+      "deck": "tt_mismatch-s3-down-p0055_25c_1.20v_seed68017.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0123_25c_1.20v_seed68018",
+      "deck": "tt_mismatch-s3-up-p0123_25c_1.20v_seed68018.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0065_25c_1.20v_seed68018",
+      "deck": "tt_mismatch-s3-down-p0065_25c_1.20v_seed68018.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0123_25c_1.20v_seed68019",
+      "deck": "tt_mismatch-s3-up-p0123_25c_1.20v_seed68019.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0070_25c_1.20v_seed68019",
+      "deck": "tt_mismatch-s3-down-p0070_25c_1.20v_seed68019.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-up-p0098_25c_1.20v_seed68020",
+      "deck": "tt_mismatch-s3-up-p0098_25c_1.20v_seed68020.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-s3-down-p0040_25c_1.20v_seed68020",
+      "deck": "tt_mismatch-s3-down-p0040_25c_1.20v_seed68020.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-r-s3-up-p0128_25c_1.20v_seed68001",
+      "deck": "tt_mismatch-r-s3-up-p0128_25c_1.20v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-r-s3-down-p0070_25c_1.20v_seed68001",
+      "deck": "tt_mismatch-r-s3-down-p0070_25c_1.20v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-r-s3-up-p0073_25c_1.20v_seed68002",
+      "deck": "tt_mismatch-r-s3-up-p0073_25c_1.20v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt_mismatch-r-s3-down-p0020_25c_1.20v_seed68002",
+      "deck": "tt_mismatch-r-s3-down-p0020_25c_1.20v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-s3-up-p0164_125c_1.08v",
+      "deck": "ss-s3-up-p0164_125c_1.08v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-s3-down-p0083_125c_1.08v",
+      "deck": "ss-s3-down-p0083_125c_1.08v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68001",
+      "deck": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68001",
+      "deck": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68002",
+      "deck": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68002",
+      "deck": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68003",
+      "deck": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68003",
+      "deck": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68004",
+      "deck": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68004",
+      "deck": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68005",
+      "deck": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68005",
+      "deck": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68006",
+      "deck": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68006",
+      "deck": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68007",
+      "deck": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68007",
+      "deck": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68008",
+      "deck": "ss_mismatch-mm0-s3-up-p0164_125c_1.08v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68008",
+      "deck": "ss_mismatch-mm0-s3-down-p0083_125c_1.08v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0189_125c_1.08v_seed68001",
+      "deck": "ss_mismatch-s3-up-p0189_125c_1.08v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0108_125c_1.08v_seed68001",
+      "deck": "ss_mismatch-s3-down-p0108_125c_1.08v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0129_125c_1.08v_seed68002",
+      "deck": "ss_mismatch-s3-up-p0129_125c_1.08v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0043_125c_1.08v_seed68002",
+      "deck": "ss_mismatch-s3-down-p0043_125c_1.08v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0144_125c_1.08v_seed68003",
+      "deck": "ss_mismatch-s3-up-p0144_125c_1.08v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0068_125c_1.08v_seed68003",
+      "deck": "ss_mismatch-s3-down-p0068_125c_1.08v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0179_125c_1.08v_seed68004",
+      "deck": "ss_mismatch-s3-up-p0179_125c_1.08v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0184_125c_1.08v_seed68004",
+      "deck": "ss_mismatch-s3-up-p0184_125c_1.08v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0088_125c_1.08v_seed68004",
+      "deck": "ss_mismatch-s3-down-p0088_125c_1.08v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0144_125c_1.08v_seed68005",
+      "deck": "ss_mismatch-s3-up-p0144_125c_1.08v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0058_125c_1.08v_seed68005",
+      "deck": "ss_mismatch-s3-down-p0058_125c_1.08v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0144_125c_1.08v_seed68006",
+      "deck": "ss_mismatch-s3-up-p0144_125c_1.08v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0063_125c_1.08v_seed68006",
+      "deck": "ss_mismatch-s3-down-p0063_125c_1.08v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0179_125c_1.08v_seed68007",
+      "deck": "ss_mismatch-s3-up-p0179_125c_1.08v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0083_125c_1.08v_seed68007",
+      "deck": "ss_mismatch-s3-down-p0083_125c_1.08v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0149_125c_1.08v_seed68008",
+      "deck": "ss_mismatch-s3-up-p0149_125c_1.08v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0068_125c_1.08v_seed68008",
+      "deck": "ss_mismatch-s3-down-p0068_125c_1.08v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0073_125c_1.08v_seed68008",
+      "deck": "ss_mismatch-s3-down-p0073_125c_1.08v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0194_125c_1.08v_seed68009",
+      "deck": "ss_mismatch-s3-up-p0194_125c_1.08v_seed68009.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0088_125c_1.08v_seed68009",
+      "deck": "ss_mismatch-s3-down-p0088_125c_1.08v_seed68009.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0139_125c_1.08v_seed68010",
+      "deck": "ss_mismatch-s3-up-p0139_125c_1.08v_seed68010.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0053_125c_1.08v_seed68010",
+      "deck": "ss_mismatch-s3-down-p0053_125c_1.08v_seed68010.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0159_125c_1.08v_seed68011",
+      "deck": "ss_mismatch-s3-up-p0159_125c_1.08v_seed68011.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0073_125c_1.08v_seed68011",
+      "deck": "ss_mismatch-s3-down-p0073_125c_1.08v_seed68011.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0169_125c_1.08v_seed68012",
+      "deck": "ss_mismatch-s3-up-p0169_125c_1.08v_seed68012.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0083_125c_1.08v_seed68012",
+      "deck": "ss_mismatch-s3-down-p0083_125c_1.08v_seed68012.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0117_125c_1.08v_seed68013",
+      "deck": "ss_mismatch-s3-up-p0117_125c_1.08v_seed68013.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0048_125c_1.08v_seed68013",
+      "deck": "ss_mismatch-s3-down-p0048_125c_1.08v_seed68013.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0124_125c_1.08v_seed68014",
+      "deck": "ss_mismatch-s3-up-p0124_125c_1.08v_seed68014.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0036_125c_1.08v_seed68014",
+      "deck": "ss_mismatch-s3-down-p0036_125c_1.08v_seed68014.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0107_125c_1.08v_seed68015",
+      "deck": "ss_mismatch-s3-up-p0107_125c_1.08v_seed68015.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0016_125c_1.08v_seed68015",
+      "deck": "ss_mismatch-s3-down-p0016_125c_1.08v_seed68015.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0174_125c_1.08v_seed68016",
+      "deck": "ss_mismatch-s3-up-p0174_125c_1.08v_seed68016.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0098_125c_1.08v_seed68016",
+      "deck": "ss_mismatch-s3-down-p0098_125c_1.08v_seed68016.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0164_125c_1.08v_seed68017",
+      "deck": "ss_mismatch-s3-up-p0164_125c_1.08v_seed68017.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0088_125c_1.08v_seed68017",
+      "deck": "ss_mismatch-s3-down-p0088_125c_1.08v_seed68017.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0189_125c_1.08v_seed68018",
+      "deck": "ss_mismatch-s3-up-p0189_125c_1.08v_seed68018.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0103_125c_1.08v_seed68018",
+      "deck": "ss_mismatch-s3-down-p0103_125c_1.08v_seed68018.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0184_125c_1.08v_seed68019",
+      "deck": "ss_mismatch-s3-up-p0184_125c_1.08v_seed68019.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0103_125c_1.08v_seed68019",
+      "deck": "ss_mismatch-s3-down-p0103_125c_1.08v_seed68019.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-up-p0154_125c_1.08v_seed68020",
+      "deck": "ss_mismatch-s3-up-p0154_125c_1.08v_seed68020.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-s3-down-p0068_125c_1.08v_seed68020",
+      "deck": "ss_mismatch-s3-down-p0068_125c_1.08v_seed68020.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-r-s3-up-p0189_125c_1.08v_seed68001",
+      "deck": "ss_mismatch-r-s3-up-p0189_125c_1.08v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-r-s3-down-p0108_125c_1.08v_seed68001",
+      "deck": "ss_mismatch-r-s3-down-p0108_125c_1.08v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-r-s3-up-p0129_125c_1.08v_seed68002",
+      "deck": "ss_mismatch-r-s3-up-p0129_125c_1.08v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss_mismatch-r-s3-down-p0043_125c_1.08v_seed68002",
+      "deck": "ss_mismatch-r-s3-down-p0043_125c_1.08v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-s3-up-p0055_-40c_1.32v",
+      "deck": "ff-s3-up-p0055_-40c_1.32v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-s3-down-p0021_-40c_1.32v",
+      "deck": "ff-s3-down-p0021_-40c_1.32v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68001",
+      "deck": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68001",
+      "deck": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68002",
+      "deck": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68002",
+      "deck": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68003",
+      "deck": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68003",
+      "deck": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68004",
+      "deck": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68004",
+      "deck": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68005",
+      "deck": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68005",
+      "deck": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68006",
+      "deck": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68006",
+      "deck": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68007",
+      "deck": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68007",
+      "deck": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68008",
+      "deck": "ff_mismatch-mm0-s3-up-p0055_-40c_1.32v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68008",
+      "deck": "ff_mismatch-mm0-s3-down-p0021_-40c_1.32v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0065_-40c_1.32v_seed68001",
+      "deck": "ff_mismatch-s3-up-p0065_-40c_1.32v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0031_-40c_1.32v_seed68001",
+      "deck": "ff_mismatch-s3-down-p0031_-40c_1.32v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0025_-40c_1.32v_seed68002",
+      "deck": "ff_mismatch-s3-up-p0025_-40c_1.32v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-m0009_-40c_1.32v_seed68002",
+      "deck": "ff_mismatch-s3-down-m0009_-40c_1.32v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0040_-40c_1.32v_seed68003",
+      "deck": "ff_mismatch-s3-up-p0040_-40c_1.32v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0011_-40c_1.32v_seed68003",
+      "deck": "ff_mismatch-s3-down-p0011_-40c_1.32v_seed68003.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0065_-40c_1.32v_seed68004",
+      "deck": "ff_mismatch-s3-up-p0065_-40c_1.32v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0026_-40c_1.32v_seed68004",
+      "deck": "ff_mismatch-s3-down-p0026_-40c_1.32v_seed68004.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0040_-40c_1.32v_seed68005",
+      "deck": "ff_mismatch-s3-up-p0040_-40c_1.32v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0006_-40c_1.32v_seed68005",
+      "deck": "ff_mismatch-s3-down-p0006_-40c_1.32v_seed68005.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0040_-40c_1.32v_seed68006",
+      "deck": "ff_mismatch-s3-up-p0040_-40c_1.32v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0011_-40c_1.32v_seed68006",
+      "deck": "ff_mismatch-s3-down-p0011_-40c_1.32v_seed68006.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0060_-40c_1.32v_seed68007",
+      "deck": "ff_mismatch-s3-up-p0060_-40c_1.32v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0021_-40c_1.32v_seed68007",
+      "deck": "ff_mismatch-s3-down-p0021_-40c_1.32v_seed68007.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0040_-40c_1.32v_seed68008",
+      "deck": "ff_mismatch-s3-up-p0040_-40c_1.32v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0011_-40c_1.32v_seed68008",
+      "deck": "ff_mismatch-s3-down-p0011_-40c_1.32v_seed68008.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0065_-40c_1.32v_seed68009",
+      "deck": "ff_mismatch-s3-up-p0065_-40c_1.32v_seed68009.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0026_-40c_1.32v_seed68009",
+      "deck": "ff_mismatch-s3-down-p0026_-40c_1.32v_seed68009.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0035_-40c_1.32v_seed68010",
+      "deck": "ff_mismatch-s3-up-p0035_-40c_1.32v_seed68010.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0001_-40c_1.32v_seed68010",
+      "deck": "ff_mismatch-s3-down-p0001_-40c_1.32v_seed68010.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0050_-40c_1.32v_seed68011",
+      "deck": "ff_mismatch-s3-up-p0050_-40c_1.32v_seed68011.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0011_-40c_1.32v_seed68011",
+      "deck": "ff_mismatch-s3-down-p0011_-40c_1.32v_seed68011.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0055_-40c_1.32v_seed68012",
+      "deck": "ff_mismatch-s3-up-p0055_-40c_1.32v_seed68012.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0021_-40c_1.32v_seed68012",
+      "deck": "ff_mismatch-s3-down-p0021_-40c_1.32v_seed68012.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0030_-40c_1.32v_seed68013",
+      "deck": "ff_mismatch-s3-up-p0030_-40c_1.32v_seed68013.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0001_-40c_1.32v_seed68013",
+      "deck": "ff_mismatch-s3-down-p0001_-40c_1.32v_seed68013.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0025_-40c_1.32v_seed68014",
+      "deck": "ff_mismatch-s3-up-p0025_-40c_1.32v_seed68014.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-m0009_-40c_1.32v_seed68014",
+      "deck": "ff_mismatch-s3-down-m0009_-40c_1.32v_seed68014.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0008_-40c_1.32v_seed68015",
+      "deck": "ff_mismatch-s3-up-p0008_-40c_1.32v_seed68015.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-m0026_-40c_1.32v_seed68015",
+      "deck": "ff_mismatch-s3-down-m0026_-40c_1.32v_seed68015.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0060_-40c_1.32v_seed68016",
+      "deck": "ff_mismatch-s3-up-p0060_-40c_1.32v_seed68016.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0026_-40c_1.32v_seed68016",
+      "deck": "ff_mismatch-s3-down-p0026_-40c_1.32v_seed68016.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0055_-40c_1.32v_seed68017",
+      "deck": "ff_mismatch-s3-up-p0055_-40c_1.32v_seed68017.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0021_-40c_1.32v_seed68017",
+      "deck": "ff_mismatch-s3-down-p0021_-40c_1.32v_seed68017.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0065_-40c_1.32v_seed68018",
+      "deck": "ff_mismatch-s3-up-p0065_-40c_1.32v_seed68018.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0026_-40c_1.32v_seed68018",
+      "deck": "ff_mismatch-s3-down-p0026_-40c_1.32v_seed68018.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0070_-40c_1.32v_seed68019",
+      "deck": "ff_mismatch-s3-up-p0070_-40c_1.32v_seed68019.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0036_-40c_1.32v_seed68019",
+      "deck": "ff_mismatch-s3-down-p0036_-40c_1.32v_seed68019.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-up-p0045_-40c_1.32v_seed68020",
+      "deck": "ff_mismatch-s3-up-p0045_-40c_1.32v_seed68020.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-s3-down-p0006_-40c_1.32v_seed68020",
+      "deck": "ff_mismatch-s3-down-p0006_-40c_1.32v_seed68020.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-r-s3-up-p0065_-40c_1.32v_seed68001",
+      "deck": "ff_mismatch-r-s3-up-p0065_-40c_1.32v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-r-s3-down-p0031_-40c_1.32v_seed68001",
+      "deck": "ff_mismatch-r-s3-down-p0031_-40c_1.32v_seed68001.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-r-s3-up-p0025_-40c_1.32v_seed68002",
+      "deck": "ff_mismatch-r-s3-up-p0025_-40c_1.32v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff_mismatch-r-s3-down-m0009_-40c_1.32v_seed68002",
+      "deck": "ff_mismatch-r-s3-down-m0009_-40c_1.32v_seed68002.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    }
+  ]
+}

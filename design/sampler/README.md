@@ -124,7 +124,29 @@ so the spread is the cell's alone, each window found by a bracketing search
 instead of the full sweep, against a mismatch-off control that must reproduce
 the baseline and an `mm_ok = 0` negative control.
 
-The first campaign here is
+The current campaign here is
+[20261231-045706-684f813](../../sim/sampler-aperture/records/20261231-045706-684f813.md),
+status **`characterized`**, with the same 20 seeds per tuple as the first
+one. It sets the search limit on each side of the sampler's delay
+separately. All 120 draw searches resolved, none reached the limit, the
+mismatch-off control reproduces the baseline's windows and every check
+passes. The 91 windows the first campaign resolved come back within the
+search step with the same draw-set digests.
+
+| Tuple | `up` centre, min to max (ps) | `up` sigma (ps) | `down` centre, min to max (ps) | `down` sigma (ps) | Widest union window (ps) | Smallest `T₀ / (2 · A_s)` |
+|---|---|---|---|---|---|---|
+| nominal | 56.4 to 126.4 | 20.6 | -1.5 to 72.5 | 19.8 | 66 | 4.86 |
+| slow hot | 104.5 to 192.5 | 26.1 | 13.5 to 109.0 | 24.8 | 103 | 5.56 |
+| fast cold | 12.4 to 69.4 | 16.3 | -24.5 to 36.5 | 15.7 | 43 | 4.67 |
+
+Each window is 1 to 2 ps wide; mismatch moves its position, not its width.
+The smallest margin is against the sizing law's 1.5. These are
+circuit-characterization estimates from schematic netlists, 20 draws per
+tuple with the ring held nominal; they accept no spec row.
+
+#### The first campaign (superseded)
+
+The first campaign was
 [20261231-020643-21a605d](../../sim/sampler-aperture/records/20261231-020643-21a605d.md),
 status **`fail`**. It ran 20 draws per tuple, seeds 68001 to 68020, against
 the baseline above.
@@ -173,7 +195,9 @@ resolved draws, which lie toward the low side, and its sizing-law minima cover
 only draws with both windows. The `down` results have no censoring: the fitted
 position sigma is 19.8, 24.8 and 15.7 ps (nominal, slow hot, fast cold), with
 widths of 1 to 2 ps. These are circuit-characterization estimates from
-schematic netlists; they accept no spec row.
+schematic netlists; they accept no spec row. The current campaign above
+removes this censoring
+([issue #26](https://github.com/2AMLogic/sg13cmos5l-trng/issues/26)).
 
 ## Not decided here
 
