@@ -209,7 +209,7 @@ def test_reject_before_submit(experiment, monkeypatch, change):
     assert fleet.jobs == ["ring"]
 
 
-def test_mismatch_publishes_replayed_and_new_jobs(experiment, monkeypatch):
+def mismatch_bench(experiment, monkeypatch, window=(-2e-12, 2e-12), limit=(-12e-12, 12e-12)):
     from sim.harness import sampler_mismatch as mm
 
     sim = experiment["sim_dir"]
@@ -218,7 +218,7 @@ def test_mismatch_publishes_replayed_and_new_jobs(experiment, monkeypatch):
     bench["mismatch"] = {
         "control_record": "fixture",
         "control_windows_s": {
-            t["name"]: {d: [-2e-12, 2e-12] for d in sa.DIRECTIONS} for t in bench["tuples"]
+            t["name"]: {d: list(window) for d in sa.DIRECTIONS} for t in bench["tuples"]
         },
         "draws": 1,
         "control_draws": 1,
@@ -235,7 +235,7 @@ def test_mismatch_publishes_replayed_and_new_jobs(experiment, monkeypatch):
         return {
             "corner_id": outcome.job.point.corner_id,
             "t_data_s": {"up": 5e-9, "down": 6e-9},
-            "search_limit_s": {"up": 12e-12, "down": 12e-12},
+            "search_limit_s": {"up": limit, "down": limit},
             "t0_loaded_s": 2e-9,
             "checks": {},
             "digest": "test",
@@ -244,6 +244,13 @@ def test_mismatch_publishes_replayed_and_new_jobs(experiment, monkeypatch):
         }
 
     monkeypatch.setattr(mm, "read_draw_reference", reference)
+    return sim
+
+
+def test_mismatch_publishes_replayed_and_new_jobs(experiment, monkeypatch):
+    from sim.harness import sampler_mismatch as mm
+
+    sim = mismatch_bench(experiment, monkeypatch)
     fleet = Fleet()
     root = interrupted(experiment, fleet)
     report = sa.run_bench(**experiment, resume=root, submitter=fleet)
@@ -259,6 +266,24 @@ def test_mismatch_publishes_replayed_and_new_jobs(experiment, monkeypatch):
         assert json.loads(saved.read_text())["environment"]["remote"]["job_id"] == f"job-{phase}"
     record = (sim / "sampler-aperture" / "records" / f"{report['record']}.md").read_text()
     assert "job-reference" in record and "job-search1" in record
+
+
+def test_a_control_window_outside_the_export_submits_nothing(experiment, monkeypatch):
+    mismatch_bench(experiment, monkeypatch, window=(-800e-12, -799e-12))
+    fleet = Fleet()
+    fleet.interrupt = False
+    report = sa.run_bench(**experiment, submitter=fleet)
+    assert report["exit"] != 0 and "excludes the control" in report["reason"]
+    assert fleet.jobs == []
+
+
+def test_a_neighbour_limit_without_the_control_window_stops_before_searching(experiment, monkeypatch):
+    mismatch_bench(experiment, monkeypatch, limit=(-12e-12, 1e-12))
+    fleet = Fleet()
+    fleet.interrupt = False
+    report = sa.run_bench(**experiment, submitter=fleet)
+    assert report["exit"] != 0 and "excludes the control" in report["reason"]
+    assert fleet.jobs == ["reference"]
 
 
 def test_collect_inflight_shards_then_continue(experiment, monkeypatch):
