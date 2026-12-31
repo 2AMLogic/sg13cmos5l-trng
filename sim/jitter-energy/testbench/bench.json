@@ -38,6 +38,30 @@
       "design_netlist": "../../design/starved-ring/candidates/l050-3s-puw030.sp",
       "nodes": 3,
       "note": "l050-3s with the pull-up starve widened from 0.15 to 0.30 um (W/L 0.30/0.50), the first size of the wider-pull-up form (issue #79)"
+    },
+    {
+      "name": "l044-3s-ob",
+      "design_netlist": "../../design/starved-ring/candidates/l044-3s-ob.sp",
+      "nodes": 3,
+      "note": "Buffered three-stage ring, XMSN and XMSP length 0.44um. Unloaded out pin."
+    },
+    {
+      "name": "l047-3s-ob",
+      "design_netlist": "../../design/starved-ring/candidates/l047-3s-ob.sp",
+      "nodes": 3,
+      "note": "Buffered three-stage ring, XMSN and XMSP length 0.47um. Unloaded out pin."
+    },
+    {
+      "name": "l053-3s-ob",
+      "design_netlist": "../../design/starved-ring/candidates/l053-3s-ob.sp",
+      "nodes": 3,
+      "note": "Buffered three-stage ring, XMSN and XMSP length 0.53um. Unloaded out pin."
+    },
+    {
+      "name": "l056-3s-ob",
+      "design_netlist": "../../design/starved-ring/candidates/l056-3s-ob.sp",
+      "nodes": 3,
+      "note": "Buffered three-stage ring, XMSN and XMSP length 0.56um. Unloaded out pin."
     }
   ],
   "tuples": [
