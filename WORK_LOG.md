@@ -7,9 +7,9 @@ Merged pull requests and closed issues recorded by the Guide role.
 ### 2026-12-31
 
 - **Issue #30** (closed): Measure the RATE row on the synthesized digital netlist: import the throughput bench and count words over 10^6 sample periods
-- **PR #31**: Measure sustained throughput on the SG13CMOS5L synthesis netlist (status pass)
+- **PR #31**: Measure sustained throughput on the SG13CMOS5L synthesis netlist
 - **Issue #26** (closed): Sampler mismatch search limit excludes up-direction windows
-- **PR #29**: sim: set the sampler mismatch search limit on each side of the delay (#26) (status pass)
+- **PR #29**: sim: set the sampler mismatch search limit on each side of the delay (#26)
 - **PR #8**: Propose the target specification and DR-0001 (#1)
 - **Issue #19** (closed): Configure and record the sampler mismatch campaign
 - **PR #27**: Configure and record the sampler mismatch campaign (status fail)
