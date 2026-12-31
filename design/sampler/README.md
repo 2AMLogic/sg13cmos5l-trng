@@ -117,20 +117,46 @@ The clock pin is driven at the spec's slowest allowed input slew (1 ns,
 10–90 %). That slew is why the clock buffer has three stages: it is the
 worst case the boundary allows, and the cell has to work at it.
 
-The bench's **mismatch mode** (issue #68, `--mismatch`) is **not yet
-configured in this repo**: `bench.json` has no `mismatch` section, so the
-flag is inert. The configuration lands with the nominal record that gives it
-its control windows. The mode is built to measure how the local mismatch of
-these 28 minimum-size devices moves the window: seeded draws under the
-corner's `mos_*_mismatch` section, with the ring held at `mm_ok = 0` so the
-spread is the cell's alone, each window found by a bracketing search instead
-of the 100-deck sweep, against a mismatch-off control that must reproduce
-the nominal record and an `mm_ok = 0` negative control. Its records will sit
-beside the nominal ones.
+The bench's **mismatch mode** (issue #68, `--mismatch`) measures how the
+local mismatch of these 28 minimum-size devices moves the window: seeded draws
+under the corner's `mos_*_mismatch` section, with the ring held at `mm_ok = 0`
+so the spread is the cell's alone, each window found by a bracketing search
+instead of the full sweep, against a mismatch-off control that must reproduce
+the baseline and an `mm_ok = 0` negative control.
+
+The first campaign here is
+[20261231-020643-21a605d](../../sim/sampler-aperture/records/20261231-020643-21a605d.md),
+status **`fail`**: 20 draws per tuple, seeds 68001 to 68020, against the
+baseline above. Searches per tuple and direction:
+
+| Tuple | direction | resolved | at the search limit | mismatch-off control against the baseline |
+|---|---|---|---|---|
+| nominal | `up` | 4 | 16 | **not reproduced** (at the limit, 81 ps; baseline 105.94 / 106.94 ps) |
+| nominal | `down` | 20 | 0 | reproduced |
+| slow hot | `up` | 16 | 4 | reproduced |
+| slow hot | `down` | 20 | 0 | reproduced |
+| fast cold | `up` | 11 | 9 | reproduced |
+| fast cold | `down` | 20 | 0 | reproduced |
+
+The two failed checks are `control_matches_record_nominal` and
+`negative_control_no_spread_nominal`, both because of that `up` control (the
+`down` windows of all eight `mm_ok = 0` seeds equal the control's). All 29
+searches at the limit are draw searches in the `up` direction, on the hold
+side. The harness takes the sampler's delay (the baseline's first clean hold,
+longest for `up`) off **both** sides of a symmetric search range, which at
+nominal puts the limit below the baseline window itself. So the `up` results
+are censored by the search range: its fitted spreads describe only the
+resolved draws, which lie toward the low side, and its sizing-law minima cover
+only draws with both windows. The `down` results have no censoring: the fitted
+position sigma is 19.8, 24.8 and 15.7 ps (nominal, slow hot, fast cold), with
+widths of 1 to 2 ps. These are circuit-characterization estimates from
+schematic netlists; they accept no spec row.
 
 ## Not decided here
 
-The final sizing against local mismatch. The mismatch mode's first
+The final sizing against local mismatch. The rest of this section reports
+sg13g2-trng's runs, on its process and ring, not this repo's (those are
+[above](#what-the-bench-measures)). The mismatch mode's first
 campaign
 ([record 20261224-195437-57690b9](https://github.com/2AMLogic/sg13g2-trng/blob/ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1/sim/sampler-aperture/records/20261224-195437-57690b9.md),
 20 seeded draws per tuple, the ring held nominal) separates the two things
