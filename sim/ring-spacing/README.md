@@ -5,9 +5,8 @@
 Use the three-stage, output-buffered cell proposed in [DR-0002](../../spec/decision-records/DR-0002-ring-cell-and-count.md).
 The [sampler baseline](../sampler-aperture/records/20261230-234739-01ce971.md)
 bracketed both the rising and falling windows at all three tuples. With its
-clock parked, the sampler drove the baseline loaded periods to 641.82, 1145.21
-and 401.84 ps (tt, ss, ff). Each period divided by twice the union aperture
-was above the proposed 1.5 margin (5.95, 6.90, 5.76). Loaded period jitter was
+clock parked, the loaded periods were 641.82, 1145.21 and 401.84 ps (tt, ss, ff).
+Each period divided by twice the union aperture was above the proposed 1.5 margin (5.95, 6.90, 5.76). Loaded period jitter was
 1.913, 4.331 and 1.008 ps. Each loaded/bare jitter interval included one.
 
 This supports keeping the buffer for the sizing experiment. The baseline
@@ -51,12 +50,37 @@ applicable to Activ and GatPoly. [SG13CMOS5L off-grid rule §3.1 at the simulati
 The standalone [candidate netlists](../../design/starved-ring/candidates/)
 use the same delay-cell subcircuit for noise calibration and oscillation.
 Run each size through the [jitter-energy bench](../jitter-energy/testbench/bench.json)
-from the repository root:
+from the repository root on a fleet submit host with its KLT provisioner and
+`batch-runner-submit` profile configured.
 
 ```bash
-scripts/setup-env.sh && source .cache/env.sh
+(
+set -e
+scripts/setup-env.sh
+source .cache/env.sh
 for size in 044 047 050 053 056; do
     python3 -m sim.harness.jitter_energy --candidate "l${size}-3s-ob" \
-        --backend batch --max-workers 2 --capacity-wait-s 1800 || break
+        --backend batch --max-workers 2 --capacity-wait-s 1800
 done
+)
 ```
+
+## Comparing the five sizes with the reference
+
+From the repository root, pass the five resulting record IDs to
+`python3 -m sim.harness.ring_spacing ID_044 ID_047 ID_050 ID_053 ID_056`.
+It prints Markdown tables and returns status 1 if any pair fails. The inputs
+are the pooled values in each record's `evidence/jitter-energy.json`.
+Period jitter is the RMS across eight trials of the one-period jitter fitted
+to accumulated edge-time variance at spans of 1, 2, 4 and 8 periods.
+
+At 8 MHz the common sample interval is 125 ns. Sum the five measured mean
+ring powers and multiply by that interval to get ring energy per sample.
+For the reference, count five copies of the [DR-0002 unloaded measurement](../jitter-energy/records/20261229-041611-b5d4a45.md).
+Under the DR's independent white phase-increment assumption, compute
+`Q = Σ σ₁ᵢ² × 125 ns / Tᵢ³` using seconds throughout. Compare this sum with
+`M × Q_H₀ = 1.5 × 0.00396`. Use the same planning estimate for both arrays,
+`H_plan = 1 − 4 exp(−4π²Q)/(π² ln 2)`. It gives about 0.415 bit/sample even
+at zero jitter, which limits its interpretation to comparing modeled designs.
+DR-0002 uses the variance sum as a planning model for the sampled XOR.
+Coupled behavior and conditional min-entropy of the raw bits remain unmeasured. [Planning model underlying DR-0002, §2–3](https://github.com/2AMLogic/sg13g2-trng/blob/ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1/spec/decision-records/DR-0001-target-spec.md#2-physical-entropy-model)
