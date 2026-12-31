@@ -8,8 +8,12 @@
     "ring's period at each tuple, jitter_bench and jitter name the jitter phase (the ring's",
     "period jitter bare and with the sampler attached, calibrated as the jitter-energy bench",
     "calibrates it), and the sweep's low end is -100 ps instead of -200 ps. Every check limit is unchanged.",
-    "There is no 'mismatch' section yet: the mismatch mode's configuration lands with the",
-    "record that gives it its control windows, and until then --mismatch is inert.",
+    "'mismatch' configures --mismatch (harness/sampler_mismatch.py). Its search parameters and",
+    "seeds are sg13g2-trng's at the same commit; its control windows are this repo's baseline",
+    "record's measured [last clean capture, first clean hold] per tuple and data direction,",
+    "in seconds of t_data - t_clk, and the mismatch-off control must reproduce them within",
+    "search_step_s. draws is 20 per tuple (seed k = base_seed + k), not upstream's 200: a",
+    "first campaign sized to the fleet time of one run. It is characterization only.",
     "  why lo_s = -100 ps   the issue's bound is half the ring's period, and the grid stays",
     "                    inside it at every tuple (207 ps at the fast one). But the latch",
     "                    closes some 200 ps (the clock buffer's delay) past the clock pin's",
@@ -125,6 +129,30 @@
     "vntol=1e-9",
     "interp"
   ],
+  "mismatch": {
+    "control_record": "20261230-234739-01ce971",
+    "control_windows_s": {
+      "nominal": {
+        "up": [1.0594385664966993e-10, 1.0694049152336431e-10],
+        "down": [5.299370543981576e-11, 5.399440585817074e-11]
+      },
+      "slow_hot_low": {
+        "up": [1.6201421668069638e-10, 1.6401234802710689e-10],
+        "down": [8.098964599850804e-11, 8.199000739504807e-11]
+      },
+      "fast_cold_high": {
+        "up": [5.291229973918797e-11, 5.3904939028557717e-11],
+        "down": [1.9004424026619558e-11, 2.0006220764323086e-11]
+      }
+    },
+    "draws": 20,
+    "control_draws": 8,
+    "repeat_draws": 2,
+    "base_seed": 68000,
+    "prior_s": 4e-11,
+    "coarse_step_s": 1e-11,
+    "search_step_s": 1e-12
+  },
   "jitter_bench": "../jitter-energy/testbench/bench.json",
   "jitter": {
     "trials": 8
