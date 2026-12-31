@@ -126,23 +126,46 @@ the baseline and an `mm_ok = 0` negative control.
 
 The first campaign here is
 [20261231-020643-21a605d](../../sim/sampler-aperture/records/20261231-020643-21a605d.md),
-status **`fail`**: 20 draws per tuple, seeds 68001 to 68020, against the
-baseline above. Searches per tuple and direction:
+status **`fail`**. It ran 20 draws per tuple, seeds 68001 to 68020, against
+the baseline above.
 
-| Tuple | direction | resolved | at the search limit | mismatch-off control against the baseline |
-|---|---|---|---|---|
-| nominal | `up` | 4 | 16 | **not reproduced** (at the limit, 81 ps; baseline 105.94 / 106.94 ps) |
-| nominal | `down` | 20 | 0 | reproduced |
-| slow hot | `up` | 16 | 4 | reproduced |
-| slow hot | `down` | 20 | 0 | reproduced |
-| fast cold | `up` | 11 | 9 | reproduced |
-| fast cold | `down` | 20 | 0 | reproduced |
+**Record erratum.** The archived `l050-3s-ob` ring has three four-device
+delay stages and a two-device output inverter (14 ring devices). The
+noise-free reference phase measured the loaded ring period, and six
+noise-free search rounds measured the sampler aperture. The loaded-ring
+jitter measurements are in the baseline record above.
+
+Draw searches per tuple and direction are summarized below.
+
+| Tuple | Direction | Resolved draws | Unresolved draws | At the limit (subset of unresolved) | Mismatch-off control against the baseline |
+|---|---|---|---|---|---|
+| nominal | `up` | 4 | 16 | 16 | **not reproduced** (at the limit, 81 ps; baseline 105.94 / 106.94 ps) |
+| nominal | `down` | 20 | 0 | 0 | reproduced |
+| slow hot | `up` | 16 | 4 | 4 | reproduced |
+| slow hot | `down` | 20 | 0 | 0 | reproduced |
+| fast cold | `up` | 11 | 9 | 9 | reproduced |
+| fast cold | `down` | 20 | 0 | 0 | reproduced |
+
+In the retained JSON, `n_unresolved` counts draw searches that ended
+unresolved for reasons other than reaching the limit. The unresolved draw
+totals above add `n_at_limit` to that field.
+[Retained evidence](../../sim/sampler-aperture/corners/20261231-020643-21a605d/evidence/sampler-aperture-mismatch.json)
+
+Across the campaign, searches reached the limit only on the hold side of
+the `up` direction.
+
+| Search type | At the search limit |
+|---|---|
+| Main draws | 29 |
+| Mismatch-off control | 1 |
+| Negative controls | 8 |
+| Repeats | 3 |
+| Total | 41 |
 
 The two failed checks are `control_matches_record_nominal` and
 `negative_control_no_spread_nominal`, both because of that `up` control (the
-`down` windows of all eight `mm_ok = 0` seeds equal the control's). All 29
-searches at the limit are draw searches in the `up` direction, on the hold
-side. The harness takes the sampler's delay (the baseline's first clean hold,
+`down` windows of all eight `mm_ok = 0` seeds equal the control's). The
+harness takes the sampler's delay (the baseline's first clean hold,
 longest for `up`) off **both** sides of a symmetric search range, which at
 nominal puts the limit below the baseline window itself. So the `up` results
 are censored by the search range: its fitted spreads describe only the
