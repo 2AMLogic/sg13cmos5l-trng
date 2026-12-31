@@ -138,6 +138,10 @@ SCOPE_NOTE = (
     "would require (this repo's spec is not ratified, issue #1). No spec row is "
     "checked, edited or claimed met."
 )
+CLAIM = (
+    "CHARACTERIZATION: how the sampler's own local mismatch moves its setup and hold "
+    "resolution window at three fixed tuples; no spec row is accepted or claimed"
+)
 SUBSET_REASON = (
     "the three fixed tuples of issue #3 are the scope of issue #4; the full PVT "
     "grid, the 1000-draw Monte Carlo per selected tuple a CORNERS row would "
@@ -153,13 +157,26 @@ RESOLUTION_RULE = (
 )
 SEARCH_LIMIT_NOTE = (
     "each widening round extends the missing plateau's side by twice the previous reach, "
-    "starting at `prior_s`. The symmetric limit is the shorter distance from the selected "
-    "reference crossing to its previous or next opposite crossing, less the opposite edge's "
-    "10–90 % slew. The export window also caps the reach, allowing for the permitted edge "
+    "starting at `prior_s`. The limit is set on each side separately, in ``t_data - t_clk``. "
+    "The latch closes about `h` after the clock pin's crossing, `h` being the control "
+    "record's first clean hold of that direction, so the neighbouring-edge bounds are centred "
+    "on `h`: the lower one is `h` less the distance from the selected reference crossing to "
+    "its next opposite crossing, plus that edge's 10–90 % slew; the upper one is `h` plus "
+    "the distance to its previous opposite crossing, less the slew. The export window bounds "
+    "each side too (`lead_s` below the clock, `observe_s` above it), less the permitted edge "
     "shift, the export timing tolerance and a sample step. Every probe, including the "
     "initial grid, lies inside the limit. A search still missing a plateau at the last "
     "admissible fine-grid point is counted at the limit"
 )
+#: Why a campaign record supersedes the one it names with ``--supersedes``.
+SUPERSEDES_REASONS = {
+    "20261231-020643-21a605d": (
+        "that campaign took the sampler's delay off both sides of a symmetric search range, "
+        "which cut off the positive (`up` hold) side: the nominal mismatch-off control could "
+        "not reach its own baseline window and searches ended at the limit (issue #26). The "
+        "limit is now set on each side separately"
+    ),
+}
 FIT_NOTE = (
     "Only resolved draws contribute a measured centre and width. The normal fit gives their "
     "mean and sample sigma with model-based 95 % intervals (Student's t for the mean, "
@@ -795,28 +812,51 @@ def reference_jobs(bench, cfg: MismatchConfig, tup: Tuple, seeds, control_seeds,
     return jobs
 
 
+def export_bounds(bench) -> tuple[float, float]:
+    """The offsets whose data edge stays inside a probe deck's exported
+    ``[t_clk - lead_s, t_clk + observe_s]``."""
+    # Even the shortest accepted export must contain samples to interpolate
+    # the crossing after any permitted shift from its reference.
+    guard = bench.checks["max_edge_shift_s"] + bench_mod.EXPORT_SLACK_S + bench.transient["tstep_s"]
+    return guard - bench.clock["lead_s"], bench.clock["observe_s"] - guard
+
+
 def search_limit_s(
     data_s: float,
     opposite_edges,
     neighbour_slew_s: float,
-    export_reach_s: float,
+    export_s: tuple[float, float],
     sampler_delay_s: float = 0.0,
-) -> float:
-    """Symmetric offset range clear of both opposite crossings and inside
-    the export.  ``sampler_delay_s`` is how far past the clock pin's crossing
-    the sampler's latch closes (the control record's first clean hold): the
-    value the latch sees is the ring's that much later than the offset says,
-    so the range shrinks by it on both sides (issue #4: on a ring whose half
-    period is a few hundred picoseconds the clock buffer's delay carries a
-    probe at ``-T_0 / 2`` past the next opposite edge)."""
+) -> tuple[float, float]:
+    """``(lowest, highest)`` offset ``t_data - t_clk`` clear of both opposite
+    crossings and inside the export window ``export_s``.
+
+    ``sampler_delay_s`` is how far past the clock pin's crossing the sampler's
+    latch closes (the control record's first clean hold).  The latch sees the
+    ring at ``t_data - offset + delay``, which must stay a neighbour's slew
+    away from both opposite crossings, so the delay *moves* the range toward
+    positive offsets (issue #26)."""
     before = max((t for t in opposite_edges if t < data_s), default=None)
     after = min((t for t in opposite_edges if t > data_s), default=None)
     if before is None or after is None:
         raise ApertureError("reference lacks an opposite crossing on each side of the data edge")
-    reach = min(data_s - before, after - data_s) - neighbour_slew_s - max(0.0, sampler_delay_s)
-    if reach < 0 or export_reach_s < 0:
+    earlier = data_s - before - neighbour_slew_s
+    later = after - data_s - neighbour_slew_s
+    lo = max(sampler_delay_s - later, export_s[0])
+    hi = min(sampler_delay_s + earlier, export_s[1])
+    if earlier < 0 or later < 0 or lo > hi:
         raise ApertureError("no probe has the required neighbour and waveform clearance")
-    return min(reach, export_reach_s)
+    return lo, hi
+
+
+def require_control_window(what: str, window, limit, step_s: float) -> None:
+    """Refuse a limit that leaves out the control record's own window, with a
+    search step to spare on each side for the grid."""
+    if limit[0] > window[0] - step_s or limit[1] < window[1] + step_s:
+        raise ApertureError(
+            f"{what}: the search limit [{_ps(limit[0], 2)}, {_ps(limit[1], 2)}] excludes the control "
+            f"record's window [{_ps(window[0], 2)}, {_ps(window[1], 2)}]"
+        )
 
 
 def read_draw_reference(outcome, bench, tup: Tuple, control_windows=None) -> dict:
@@ -832,10 +872,6 @@ def read_draw_reference(outcome, bench, tup: Tuple, control_windows=None) -> dic
     period_spread = (summary["t0_max_s"] - summary["t0_min_s"]) / summary["t0_s"]
     devices = outcome.result.draw_set
     data = {"up": summary["t_data_s"], "down": summary["falling_edges_s"][edge_index - 1]}
-    # Even the shortest accepted export must contain samples to interpolate
-    # the crossing after any permitted shift from its reference.
-    guard = c["max_edge_shift_s"] + bench_mod.EXPORT_SLACK_S + bench.transient["tstep_s"]
-    export_reach = min(bench.clock["lead_s"], bench.clock["observe_s"]) - guard
     return {
         "t_data_s": data,
         "t0_loaded_s": summary["t0_s"],
@@ -848,7 +884,7 @@ def read_draw_reference(outcome, bench, tup: Tuple, control_windows=None) -> dic
                 data[d],
                 summary["rising_edges_s" if d == "down" else "falling_edges_s"],
                 summary["rise_slew_s" if d == "down" else "fall_slew_s"],
-                export_reach,
+                export_bounds(bench),
                 control_windows[(tup.name, d)][1] if control_windows else 0.0,
             )
             for d in DIRECTIONS
@@ -882,7 +918,7 @@ def streams_for(bench, cfg: MismatchConfig, tup: Tuple, refs: dict, seeds, contr
         group = reference_group(kind, seed)
         lo, hi = cfg.control_windows_s[(tup.name, direction)]
         ref = refs.get(group, {})
-        reach = ref.get("search_limit_s", {}).get(direction)
+        limit_lo, limit_hi = ref.get("search_limit_s", {}).get(direction, (None, None))
         return Stream(
             WindowSearch(
                 new_bit=NEW_BIT[direction],
@@ -891,8 +927,8 @@ def streams_for(bench, cfg: MismatchConfig, tup: Tuple, refs: dict, seeds, contr
                 prior_s=cfg.prior_s,
                 coarse_step_s=cfg.coarse_step_s,
                 search_step_s=cfg.search_step_s,
-                limit_lo_s=None if reach is None else -reach,
-                limit_hi_s=reach,
+                limit_lo_s=limit_lo,
+                limit_hi_s=limit_hi,
             ),
             kind,
             group,
@@ -985,6 +1021,13 @@ def run_campaign(
             raise BenchError("--max-concurrent-jobs needs --max-units-per-job")
         if bench.mismatch is None:
             raise BenchError(f"{bench.source}: the mismatch mode needs a 'mismatch' section")
+        for (name, direction), window in bench.mismatch.control_windows_s.items():
+            try:
+                require_control_window(
+                    f"{name} {direction}", window, export_bounds(bench), bench.mismatch.search_step_s
+                )
+            except ApertureError as exc:
+                raise BenchError(f"{bench.source}: {exc}") from exc
         if requested is None:
             return bench
         if isinstance(requested, bool) or not isinstance(requested, int) or requested < 1:
@@ -1055,6 +1098,7 @@ def _campaign(run, session):
         "coarse_step_s": cfg.coarse_step_s,
         "search_step_s": cfg.search_step_s,
         "control_record": cfg.control_record,
+        "supersedes": run.supersedes,
         "max_units_per_job": run.max_units_per_job,
         "max_concurrent_jobs": run.max_concurrent_jobs,
     }
@@ -1085,6 +1129,14 @@ def _campaign(run, session):
                 )
             except ApertureError as exc:
                 ref_failures[name].append(f"{job.point.corner_id}: {exc}")
+
+        # The neighbouring edges are known only now: stop before any search
+        # job if they would leave out the control record's own window.
+        for tup in bench.tuples:
+            for d, limit in refs[tup.name].get(CONTROL, {}).get("search_limit_s", {}).items():
+                require_control_window(
+                    f"{tup.name} {d}", cfg.control_windows_s[(tup.name, d)], limit, cfg.search_step_s
+                )
 
         streams = [
             st
@@ -1176,7 +1228,7 @@ def _campaign(run, session):
     )
     evidence_prefix = f"{record_dir(run)}/evidence"
     record = run.build_record(
-        tb,
+        replace(tb, claim=CLAIM),
         points,
         ref_results,
         render_campaign(
@@ -1375,12 +1427,21 @@ def tuple_result(
         limited = [st for st in draws if st.direction == d and st.search.at_limit]
         # Each draw has its own reference crossing times and slews,
         # so the tuple states the range over every draw searched.
-        reaches = [st.search.limit_hi_s for st in draws if st.direction == d and st.search.limit_hi_s is not None]
+        bounds = [
+            (st.search.limit_lo_s, st.search.limit_hi_s)
+            for st in draws
+            if st.direction == d and st.search.limit_hi_s is not None
+        ]
         per_direction[d] = {
             "n_resolved": len(found),
             "n_at_limit": len(limited),
             "n_unresolved": len(draws) // 2 - len(found) - len(limited),
-            "search_limit_s": {"min": min(reaches), "max": max(reaches)} if reaches else None,
+            "search_limit_s": {
+                side: {"min": min(values), "max": max(values)}
+                for side, values in zip(("lo", "hi"), zip(*bounds))
+            }
+            if bounds
+            else None,
             "width": spread([r["aperture_s"] for r in found]),
             "centre": spread([r["centre_measured_s"] for r in found]),
             "position_fit": normal_fit([r["centre_measured_s"] for r in found]),
@@ -1404,7 +1465,14 @@ def tuple_result(
                 "t0_loaded_s": ref["t0_loaded_s"] if ref else None,
                 "t_data_s": ref["t_data_s"] if ref else None,
                 "search_limit_s": {
-                    d: next((st.search.limit_hi_s for st in draws if st.seed == seed and st.direction == d), None)
+                    d: next(
+                        (
+                            [st.search.limit_lo_s, st.search.limit_hi_s]
+                            for st in draws
+                            if st.seed == seed and st.direction == d and st.search.limit_hi_s is not None
+                        ),
+                        None,
+                    )
                     for d in DIRECTIONS
                 },
                 "ring_checks": ref["checks"] if ref else None,
@@ -1595,6 +1663,11 @@ def _limit_range(limit: dict) -> str:
     return lo if lo == hi else f"{lo} to {hi} (over draws)"
 
 
+def _bounds_text(limit: dict) -> str:
+    """Both sides of the applied limit, in ``t_data - t_clk``."""
+    return f"from {_limit_range(limit['lo'])} to {_limit_range(limit['hi'])}"
+
+
 def _jobs_text(campaign: dict) -> str:
     """How the rounds were sized to the fleet's whole-job ceiling."""
     cap = campaign.get("max_units_per_job")
@@ -1648,13 +1721,13 @@ def render_campaign(
         "",
         "- **Design**: "
         + " and ".join(f"`{rel}`, sha256 `{sha}`" for rel, sha in design_sha.items())
-        + " -- the candidate sampler cell and the five-stage series-starved ring "
-        "whose output node drives it",
+        + " -- the candidate sampler cell and the three-stage series-starved ring "
+        "(with its output inverter) whose output node drives it",
         f"- **Harness**: v{HARNESS_VERSION}; bench `sim/sampler-aperture/testbench/bench.json`, "
-        "mismatch mode (`python3 -m harness.sampler_aperture --mismatch`)",
+        "mismatch mode (`python3 -m sim.harness.sampler_aperture --mismatch`)",
         "- **Devices that carry mismatch**: the sampler's 28 `sg13_lv` devices "
         "(`mm_ok = 1`, the PDK's default) under the `mos_<corner>_mismatch` section "
-        "named per tuple below; the ring's 20 devices sit in every deck with "
+        "named per tuple below; the ring's devices sit in every deck with "
         "`mm_ok = 0` and stay nominal (their listed cards show `delvto = 0`, "
         "`factuo = 1`), so the headline spread is the sampler's alone, not the ring's "
         "that drives it",
@@ -1692,8 +1765,14 @@ def render_campaign(
         f"- **Probe decks**: {campaign['probe_decks']}",
         "- **Fleet jobs**: " + _jobs_text(campaign),
     ]
+    replaced = campaign.get("supersedes")
+    if replaced in SUPERSEDES_REASONS:
+        lines.append(
+            f"- **Why this supersedes `{replaced}`**: {SUPERSEDES_REASONS[replaced]}. "
+            "That record is kept as it was."
+        )
     lines += [
-        f"- **Noise**: {bench_mod.NOISE_NOTE}",
+        f"- **Noise**: {bench_mod.APERTURE_NOISE_NOTE}",
         f"- **Scope**: {SUBSET_REASON}.",
         "",
         "### Campaign summary",
@@ -1701,7 +1780,7 @@ def render_campaign(
         "| Tuple | section | draws | control vs record (ps) | `up` width min / median / max (ps) | "
         "`up` centre min / max (ps) | `down` width min / median / max (ps) | `down` centre min / max (ps) | "
         "worst union `A_s` (ps) | worst seed | smallest `T_0` / (2 `A_s`) | vs margin 1.5 | "
-        "maximum search limit (ps) | at limit | not resolved |",
+        "search limit, `t_data - t_clk` | at limit | not resolved |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in results:
@@ -1745,8 +1824,7 @@ def _campaign_row(r: dict, cfg: MismatchConfig) -> str:
     s, ctl, worst = r["summary"], r["control"]["windows"], r["summary"]["worst_union"]
     smallest = s["smallest_margin"]
     control_text = "; ".join(_control_text(ctl[d], cfg, _plain(r), d) for d in DIRECTIONS)
-    limits = [s["per_direction"][d]["search_limit_s"] for d in DIRECTIONS]
-    limits = [x["max"] for x in limits if x]
+    limits = {d: s["per_direction"][d]["search_limit_s"] for d in DIRECTIONS}
     cells = [
         f"`{r['corner']}` / {r['temp_c']:g} C / {r['vdd']:.2f} V",
         f"`{r['mismatch_section']}`",
@@ -1760,7 +1838,7 @@ def _campaign_row(r: dict, cfg: MismatchConfig) -> str:
         str(worst["seed"]) if worst else "n/a",
         f"{smallest['ratio']:.2f}" if smallest else "n/a",
         ("**holds**" if smallest["holds"] else "**fails**") if smallest else "n/a",
-        _ps(max(limits), 0) if limits else "n/a",
+        "; ".join(f"`{d}` {_bounds_text(x)}" for d, x in limits.items() if x) or "n/a",
         str(sum(s["per_direction"][d]["n_at_limit"] for d in DIRECTIONS)),
         str(sum(s["per_direction"][d]["n_unresolved"] for d in DIRECTIONS)),
     ]
@@ -1871,9 +1949,9 @@ def _tuple_lines(r: dict, cfg: MismatchConfig) -> list[str]:
     out.append(
         "- **Search limit**: "
         + (
-            "per-draw clearance to the nearer opposite crossing and the export boundary: "
+            "per-draw clearance to the opposite crossing on each side and the export boundary: "
             + ", ".join(
-                f"`{d}` window positions searched within {_limit_range(x)} of the data edge"
+                f"`{d}` offsets `t_data - t_clk` searched {_bounds_text(x)}"
                 for d, x in limits.items()
                 if x
             )
@@ -2009,6 +2087,15 @@ def format_campaign(report: dict) -> str:
                     lines.append(
                         f"  {r['tuple']:<16} {d}: position sigma {_ps(f['sigma'])} "
                         f"(95 % CI {_ps(f['sigma_ci'][0])} to {_ps(f['sigma_ci'][1])})"
+                    )
+        for r in report.get("tuples", []):
+            if "checks" not in r:
+                continue
+            for d in DIRECTIONS:
+                x = r["summary"]["per_direction"][d]["search_limit_s"]
+                if x:
+                    lines.append(
+                        f"  {r['tuple']:<16} {d}: search limit, t_data - t_clk, {_bounds_text(x)}"
                     )
         for c in report.get("checks", []):
             lines.append(f"  {'PASS' if c['pass'] else 'FAIL'}  {c['name']}: {c['detail']}")

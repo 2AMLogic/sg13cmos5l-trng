@@ -98,12 +98,14 @@ The fleet refuses a job whose decks' timeouts sum past its one-hour ceiling,
 so the default 900 s deck timeout does not fit 28 decks to a job.
 
 Recorded campaign:
-[20261231-020643-21a605d](sampler-aperture/records/20261231-020643-21a605d.md),
-status **`fail`**. Of 120 draw searches 91 resolved and 29 reached the search
-limit, all of those for a rising data edge (`up`), and the nominal
-mismatch-off control did not reproduce the baseline's `up` window
+[20261231-045706-684f813](sampler-aperture/records/20261231-045706-684f813.md),
+status **`characterized`**: all 120 draw searches resolved and none reached
+the search limit
 ([per tuple and direction](../design/sampler/README.md#what-the-bench-measures)).
-Circuit characterization only.
+Circuit characterization only. It supersedes
+[20261231-020643-21a605d](sampler-aperture/records/20261231-020643-21a605d.md),
+status **`fail`**, whose symmetric search range cut off 29 `up` searches.
+The limit is now set on each side of the sampler's delay.
 
 Multi-deck phases go to the fleet as `klt sim` requests; pass
 `--max-workers 2` and let `--capacity-wait-s` (600 s by default) wait out a
