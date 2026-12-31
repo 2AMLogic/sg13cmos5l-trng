@@ -1,3 +1,99 @@
+# sim harness
+
+The generic core below (`pdk.py`, `corners.py`, `toolchain.py`, `testbench.py`,
+`runner.py`, `evidence.py`, `report.py`, `strict_json.py`, `cli.py`) is the
+sim-harness-core scaffold, bound to the pinned IHP-Open-PDK install through
+`sim/pdk.json` (issue #2). On top of it sit two block-specific benches, each
+imported from [sg13g2-trng](https://github.com/2AMLogic/sg13g2-trng) at
+`ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1` and bound to this repo's pin:
+
+| Module | Bench |
+|---|---|
+| `jitter_energy.py`, `jitter.py`, `entropy.py`, `klt_request.py`, `ring_start.py` | the starved delay cell's `a` and `E_cycle` ([`sim/jitter-energy/`](../jitter-energy/), issue #3) |
+| `sampler_aperture.py`, `sampler_mismatch.py` | the sampler cell's window, its load on the ring and its jitter load ([`sim/sampler-aperture/`](../sampler-aperture/), issue #4) |
+
+`sampler_aperture.py` runs on `jitter_energy.BenchRun` and reuses that bench's
+calibration for its jitter phase. `runner.py` carries the seed machinery the
+mismatch mode needs: a deck composed with `seed=N` states
+`.options seed=N seedinfo` and runs `listing e`, and a seeded point is `ok`
+only with ngspice's acknowledgement and that listing.
+
+## Continue a sampler-aperture fleet run
+
+Start the baseline with a scratch parent that will survive the builder session.
+The harness prints `sampler resume workspace` to stderr before the first phase.
+
+```sh
+python3 -m sim.harness.sampler_aperture --backend batch --workdir "$HOME/sampler-runs" \
+    --max-workers 2 --max-units-per-job 3 --max-concurrent-jobs 1
+```
+
+Keep that entire printed directory, including `sampler-session.json`, the
+staged decks, receipts, reports and collected waveforms. To continue, repeat
+the original command and add the path that was printed on the **first** run.
+
+```sh
+python3 -m sim.harness.sampler_aperture --backend batch --workdir "$HOME/sampler-runs" \
+    --max-workers 2 --max-units-per-job 3 --max-concurrent-jobs 1 \
+    --resume "$HOME/sampler-runs/bench-<timestamp>-<suffix>"
+```
+
+The same procedure applies to `--mismatch` with a configured mismatch bench.
+Repeat the original tuple selection, mode, ring, timeout, capacity wait and
+worker and job limits. Each attempt recomposes the requests in fresh scratch,
+checks their settings, deck and include bytes, then grades the retained fleet
+outputs in phase order. It submits only phases beyond that verified sequence.
+Local phases run again. A recorded continuation writes a fresh append-only
+record with every fleet job ID, including each shard, and marks replayed
+phases in its JSON evidence. Earlier incomplete bundles keep their diagnostics.
+The session journal is required for replay. Older scratch directories without
+one lack the pre-submission history.
+
+**If the phase is still in flight**, the harness stops and identifies its
+request directory and any job IDs in klt's receipt or shard map. Wait for
+a still-running client to collect it. If the client has exited and the jobs
+were launched, use the same klt version, request, fleet configuration and
+phase output directory to collect them. For example, for the baseline's
+`ring` phase, set `workspace` to the printed directory and `job` to the job
+ID in `batch-receipt.json`. For a split phase, set `job` to the full path
+of its `batch-shards.json`.
+
+```sh
+request="$workspace/ring/klt/klt-request.json"
+out="$workspace/ring/klt/klt"
+klt sim "$request" --backend batch --attach "$job" -o "$out" \
+    --format json --report-out "$out/klt-report.json"
+```
+
+**If a split phase was only partly launched**, `batch-shards.json` lists
+shards as `pending` or `submitted`, and `--attach` cannot run them. Set
+`request` and `out` as above, then run these two commands in order.
+
+```sh
+klt sim "$request" --backend batch --resume --wait-for-capacity 600 -o "$out" \
+    --format json --report-out "$out/klt-report.json"
+klt sim "$request" --backend batch --attach "$out/batch-shards.json" -o "$out" \
+    --format json --report-out "$out/klt-report.json"
+```
+
+The first keeps the collected and running jobs and launches the outstanding
+shards. Its report marks reused decks `resumed`, which the harness refuses.
+The second rewrites the report from the jobs in the updated shard map. Do not
+delete the shard map or the collected files, and do not edit the request.
+
+Run the harness with `--resume` again once the complete report is present.
+A report found on disk is accepted only beside klt's receipt or shard map
+naming the same jobs. The harness checkpoints a phase only after every deck was
+collected. It records a digest of each collected file then, and refuses a file
+that later differs.
+Check an individual job with `klt sim "$request" --job-status "$job_id"`.
+A partial collection, an unlaunched shard, or a missing receipt can leave
+the phase unresolved. In that case reconcile the jobs with the fleet before
+retrying. Preserve the original inputs and journal. The harness refuses
+malformed or incompatible retained data and mixed worker toolchains.
+
+---
+
 # sim-harness-core
 
 The generic ~40% of an analog canary's `sim/` harness — PDK resolution, the
@@ -33,6 +129,21 @@ safe to use unmodified) and, where one exists, an `EXTENSION POINT`
 paragraph (what a block is expected to add, and how). Read those before
 editing — they say which changes belong in *this* package versus which
 belong in a block-specific replacement or subclass.
+
+## Jitter-energy bench (block-specific, issue #3)
+
+Imported from `2AMLogic/sg13g2-trng` `sim/harness/` at
+`ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1`:
+
+| Module | What it is | Changed here |
+|---|---|---|
+| `jitter.py`, `entropy.py`, `ring_start.py`, `klt_request.py` | jitter arithmetic, edge statistics, ring start lines, `klt sim` deck lists | source note only |
+| `jitter_energy.py` | the bench: calibration, start-up, trials, record | bound to this repo's PDK connection; replay/resume and `local-parallel` not taken |
+
+The core grew what the bench needs: `runner.stage_point` and a portable deck
+(`$PDK_ROOT/<variant>/...`) for the fleet, `runner.grade_output` shared by local
+and fleet points, `PvtPoint.sample_seed` to label repeated trials and
+`Testbench.deck_lines`.
 
 ## Extension points — what a block layers on top
 

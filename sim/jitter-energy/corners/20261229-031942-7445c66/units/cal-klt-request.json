@@ -1,0 +1,98 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "batch": {
+    "capacity_wait_s": 3600.0
+  },
+  "options": {
+    "timeout_s": 1800
+  },
+  "decks": [
+    {
+      "id": "tt-cal-pull_down-noise_25c_1.20v",
+      "deck": "tt-cal-pull_down-noise_25c_1.20v.spice",
+      "outputs": [
+        "noise.txt"
+      ]
+    },
+    {
+      "id": "tt-cal-pull_down-ac_25c_1.20v",
+      "deck": "tt-cal-pull_down-ac_25c_1.20v.spice",
+      "outputs": [
+        "ac.txt"
+      ]
+    },
+    {
+      "id": "tt-cal-pull_up-noise_25c_1.20v",
+      "deck": "tt-cal-pull_up-noise_25c_1.20v.spice",
+      "outputs": [
+        "noise.txt"
+      ]
+    },
+    {
+      "id": "tt-cal-pull_up-ac_25c_1.20v",
+      "deck": "tt-cal-pull_up-ac_25c_1.20v.spice",
+      "outputs": [
+        "ac.txt"
+      ]
+    },
+    {
+      "id": "ss-cal-pull_down-noise_125c_1.08v",
+      "deck": "ss-cal-pull_down-noise_125c_1.08v.spice",
+      "outputs": [
+        "noise.txt"
+      ]
+    },
+    {
+      "id": "ss-cal-pull_down-ac_125c_1.08v",
+      "deck": "ss-cal-pull_down-ac_125c_1.08v.spice",
+      "outputs": [
+        "ac.txt"
+      ]
+    },
+    {
+      "id": "ss-cal-pull_up-noise_125c_1.08v",
+      "deck": "ss-cal-pull_up-noise_125c_1.08v.spice",
+      "outputs": [
+        "noise.txt"
+      ]
+    },
+    {
+      "id": "ss-cal-pull_up-ac_125c_1.08v",
+      "deck": "ss-cal-pull_up-ac_125c_1.08v.spice",
+      "outputs": [
+        "ac.txt"
+      ]
+    },
+    {
+      "id": "ff-cal-pull_down-noise_-40c_1.32v",
+      "deck": "ff-cal-pull_down-noise_-40c_1.32v.spice",
+      "outputs": [
+        "noise.txt"
+      ]
+    },
+    {
+      "id": "ff-cal-pull_down-ac_-40c_1.32v",
+      "deck": "ff-cal-pull_down-ac_-40c_1.32v.spice",
+      "outputs": [
+        "ac.txt"
+      ]
+    },
+    {
+      "id": "ff-cal-pull_up-noise_-40c_1.32v",
+      "deck": "ff-cal-pull_up-noise_-40c_1.32v.spice",
+      "outputs": [
+        "noise.txt"
+      ]
+    },
+    {
+      "id": "ff-cal-pull_up-ac_-40c_1.32v",
+      "deck": "ff-cal-pull_up-ac_-40c_1.32v.spice",
+      "outputs": [
+        "ac.txt"
+      ]
+    }
+  ]
+}

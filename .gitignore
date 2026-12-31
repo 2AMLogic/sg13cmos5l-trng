@@ -14,6 +14,7 @@ sim/*/_selftest/
 # synthesis / P&R scratch
 flow/build/
 flow/.klt/
+flow/par/.klt/
 # cocotb build directories
 verification/_build/
 # local klt install, created by the setup script

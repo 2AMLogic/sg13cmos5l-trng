@@ -1,5 +1,4 @@
-"""The README target table is the canonical spec's row table, row for row, and
-DR-0001's reproduction script runs clean (run in CI; no PDK, no simulator)."""
+"""Check the spec index, target tables, and DR-0001 reproduction without a PDK."""
 
 import re
 import subprocess
@@ -27,6 +26,16 @@ def table_after(text, heading):
     def split(row):
         return [cell.strip().strip("`") for cell in row.strip().strip("|").split("|")]
     return split(rows[0]), [split(row) for row in rows[2:]]
+
+
+def test_spec_index_links_the_spec_and_its_first_two_decisions():
+    spec_dir = SPEC.parent
+    index = (spec_dir / "README.md").read_text()
+    ring_decision = DR.with_name("DR-0002-ring-cell-and-count.md")
+    for document in (SPEC, DR, ring_decision):
+        assert document.is_file(), document
+        link = document.relative_to(spec_dir).as_posix()
+        assert f"]({link})" in index, f"Missing link to {link} in spec/README.md"
 
 
 def test_readme_table_is_the_spec_row_table():

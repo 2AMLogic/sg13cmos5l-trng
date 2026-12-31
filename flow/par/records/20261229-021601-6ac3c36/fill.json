@@ -1,0 +1,281 @@
+[
+  {
+    "schema_version": 1,
+    "file": "flow/build/par/route/trng_digital.gds",
+    "output": "flow/build/par/fill-0.gds",
+    "pdk": null,
+    "rules": "flow/par/fill-rules-5um.json",
+    "top_cell": "trng_digital",
+    "dbu_um": 0.001,
+    "boundary_um": {
+      "left": 0.0,
+      "bottom": 0.0,
+      "right": 216.47,
+      "top": 216.47,
+      "width": 216.47,
+      "height": 216.47
+    },
+    "window_um": 100.0,
+    "spacing_um": null,
+    "fill_size_um": null,
+    "fill_gap_um": null,
+    "target_density": null,
+    "status": "filled",
+    "layers": [
+      {
+        "layer": "10/0",
+        "fill_layer": "10/22",
+        "fill_shape_count": 379,
+        "fill_counts": {
+          "10/22": 379
+        },
+        "density_before": {
+          "min": 0.005536,
+          "max": 0.138056,
+          "mean": 0.067739
+        },
+        "density_after": {
+          "min": 0.147799,
+          "max": 0.549022,
+          "mean": 0.287907
+        },
+        "target_reached": true,
+        "spacing_um": 0.42,
+        "fill_size_um": [
+          5.0,
+          5.0
+        ],
+        "fill_gap_um": [
+          0.42,
+          0.42
+        ],
+        "grid_um": null,
+        "exclude_layers": [],
+        "min_density": null,
+        "max_density": 0.55,
+        "enclosed_by": [],
+        "misses": []
+      },
+      {
+        "layer": "30/0",
+        "fill_layer": "30/22",
+        "fill_shape_count": 420,
+        "fill_counts": {
+          "30/22": 420
+        },
+        "density_before": {
+          "min": 0.004578,
+          "max": 0.092638,
+          "mean": 0.050517
+        },
+        "density_after": {
+          "min": 0.110078,
+          "max": 0.54909,
+          "mean": 0.293857
+        },
+        "target_reached": true,
+        "spacing_um": 0.42,
+        "fill_size_um": [
+          5.0,
+          5.0
+        ],
+        "fill_gap_um": [
+          0.42,
+          0.42
+        ],
+        "grid_um": null,
+        "exclude_layers": [],
+        "min_density": null,
+        "max_density": 0.55,
+        "enclosed_by": [],
+        "misses": []
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "file": "flow/build/par/fill-0.gds",
+    "output": "flow/build/par/fill-1.gds",
+    "pdk": null,
+    "rules": "flow/par/fill-rules-2um.json",
+    "top_cell": "trng_digital",
+    "dbu_um": 0.001,
+    "boundary_um": {
+      "left": 0.0,
+      "bottom": 0.0,
+      "right": 216.47,
+      "top": 216.47,
+      "width": 216.47,
+      "height": 216.47
+    },
+    "window_um": 100.0,
+    "spacing_um": null,
+    "fill_size_um": null,
+    "fill_gap_um": null,
+    "target_density": null,
+    "status": "filled",
+    "layers": [
+      {
+        "layer": "10/0",
+        "fill_layer": "10/22",
+        "fill_shape_count": 599,
+        "fill_counts": {
+          "10/22": 599
+        },
+        "density_before": {
+          "min": 0.147799,
+          "max": 0.549022,
+          "mean": 0.287907
+        },
+        "density_after": {
+          "min": 0.191292,
+          "max": 0.549978,
+          "mean": 0.374754
+        },
+        "target_reached": true,
+        "spacing_um": 0.42,
+        "fill_size_um": [
+          2.0,
+          2.0
+        ],
+        "fill_gap_um": [
+          0.42,
+          0.42
+        ],
+        "grid_um": null,
+        "exclude_layers": [],
+        "min_density": null,
+        "max_density": 0.55,
+        "enclosed_by": [],
+        "misses": []
+      },
+      {
+        "layer": "30/0",
+        "fill_layer": "30/22",
+        "fill_shape_count": 873,
+        "fill_counts": {
+          "30/22": 873
+        },
+        "density_before": {
+          "min": 0.110078,
+          "max": 0.54909,
+          "mean": 0.293857
+        },
+        "density_after": {
+          "min": 0.21579,
+          "max": 0.549982,
+          "mean": 0.381096
+        },
+        "target_reached": true,
+        "spacing_um": 0.42,
+        "fill_size_um": [
+          2.0,
+          2.0
+        ],
+        "fill_gap_um": [
+          0.42,
+          0.42
+        ],
+        "grid_um": null,
+        "exclude_layers": [],
+        "min_density": null,
+        "max_density": 0.55,
+        "enclosed_by": [],
+        "misses": []
+      }
+    ]
+  },
+  {
+    "schema_version": 1,
+    "file": "flow/build/par/fill-1.gds",
+    "output": "flow/build/par/fill-2.gds",
+    "pdk": null,
+    "rules": "flow/par/fill-rules-1um.json",
+    "top_cell": "trng_digital",
+    "dbu_um": 0.001,
+    "boundary_um": {
+      "left": 0.0,
+      "bottom": 0.0,
+      "right": 216.47,
+      "top": 216.47,
+      "width": 216.47,
+      "height": 216.47
+    },
+    "window_um": 100.0,
+    "spacing_um": null,
+    "fill_size_um": null,
+    "fill_gap_um": null,
+    "target_density": null,
+    "status": "filled",
+    "layers": [
+      {
+        "layer": "10/0",
+        "fill_layer": "10/22",
+        "fill_shape_count": 1701,
+        "fill_counts": {
+          "10/22": 1701
+        },
+        "density_before": {
+          "min": 0.191292,
+          "max": 0.549978,
+          "mean": 0.374754
+        },
+        "density_after": {
+          "min": 0.241544,
+          "max": 0.549978,
+          "mean": 0.403388
+        },
+        "target_reached": true,
+        "spacing_um": 0.42,
+        "fill_size_um": [
+          1.0,
+          1.0
+        ],
+        "fill_gap_um": [
+          0.42,
+          0.42
+        ],
+        "grid_um": null,
+        "exclude_layers": [],
+        "min_density": null,
+        "max_density": 0.55,
+        "enclosed_by": [],
+        "misses": []
+      },
+      {
+        "layer": "30/0",
+        "fill_layer": "30/22",
+        "fill_shape_count": 2358,
+        "fill_counts": {
+          "30/22": 2358
+        },
+        "density_before": {
+          "min": 0.21579,
+          "max": 0.549982,
+          "mean": 0.381096
+        },
+        "density_after": {
+          "min": 0.278786,
+          "max": 0.549982,
+          "mean": 0.42685
+        },
+        "target_reached": true,
+        "spacing_um": 0.42,
+        "fill_size_um": [
+          1.0,
+          1.0
+        ],
+        "fill_gap_um": [
+          0.42,
+          0.42
+        ],
+        "grid_um": null,
+        "exclude_layers": [],
+        "min_density": null,
+        "max_density": 0.55,
+        "enclosed_by": [],
+        "misses": []
+      }
+    ]
+  }
+]

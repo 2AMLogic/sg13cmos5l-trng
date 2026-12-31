@@ -1,0 +1,131 @@
+{
+  "record_id": "20261229-041611-b5d4a45",
+  "manifest_sha256": "e35ec573fe07a1f999e90cd77b0710d03736ef8674194697293c9df41eeec9c6",
+  "dispatch": {
+    "resolved": "local",
+    "source": "flag",
+    "requested": "local",
+    "engine_version": "47",
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "pdk": {
+      "name": "sg13cmos5l",
+      "variant": "ihp-sg13cmos5l",
+      "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+      "osdi_sha256": {
+        "psp103.osdi": "83835541e69ec6914cae9a46f518ae0331ed04bf2bb703e377a38d00f7b68c07",
+        "psp103_nqs.osdi": "ec069937728b4921f856e038ee62e8fa7fc6d3f60052267b5bad7ac71998eafb",
+        "r3_cmc.osdi": "0eea7e4dab782ccb1db84016cf94238faa8315c3ad6df63776df18a008bcc24e",
+        "mosvar.osdi": "8539e85a5c881f30696ce11698101aa94c64e4c542b75ea6d84b5b4160ba4569",
+        "cap_cmomi.osdi": "904adb667676a072404182e11ca43954c9d19a8c9b6ba4277af28ec66629daad",
+        "cap_cmomf.osdi": "1babd1407b9c883c5570e57afe82da98d366fd4edd073443eed8e1b0df22b394"
+      },
+      "sibling_revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14"
+    }
+  },
+  "worker_drift": [],
+  "decks_identical_to_retained": true,
+  "stimulus": {
+    "deck_sha256": {
+      "tt-cal-pull_down-noise_25c_1.20v.spice": "506311aff9b7e48c511967a7ccdd587b4317854ff714a6f677c4bb80c800d467",
+      "tt-cal-pull_down-ac_25c_1.20v.spice": "a2de3d5ead1eb638fb6f783469dc43ae2f42ced94d4fc624105817e8a0efe216",
+      "tt-cal-pull_up-noise_25c_1.20v.spice": "38bb89ff45af29fb47b3c33a9806d1d327db86ef6d2b5b124e01cafe723033f1",
+      "tt-cal-pull_up-ac_25c_1.20v.spice": "0c31ba9f2de441549c9c141a32fa25f3358d6dd5c24411d5037ba62a15cf9302",
+      "ss-cal-pull_down-noise_125c_1.08v.spice": "94f2119414736ac6f4f27d579e13e4a0ebdaf4e775c971d049ea5372621a80d8",
+      "ss-cal-pull_down-ac_125c_1.08v.spice": "6a3a0175a26c944ecf74b6ca25f7eba82103524adcfd5ac36eaf61a5a92a5491",
+      "ss-cal-pull_up-noise_125c_1.08v.spice": "9927f5c2a989c397ecabe6dae9af953024cc8d913aa952d4c5046b50a8bd3b44",
+      "ss-cal-pull_up-ac_125c_1.08v.spice": "d94d1b772384c241d2b2f7df9915d0f4699275e6c45e66577e178e324e13aab8",
+      "ff-cal-pull_down-noise_-40c_1.32v.spice": "ec34c049009b7b1e1be918bafed65d93ad2a905a20cc82916a45659385486836",
+      "ff-cal-pull_down-ac_-40c_1.32v.spice": "689492b6db466d9e257de281300f775171b5c549396ee3db4c548d9bc4be133f",
+      "ff-cal-pull_up-noise_-40c_1.32v.spice": "5a770e451d368c46e8c4b8b0444cf51ccaa155141ba4069d042cd999d28ab87f",
+      "ff-cal-pull_up-ac_-40c_1.32v.spice": "1b59b31d786b024e5c6915d926104f826e6c695bfd66e3faab145f2e7a6196f5"
+    },
+    "fragment_sha256": {
+      "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+    }
+  },
+  "band_hz": [
+    100000000.0,
+    5000000000.0
+  ],
+  "target_density_relative_tolerance": 0.001,
+  "target_density": [
+    {
+      "tuple": "nominal",
+      "recorded_a2_hz": 6.973778838366102e-25,
+      "rerun_a2_hz": 6.973778838366102e-25,
+      "relative_error": 0.0,
+      "pass": true
+    },
+    {
+      "tuple": "slow_hot_low",
+      "recorded_a2_hz": 5.344498402190301e-25,
+      "rerun_a2_hz": 5.344498402190301e-25,
+      "relative_error": 0.0,
+      "pass": true
+    },
+    {
+      "tuple": "fast_cold_high",
+      "recorded_a2_hz": 8.112809498155755e-25,
+      "rerun_a2_hz": 8.112809498155755e-25,
+      "relative_error": 0.0,
+      "pass": true
+    }
+  ],
+  "flatness": [
+    {
+      "tuple": "nominal",
+      "state": "pull_down",
+      "band_samples": 170,
+      "recorded": 1.0620133674933085,
+      "full_band": 1.0632326514403803,
+      "limit": 1.5,
+      "pass": true
+    },
+    {
+      "tuple": "nominal",
+      "state": "pull_up",
+      "band_samples": 170,
+      "recorded": 1.195673309392048,
+      "full_band": 1.196132331837379,
+      "limit": 1.5,
+      "pass": true
+    },
+    {
+      "tuple": "slow_hot_low",
+      "state": "pull_down",
+      "band_samples": 170,
+      "recorded": 1.0501876012170115,
+      "full_band": 1.050189450435152,
+      "limit": 1.5,
+      "pass": true
+    },
+    {
+      "tuple": "slow_hot_low",
+      "state": "pull_up",
+      "band_samples": 170,
+      "recorded": 1.3707398684571854,
+      "full_band": 1.3790515611387515,
+      "limit": 1.5,
+      "pass": true
+    },
+    {
+      "tuple": "fast_cold_high",
+      "state": "pull_down",
+      "band_samples": 170,
+      "recorded": 1.0813432726992473,
+      "full_band": 1.0846337059817335,
+      "limit": 1.5,
+      "pass": true
+    },
+    {
+      "tuple": "fast_cold_high",
+      "state": "pull_up",
+      "band_samples": 170,
+      "recorded": 1.3807380203481756,
+      "full_band": 1.3945022800493665,
+      "limit": 1.5,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

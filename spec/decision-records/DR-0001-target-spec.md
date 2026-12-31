@@ -18,10 +18,10 @@ related: "issue #1 (origin), #2 (PDK connection and smoke run), #3 (ring jitter,
   none is ratified and none is met. The PDK-connection smoke run
   (`sim/ring-smoke/records/20261228-200404-ffe5017.md`) supports no entropy,
   jitter or specification claim.
-- Issue #5 imported and synthesized the digital RTL. Its
-  [synthesis and bench record](../../flow/records/20261228-214144-2063363/record.md)
-  covers provisional parameters. The entropy-source schematic and composed
-  layout are pending.
+- The [synthesis](../../flow/records/20261228-214144-2063363/record.md)
+  and [routing](../../flow/par/records/20261229-021601-6ac3c36/record.md)
+  records cover provisional digital parameters (issues #5 and #6). The
+  entropy-source schematic and composed layout are pending.
 - Ratification is a merged PR. When the record is ready, the status is set
   to `RATIFIED` — or only the ratified rows are marked, for a partial
   ratification — in the ratifying PR before any review is requested
@@ -57,8 +57,10 @@ v0.3.0 (per the check recorded on issue #3: a `gauss()` term in
 `sg13g2_moslv_stat.lib`; an `mm_ok` default moved from 1 to 0 in
 `sg13g2_moslv_mod.lib` and `sg13g2_moslv_mod_mismatch.lib` — the latter
 re-read at this pin for this record), the PSP Verilog-A sources differ by
-hash, and this repository pins a later commit (`f7bca326`). Nothing has been re-run on this pin. Issue #3 measures
-the ring; every number that depends on it is provisional here.
+hash, and this repository pins a later commit (`f7bca326`).
+[DR-0002](DR-0002-ring-cell-and-count.md) records issue #3's ring simulations on
+this pin. The resulting cell and count are provisional pending loaded-array
+qualification.
 
 **The fleet has built this block three times, and the rate and area rows
 fell each time.** gf180-trng ratified a raw rate above 1 Mbit/s and moved it
@@ -419,12 +421,11 @@ locked states require further evidence (spec open item 5).
   pitch 3.28 µm, 21 mΩ/□). **No TopMetal2, no Metal5** ("Removed: Via4,
   Metal5, TopVia2, TopMetal2", line 19). Each ring has its own supply
   branch from the block rail.
-- **Power delivery is open on this stack.** The SG13G2 preset straps
-  vertical TopMetal1 and horizontal TopMetal2; neither is available here as
-  such, and the library ships no separate tap or endcap master (P, the
-  84-cell list). The three reads of `flow/README.md` apply unchanged; the
-  strap layers and tie plan are issue #6's to establish, and the scaffold
-  generator records that it has no PDN strap geometry for this PDK.
+- **Power delivery.** Issue #6 records the provisional digital grid with
+  Metal1 row rails, Metal4 and TopMetal1 straps, and ties inside the
+  standard cells. The routing record reports LVS supply match and ERC
+  with one island per supply and zero missing ties. The three reads in
+  [`flow/README.md`](../../flow/README.md) also apply to the final route.
 - **Pin**: IHP-Open-PDK `dev` commit `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`
   (P — `sim/pdk.json`, `sim/toolchain.json`; tarball SHA-256
   `5eb6f8a9…`). A pin bump re-reads every (P) row before anything else is
@@ -476,8 +477,10 @@ spec's "Area budgets" table:
 
 - **Digital.** Synthesized cell area (#5) and routed die area (#6) are
   reported separately and never interchanged: they differ by placement and
-  routing overhead. Comparison data from the sibling at N = 3, K = 4,
-  L = 1076 (S): synthesized 17,387.09 µm² (2,396 GE, 940 instances, 214
+  routing overhead. The provisional local values are in the specification's
+  [area budgets](../target-spec.md#area-budgets). Comparison data from the
+  sibling at N = 3, K = 4, L = 1076 (S): synthesized 17,387.09 µm²
+  (2,396 GE, 940 instances, 214
   flip-flops); routed core 42,424 µm²; routed die 46,868 µm² = **0.046868 mm²**
   at 44.8 % utilization, 987 logic and buffer instances. Because the RTL and
   the cell geometry carry over, the synthesized figure is a fair comparison
@@ -490,8 +493,8 @@ spec's "Area budgets" table:
 The sibling's sizing guides (digital ≤ 0.020 mm² placed, analog ≤ 0.015 mm²,
 integration ≤ 0.005 mm²) and its ≤ 0.04 mm² proposal are (E) planning splits
 there; **they are not adopted as numbers here**, and its own routed die
-already exceeds its whole-block proposal. The bound is set by a later
-record once #5 and #6 have numbers.
+already exceeds its whole-block proposal. A later record sets the bound
+from final digital, analog and integration area evidence.
 
 ### 12. What "ratified" will mean here
 
@@ -549,9 +552,9 @@ waits on a measurement on this pin.
 | `RATE` ≥ 2.0 Mbit/s (stretch 10) | proposed, `HIGH-RISK` | adopted; flagged `HIGH-RISK` | the floor and stretch; the digital cadence | `f_s,max` (#3); the comparison window shows the stretch needs ~5× ring power |
 | `INJ` ±30 mV, 10 kHz–200 MHz, 2048 samples | proposed | adopted | the target and the control set | every swept-point result |
 | `PWR` ≤ 1.0 mW (stretch 0.4) at `tt`, 25 °C | proposed | adopted; 27 °C analog | the bounds; the planning split as (E) | N (#3); digital activity (#5, #6); the Liberty corner stays 25 °C |
-| `AREA` ≤ 0.04 mm² (stretch 0.02) | proposed | **not adopted as a number — OPEN** | the three-way budget structure; the two-word FIFO and port list the sibling froze | digital synthesis (#5) and route (#6) on the five-metal stack; analog with N; the sibling's own routed die exceeds its proposal |
+| `AREA` ≤ 0.04 mm² (stretch 0.02) | proposed | **OPEN** | the three-way budget structure; the two-word FIFO and port list the sibling froze | final digital, analog and integration area; #5 and #6 provide provisional digital figures |
 | Sample-then-XOR, not XOR-then-sample | sg13g2 DR-0001 §1 vs gf180/sky130 | kept | the sibling's reasoning (combiner ceiling, combiner power) | — |
-| `AREA-EFF`, `IF`, `PDN`, `CORNERS` as rows | sg13g2 | **not rows here** — the draft had twelve parameters and this record keeps twelve | their content lives in the spec's sections (boundary, corners, area budgets, power delivery) | the PDN strap plan on this stack (#6) |
+| `AREA-EFF`, `IF`, `PDN`, `CORNERS` as rows | sg13g2 | the proposal keeps the draft's twelve rows | their content lives in the spec's sections (boundary, corners, area budgets, power delivery) | the provisional digital PDN is recorded in #6; the final route needs its own power delivery checks |
 | Two-trip policy, not latch on first trip | sg13g2 vs gf180/sky130 | kept | the reasoning | — |
 | Nominal temperature 25 °C | sg13g2 DR-0001 | **not adopted** — 27 °C | — | see Alternatives |
 
@@ -587,10 +590,10 @@ waits on a measurement on this pin.
 
 - **What**: adopt the sibling's proposal so the row has a value.
 - **Why rejected**: the sibling's own routed digital partition is
-  0.0469 mm², which exceeds its whole-block proposal. Here, the synthesis
-  record covers a provisional digital configuration. Routing is pending
-  and the analog part scales with an unmeasured N. The value stays `OPEN`;
-  the superseding record that sets it will have #5 and #6 behind it.
+  0.0469 mm², which exceeds its whole-block proposal. The local synthesis
+  and routing records cover the provisional digital configuration. The
+  value stays `OPEN` until there is area evidence for the final composed
+  design.
 
 ### Relax TTFV to 151 µs now
 
@@ -624,10 +627,10 @@ waits on a measurement on this pin.
 - **Design work can start** against every row: the topology, the model, the
   conditioner, the health tests and the corner matrix are settled enough to
   build on, and the sibling's RTL and benches import unchanged.
-- **The first benches are decided**: #3 (`a`, `E_cycle`, `T₀`, start-up)
-  gates ENT-SRC, RAW-TAP, RATE, PWR, TTFV and the H-RAW verdict; #4 gates
-  the ring period and `n_settle`. Until they exist, N, the ring cell and the
-  sample-clock ceiling are open by design.
+- **The first benches supply provisional evidence.** DR-0002 records the
+  unloaded ring estimates (`a`, `E_cycle`, `T₀`) from #3. Qualifying the
+  loaded sampler still gates the final ring choice, N, sample-clock ceiling
+  and `n_settle`.
 - **RATE and TTFV may not survive measurement.** If they do not, the
   superseding record moves them by evidence — RATE first, with the RAW-TAP
   floor and the false-alarm intervals that are arithmetic on it; TTFV by

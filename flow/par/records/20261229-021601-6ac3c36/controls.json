@@ -1,0 +1,199 @@
+{
+  "drc_without_fill": {
+    "violated_rules": [
+      "M2.j",
+      "M3.j",
+      "M4.j",
+      "TM1.c"
+    ]
+  },
+  "one_vdd_strap_removed": {
+    "rows": {
+      "status": "pass",
+      "rows": 54,
+      "rails": 55,
+      "open_rails": []
+    },
+    "erc_islands": {
+      "VDD": 1,
+      "VSS": 1
+    }
+  },
+  "all_vdd_straps_removed": {
+    "rows": {
+      "status": "fail",
+      "rows": 54,
+      "rails": 55,
+      "open_rails": [
+        {
+          "y_um": 11.34,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 18.9,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 26.46,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 34.02,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 41.58,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 49.14,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 56.7,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 64.26,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 71.82,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 79.38,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 86.94,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 94.5,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 102.06,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 109.62,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 117.18,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 124.74,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 132.3,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 139.86,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 147.42,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 154.98,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 162.54,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 170.1,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 177.66,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 185.22,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 192.78,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 200.34,
+          "net": "VDD",
+          "continuous": true
+        },
+        {
+          "y_um": 207.9,
+          "net": "VDD",
+          "continuous": true
+        }
+      ]
+    },
+    "erc_islands": {
+      "VDD": 28,
+      "VSS": 1
+    }
+  },
+  "one_rail_vias_removed": {
+    "rows": {
+      "status": "fail",
+      "rows": 54,
+      "rails": 55,
+      "open_rails": [
+        {
+          "y_um": 109.62,
+          "net": "VDD",
+          "continuous": true
+        }
+      ]
+    },
+    "erc_islands": {
+      "VDD": 2,
+      "VSS": 1
+    },
+    "lvs": {
+      "status": "match",
+      "power": "mismatch"
+    }
+  },
+  "lvs_wrong_reference_gate": {
+    "status": "mismatch",
+    "power": "match"
+  },
+  "erc_impossible_nwell_tie": {
+    "missing_tie_findings": 27
+  }
+}

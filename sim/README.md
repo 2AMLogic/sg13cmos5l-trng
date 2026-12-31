@@ -34,6 +34,82 @@ claim.
 Corner grids go through `klt sim` (the Spot batch fleet), not through many local
 ngspice jobs. The harness runs ngspice locally, so use it here for single points.
 
+## Jitter and energy (issue #3)
+
+```bash
+python3 -m sim.harness.jitter_energy --candidate l050-3s-ob --tuples nominal
+```
+
+`--candidate` names a cell of `jitter-energy/testbench/bench.json`. Each phase
+of two or more decks goes to the batch fleet as one `klt sim` request; one
+record per run is written under `jitter-energy/records/`. All results are
+**estimates** from simulation with calibrated noise.
+
+## Sampler aperture and its load
+
+```bash
+python3 -m sim.harness.sampler_aperture                     # the bench, recorded
+python3 -m sim.harness.sampler_aperture --no-write --skip-jitter --tuples nominal  # explore
+```
+
+`sampler-aperture` is imported from sg13g2-trng `sim/sampler-aperture/` at the
+commit `design/sampler/README.md` records, bound to this repo's PDK pin. It
+drives the candidate sampler cell ([`design/sampler/`](../design/sampler/README.md))
+from the buffered three-stage ring ([DR-0002](../spec/decision-records/DR-0002-ring-cell-and-count.md))
+and records, at the three tuples of `jitter-energy`:
+
+- the paired setup and hold window for a rising and a falling data edge, as
+  `t_data - t_clk` at the clock pin (10-90 % slew 1 ns, the slowest edge
+  sg13g2-trng's boundary allows); a tuple or direction the sweep does not
+  bracket is recorded as **not resolved**, never as zero;
+- the ring's period bare and with the sampler attached, the loaded output
+  slews, the cell's data-pin load, its tracking and static power and the
+  energy of one sampling pulse;
+- the ring's period jitter bare and loaded, with the `jitter-energy` bench's
+  calibrated noise sources on (`jitter.trials` fresh runs and a noise-off
+  control each), so the change the sampler's load makes to the jitter is
+  measured on the same decks;
+- that the offset sweep stays inside half the loaded ring's period
+  (`sweep_inside_half_period`) and above the neighbouring opposite edge as
+  the sampler sees it (`sweep_clear_of_neighbouring_edge_<dir>`): the latch
+  closes some delay past the clock pin's crossing, so probes near `-T_0 / 2`
+  are decided by the next edge, which is why the grid ends at -100 ps. The
+  check estimates that delay as the first clean hold `h`; this is a screen, not
+  a proof, and an unbracketed window is still reported as not resolved.
+
+Recorded baseline:
+[20261230-234739-01ce971](sampler-aperture/records/20261230-234739-01ce971.md),
+status **`fail`** (`plateau_delay_stable_down` at `fast_cold_high`; the other
+checks pass and every window is bracketed). Circuit characterization only.
+
+The mismatch mode (`--mismatch`, sg13g2-trng issue #68) is configured in
+`bench.json`'s `mismatch` section: 20 seeded draws per tuple (seed 68000 + k)
+of the sampler's 28 devices under the corner's `mos_*_mismatch` section, the
+ring held nominal, each window found by a bracketing search that starts at the
+baseline record's windows.
+
+```bash
+python3 -m sim.harness.sampler_aperture --mismatch --backend batch \
+    --timeout-s 120 --max-units-per-job 28 --max-concurrent-jobs 6 \
+    --max-workers 2 --capacity-wait-s 1800
+```
+
+The fleet refuses a job whose decks' timeouts sum past its one-hour ceiling,
+so the default 900 s deck timeout does not fit 28 decks to a job.
+
+Recorded campaign:
+[20261231-020643-21a605d](sampler-aperture/records/20261231-020643-21a605d.md),
+status **`fail`**. Of 120 draw searches 91 resolved and 29 reached the search
+limit, all of those for a rising data edge (`up`), and the nominal
+mismatch-off control did not reproduce the baseline's `up` window
+([per tuple and direction](../design/sampler/README.md#what-the-bench-measures)).
+Circuit characterization only.
+
+Multi-deck phases go to the fleet as `klt sim` requests; pass
+`--max-workers 2` and let `--capacity-wait-s` (600 s by default) wait out a
+capacity refusal. The tests that need neither ngspice nor the PDK are in
+`test_sampler_aperture.py` and `test_sampler_mismatch.py`.
+
 ## Tests
 
 ```bash

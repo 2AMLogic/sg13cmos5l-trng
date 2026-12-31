@@ -1,0 +1,38 @@
+{
+  "layers": [
+    {
+      "layer": [
+        10,
+        0
+      ],
+      "fill_layer": [
+        10,
+        22
+      ],
+      "spacing_um": 0.42,
+      "fill_size_um": [
+        2.0,
+        2.0
+      ],
+      "fill_gap_um": 0.42,
+      "max_density": 0.55
+    },
+    {
+      "layer": [
+        30,
+        0
+      ],
+      "fill_layer": [
+        30,
+        22
+      ],
+      "spacing_um": 0.42,
+      "fill_size_um": [
+        2.0,
+        2.0
+      ],
+      "fill_gap_um": 0.42,
+      "max_density": 0.55
+    }
+  ]
+}

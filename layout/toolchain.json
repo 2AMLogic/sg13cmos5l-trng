@@ -54,10 +54,19 @@
     "klt_install reports 0.10.14 and `klt drc --deck sg13cmos5l --backend",
     "local` runs clean on cell sg13cmos5l_inv_1 of the sg13cmos5l_stdcell GDS",
     "from the PDK commit pinned in sim/pdk.json. No layout/ runner exists yet;",
-    "`extract` and `lvs` were not run."
+    "`extract` and `lvs` were not run.",
+    "",
+    "Issue #6: pin unchanged. flow/par/run.py is the first runner to use more",
+    "than `drc`: `place-and-route` (with the built-in sg13cmos5l power preset),",
+    "`sta`, `fill --rules`, `extract`, `lvs` and `erc` are added to",
+    "klt_required_commands, and that runner checks them against `klt --help`.",
+    "",
+    "Issue #17: pin unchanged. flow/sdf/run.py uses `functional-verification`",
+    "with `options.sdf.timing_checks`, from the pin's own extra of the same",
+    "name; the command is added to klt_required_commands."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@06e558f074904665748c3c4c62f544a0a5dba083",
-  "klt_required_commands": ["drc"],
+  "klt_required_commands": ["drc", "erc", "extract", "fill", "functional-verification", "lvs", "place-and-route", "sta"],
   "klt_last_verified_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
   "klayout_package_min": "klayout>=0.30"
 }

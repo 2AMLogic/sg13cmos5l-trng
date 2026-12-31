@@ -4,8 +4,9 @@
   ratified and no row is met.** The
   [PDK-connection smoke run](../sim/ring-smoke/records/20261228-200404-ffe5017.md)
   checks simulator setup. The
-  [digital synthesis and bench record](../flow/records/20261228-214144-2063363/record.md)
-  covers provisional parameters. The entropy-source schematic and composed
+  [digital synthesis](../flow/records/20261228-214144-2063363/record.md) and
+  [routing](../flow/par/records/20261229-021601-6ac3c36/record.md) records
+  cover provisional parameters. The entropy-source schematic and composed
   layout are pending. Ratification is a merged PR: the record that
   argues these rows, [`DR-0001`](decision-records/DR-0001-target-spec.md),
   becomes binding when its PR merges with the `2am/ratification` status green
@@ -23,7 +24,7 @@
   is labelled by where it comes from — (P) the PDK at the pinned commit, read
   directly; (S) a pinned sibling repository's committed record or spec;
   (L) a public standard or public literature; (E) an engineering target chosen
-  here; (R) a committed simulation record in this repository. No record
+  here; (R) a committed evidence record in this repository. No record
   establishes compliance with a row yet. A figure marked **estimate** is a
   pre-silicon figure and is never a measurement.
 
@@ -32,10 +33,10 @@
 | Class | What it is | What a figure of that class is worth here |
 |---|---|---|
 | (P) | IHP-Open-PDK `dev` commit `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` (the pin in [`sim/pdk.json`](../sim/pdk.json) and [`sim/toolchain.json`](../sim/toolchain.json)), `ihp-sg13cmos5l/` | Process-specification values are process-control **min / target / max** figures, not guaranteed limits ("a design shall rely only on pass/fail parameters", process spec Rev. 0.2 §1.5). Liberty corners are **characterized** fast/typical/slow decks, not guaranteed. Model-card noise and mismatch coefficients are the models' values; the IHP specifications publish no MOS matching coefficient and no noise level (S, `2AMLogic/pdks`, `pdks/ihp-sg13cmos5l/README.md`). |
-| (S) | `2AMLogic/sg13g2-trng` at `ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1`; `2AMLogic/gf180-trng` at `5dccfbd65f28e0524044b5d8aa70be3cf03fb911` | **Comparison data.** This process's `sg13_lv` model files are symlinks into SG13G2's, but three of them changed after release v0.3.0 and nothing has been re-run on this pin (issue #3). A sibling figure is a starting point, never a result for this process. |
+| (S) | `2AMLogic/sg13g2-trng` at `ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1`; `2AMLogic/gf180-trng` at `5dccfbd65f28e0524044b5d8aa70be3cf03fb911` | **Comparison data.** This process's `sg13_lv` model files are symlinks into SG13G2's, but three of them changed after release v0.3.0. [DR-0002](decision-records/DR-0002-ring-cell-and-count.md) records the local simulation estimates on this pin. |
 | (L) | [NIST SP 800-90B](https://csrc.nist.gov/pubs/sp/800/90/b/final) (January 2018); the public papers listed in DR-0001 | Requirements taken from the standard are cited by section. |
 | (E) | An engineering target chosen in DR-0001 | A planning value. It carries no evidence until a record under `sim/`, `verification/` or `measurements/` stands behind it. |
-| (R) | A committed simulation record in this repository | An **estimate**. A plain ngspice transient of these transistors contains no device noise; an entropy figure is an estimate even with calibrated noise, and a measurement only on silicon. |
+| (R) | A committed evidence record in this repository | Evidence for the stated configuration and conditions. An entropy figure is an **estimate** even with calibrated noise, and a measurement only on silicon. A plain ngspice transient of these transistors contains no device noise. |
 
 A datasheet figure is marked **typical** or **guaranteed** where one is
 taken; none is taken here — no commercial TRNG datasheet with a validated
@@ -232,9 +233,9 @@ an unresolved value.
 | ID | Parameter | Target | Stretch | Min | Typ | Max | Kind | Partition | Source | Binding corner (expected, unverified) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `VDD` | Supply (`VDD`, `sg13_lv` CMOS) and temperature | 1.2 V ± 10 % (1.08–1.32 V) across −40 °C to +125 °C on `sg13_lv` devices | — | 1.08 V; −40 °C | 1.20 V; 27 °C | 1.32 V; 125 °C | Det | both | (P) Liberty corners, process spec, model card; (S) sibling `VDD` | the rails and temperature ends themselves |
-| `ENT-SRC` | Entropy source | N free-running starved ring oscillators in `sg13_lv`, each with its own sampler, the sampled bits XOR-combined; N set by the sizing law at the entropy-binding corner. N is **OPEN** pending issue #3 | metastability hybrid as a secondary tap on the ring core | N = 2 (injection tolerance) | N: **OPEN** | N = 6 (false-alarm budget) | Stat | analog | (S) sibling `ENT-SRC` topology; (L) Sunar–Martin–Stinson for N ≥ 2; (E) N ≤ 6 | entropy-binding corner |
+| `ENT-SRC` | Entropy source | N free-running starved ring oscillators in `sg13_lv`, each with its own sampler, the sampled bits XOR-combined; N set by the sizing law at the entropy-binding corner. Final N is **OPEN** pending loaded-array qualification | metastability hybrid as a secondary tap on the ring core | N = 2 (injection tolerance) | N: **OPEN** | N = 6 (false-alarm budget) | Stat | analog | (S) sibling `ENT-SRC` topology; (L) Sunar–Martin–Stinson for N ≥ 2; (E) N ≤ 6 | entropy-binding corner |
 | `H-RAW` | Raw min-entropy (`H_min` per raw bit, stochastic noise model) | ≥ 0.50 bit/sample at the rated sample clock, worst-case PVT and mismatch | ≥ 0.75 bit/sample | 0.50 bit/sample | — | — | Stat (corner and Monte Carlo) | analog | (S) sibling proposed target; (L) Baudet et al. for the planning expression; (E) M = 1.5 | `mos_ss` / 125 °C / 1.08 V |
-| `RAW-TAP` | Raw tap and sample-clock window | Unconditioned, un-gated raw-bit tap at the sampler output, always available. Fixed sample clock `f_s`: 8.0 MHz ≤ `f_s` ≤ `f_s,max`, where `f_s,max` is the ceiling the sizing law sets at the entropy-binding corner. The ceiling is **OPEN** pending issue #3 | — | 8.0 MHz | — | `f_s,max`: **OPEN** | Det (never gated) + Stat (`f_s,max`) | both | (S) sibling `RAW-TAP`; (E) the 8.0 MHz floor is the RATE floor × K | entropy-binding corner for `f_s,max` |
+| `RAW-TAP` | Raw tap and sample-clock window | Unconditioned, un-gated raw-bit tap at the sampler output, always available. Fixed sample clock `f_s`: 8.0 MHz ≤ `f_s` ≤ `f_s,max`, where `f_s,max` is the ceiling the sizing law sets at the entropy-binding corner. The final ceiling is **OPEN** pending loaded-array qualification | — | 8.0 MHz | — | `f_s,max`: **OPEN** | Det (never gated) + Stat (`f_s,max`) | both | (S) sibling `RAW-TAP`; (E) the 8.0 MHz floor is the RATE floor × K | entropy-binding corner for `f_s,max` |
 | `COND` | Conditioner | CRC-32 LFSR compressor, polynomial `0xEDB88320`, state cleared per block, K = 4 (128 raw bits in, one 32-bit word out) | K = 8 (256 in); a vetted conditioner | 128 bits in | 128 : 32 | 32 bits out | Det | digital | (S) sibling `COND`, process-independent; (R) known-answer vector reproduced in DR-0001 | — |
 | `H-COND` | Conditioned output min-entropy | ≥ 0.99 bit/bit, credited per SP 800-90B §3.1.5.2 for a non-vetted conditioner; raw bypass tap preserved for SP 800-90B testing | full-entropy credit through a vetted conditioner | 0.99 bit/bit | — | 0.999 bit/bit (the non-vetted cap) | Stat | digital | (L) SP 800-90B §3.1.5.2; (S) sibling `H-COND` | follows H-RAW |
 | `HT` | Health tests (NIST SP 800-90B §4.4) | Hardware RCT and APT on the raw stream, window W = 1024, false-alarm rate α ≤ 2⁻³⁰ per evaluation per test (per-test design point 2⁻⁴³, so that all N + 1 per-sample tests and the APT stay inside a 2⁻⁴⁰ block budget for N ≤ 6), plus a per-ring liveness RCT on each ring's own sampled bit, start-up qualification, and a sticky fault flag. Cutoffs at the provisional design point: C_RCT = 87, C_APT = 828, C_LIVE = 1076 per ring | — | W = 1024 samples | α_test = 2⁻⁴³ | α = 2⁻³⁰ per evaluation | Det (cutoffs) + Stat (rate check) | digital | (L) SP 800-90B §4.3, §4.4; (S) sibling `HT`; (E) α design point, H₀ = 0.5, H_ring = 0.04 | — |
@@ -242,7 +243,7 @@ an unresolved value.
 | `RATE` | Conditioned throughput | ≥ 2.0 Mbit/s sustained at the conditioned port (`tt`, 1.2 V, 27 °C analog, `f_s` = 8.0 MHz, `data_ready` high) | ≥ 10 Mbit/s (`f_s` = 40 MHz, inside `f_s,max`) | 2.0 Mbit/s | 2.0 Mbit/s at 8.0 MHz | — | Det (count) + corner (`f_s,max`) | both | (S) sibling proposed target; (E) the operator's floor, kept | nominal for throughput; entropy-binding tuple for the clock ceiling |
 | `INJ` | Supply-ripple resilience | With ±30 mV sinusoidal `VDD` ripple from 10 kHz to 200 MHz, the H-RAW floor holds or the first health-test trip gates conditioned output within 2048 samples | — | −30 mV; 10 kHz | — | +30 mV; 200 MHz; 2048 samples | Stat (corner and Monte Carlo) | analog | (S) sibling proposed target; (L) Markettos–Moore for the threat | entropy-binding corner |
 | `PWR` | Active power (`tt`, 27 °C analog, 1.2 V) | ≤ 1.0 mW with `enable` high, rings running, 50 fF loads, conditioned stream flowing | ≤ 0.4 mW | — | — | 1.0 mW | Det (at nominal; corner envelope reported, not bounded) | both | (S) sibling proposed target; (E) planning split | nominal point (as stated) |
-| `AREA` | Area (block bounding box) | **OPEN.** Set after the digital partition is synthesized (issue #5) and routed (issue #6). Separate analog and digital budgets are stated under "Area budgets" | — | — | — | **OPEN** | Det | both | (P) gate-equivalent size; (S) sibling proposal as comparison data only | — |
+| `AREA` | Area (block bounding box) | **OPEN.** Set from final digital, analog and integration area evidence under "Area budgets" | — | — | — | **OPEN** | Det | both | (P) gate-equivalent size; (S) sibling proposal as comparison data only | — |
 
 ## Row status
 
@@ -259,7 +260,7 @@ an unresolved value.
 | `RATE` | PROPOSED (target), unmeasured | performance: 2.0 Mbit/s | `f_s,max` (#3) |
 | `INJ` | PROPOSED (target), unmeasured | performance: ±30 mV, 10 kHz–200 MHz, 2048 samples | swept-point entropy, locked-state coverage (open item 5) |
 | `PWR` | PROPOSED (target), unmeasured | performance: 1.0 mW | N (#3), digital activity (#5, #6) |
-| `AREA` | PROPOSED (target), unmeasured; **no number** | — | everything: analog budget, digital budget, integration budget |
+| `AREA` | PROPOSED (target), unmeasured; **no number** | — | final analog, digital and integration budgets |
 
 ## Bounded claims
 
@@ -294,8 +295,9 @@ bounded claims at the import pin and re-stated for this process.
   remainder; see "TTFV budget".
 - **Throughput.** The RATE floor requires one word every 128 samples with
   `data_ready` high *and* an `f_s,max` above 8.0 MHz. The digital cadence is
-  inherited and bench-verified on the sibling; the ceiling is unmeasured
-  here.
+  inherited and bench-verified on the sibling. DR-0002 estimates a ceiling
+  for the unloaded ring candidate. The final ceiling requires evidence for
+  the loaded array.
 - **Power, area, supply.** `PWR` is recorded as loaded supply current with
   the digital activity stated; `AREA` is read from the *composed* GDS; the
   power grid is closed by LVS and ERC on routed supplies and body ties, not
@@ -321,13 +323,14 @@ whose only evidence can be silicon says so and is not claimed earlier.
 | `RATE` | Count accepted words over ≥ 10⁶ sample periods with `data_ready` high at nominal and 8.0 MHz (40 MHz for stretch); report words/s and bit/s | Gate-level simulation of the digital partition; `f_s,max` from RAW-TAP must exceed 8.0 MHz for the floor and cover 40 MHz for the stretch | — | `HIGH-RISK`, `GATE` |
 | `INJ` | Ripple source `30 mV × sin(2πf·t)` in series with `VDD`; f on a geometric sweep 10 kHz–200 MHz at ≥ 20 points per decade plus a dense set (±5 %, 21 points) around every `f_osc,i`/m and `m·f_osc,i` for m ≤ 16 and every `f_s`/m, m ≤ 16. At each point ≥ 8 transient-noise runs at the binding corner | H-RAW modelled ≥ 0.50 at every swept point, or first trip gating within 2048 samples. Zero-noise controls: common-frequency lock; one stopped ring while `raw_bit` keeps toggling (must trip and retrip with `fault_src[2]` set); non-integer ring ratios | conducted ripple injection on the supply pin | — |
 | `PWR` | Average `VDD` current over ≥ 1024 sample periods, all outputs loaded with 50 fF and toggling, `data_ready` high; analog at `mos_tt`/27 °C/1.20 V with typical passive sections, digital at `sg13cmos5l_stdcell_typ_1p20V_25C`; the bound applies to the nominal roll-up, and the analog-grid and three paired digital-corner envelopes are reported separately | SPICE for the analog partition; gate-level activity-based power for the digital partition; roll-up with both terms and both temperatures labelled | current measurement | — |
-| `AREA` | Bounding-box area of the top-level block in the committed GDS, guard ring included, pad ring excluded, read from `klt economy` | `klt economy` on the composed layout; synthesized cell area and routed die area reported separately, never interchanged | — | `GATE` (#5, #6) |
+| `AREA` | Bounding-box area of the top-level block in the committed GDS, guard ring included, pad ring excluded, read from `klt economy` | `klt economy` on the composed layout; synthesized cell area and routed die area reported separately, never interchanged | — | `GATE` (final composed layout) |
 
 ## Entropy model and sizing law
 
-The physical model the H-RAW, RAW-TAP, RATE, PWR and TTFV rows are computed
-from, inherited from the sibling at the import pin. Its constants are the
-fleet's; **none has been measured on this pin** (issue #3).
+The physical model used for H-RAW, RAW-TAP, RATE, PWR and TTFV comes from the
+sibling at the import pin. [DR-0002](decision-records/DR-0002-ring-cell-and-count.md)
+records simulation estimates of `a`, `E_cycle` and `T₀` for unloaded rings
+on this pin (issue #3). The final design still needs loaded-array evidence.
 
 ### 1. Device noise to timing jitter
 
@@ -389,9 +392,8 @@ Q_array = a · k_B · T · T_s · P_rings / E_cycle²          N = M · Q_H₀ �
 
 The sample-rate ceiling at the entropy floor is linear in total ring power
 and in the jitter-energy constant `a`, inverse square in the energy per ring
-cycle, and independent of N and ring frequency separately. `a` has never
-been measured on this pin. Three constraints bound the free design variables,
-and all three must hold at once:
+cycle, and independent of N and ring frequency separately. The design must
+satisfy all three of these constraints.
 
 1. **Entropy.** The law above, at the entropy-binding corner.
 2. **Sampler resolution.** `T₀ ≥ 2 · A_s · margin`, with `A_s` the measured
@@ -419,7 +421,7 @@ sibling's RTL is built at N = 3 and is parameterized in N.
 ### 4. What the sibling measured, as comparison data
 
 (S, `sg13g2-trng` `design/starved-ring/README.md` and DR-0002 at the import
-pin — a different PDK release, re-run required by #3.) Reproduced by the
+pin, a different PDK release.) Reproduced by the
 DR-0001 script from the sibling's recorded `a`, `E_cycle` and `T₀`:
 
 | Cell | Tuple | `a` | `E_cycle` | `T₀` | Rings at 8.0 MHz | Ring power at that count | `f_s,max` at that count |
@@ -588,14 +590,15 @@ cell area and routed die area apart — they differ by the routing overhead,
 and the sibling's proposal failed precisely by conflating them.
 
 The [issue #5 synthesis record](../flow/records/20261228-214144-2063363/record.md)
-reports mapped cell area for the provisional bench configuration. The
-budgets below apply to the final configuration.
+and [issue #6 routing record](../flow/par/records/20261229-021601-6ac3c36/record.md)
+cover the same provisional digital configuration (N = 3, K = 4, L = 1076).
+The final digital, analog and integration budgets are open.
 
 | Budget | What it is | Here | SG13G2 comparison data (S) |
 |---|---|---|---|
-| Digital — synthesized cell area | Yosys `area_um2`: the sum of the mapped cells' LEF areas, before placement | **OPEN** (#5) | 17,387.09 µm² (0.017387 mm², 2,396 GE) at N = 3, K = 4, L = 1076: 940 instances, 214 flip-flops, 25 cell types, `sg13g2_stdcell` typ 1.20 V/25 °C |
-| Digital — routed core area | The placeable core of the routed die | **OPEN** (#6) | 42,424 µm² |
-| Digital — routed die area | The die the router drew around that core | **OPEN** (#6) | 46,868 µm² (**0.046868 mm²**), utilization 44.8 %, wirelength 30,909 µm, 987 logic and buffer instances |
+| Digital — synthesized cell area | Yosys `area_um2`: the sum of the mapped cells' LEF areas, before placement | 17,383.46 µm², provisional (#5, R) | 17,387.09 µm² (0.017387 mm², 2,396 GE) at N = 3, K = 4, L = 1076: 940 instances, 214 flip-flops, 25 cell types, `sg13g2_stdcell` typ 1.20 V/25 °C |
+| Digital — routed core area | The placeable core of the routed die | 42,424.3 µm², provisional (#6, R) | 42,424 µm² |
+| Digital — routed die area | The die the router drew around that core | 46,859.3 µm², provisional (#6, R) | 46,868 µm² (**0.046868 mm²**), utilization 44.8 %, wirelength 30,909 µm, 987 logic and buffer instances |
 | Analog | Rings (N × cell area), N samplers, the XOR combiner, the starve bias — scales with N and the cell #3 chooses | **OPEN** — no schematic, no layout | none recorded |
 | Integration | Guard ring, filler, supply straps, decoupling if any | **OPEN** | none recorded |
 | **Block bounding box** | The AREA row's reading: `klt economy` on the composed GDS, guard ring in, pad ring out | **OPEN** | the sibling proposes ≤ 0.04 mm² (stretch ≤ 0.02 mm²); its routed digital die alone is 0.0469 mm² |
@@ -609,7 +612,7 @@ and `sg13cmos5l_stdcell` is that library migrated (release notes rev0.1.4:
 so the sibling's **synthesized** cell area is a fair comparison at the same
 N and parameters. Its **routed** die is not carried over: this process has
 five metals (Metal1–4 and TopMetal1) where SG13G2 has seven, with no
-TopMetal2, and the power-grid plan on this stack is itself open (#6). The
+TopMetal2. Issue #6 records the provisional power grid for this stack. The
 sizing guides the sibling used — digital ≤ 0.020 mm² placed, analog
 ≤ 0.015 mm², integration ≤ 0.005 mm² — are (E) planning splits, not
 evidence, and are not adopted as numbers here.
@@ -621,14 +624,17 @@ the same routed digital revision: `power.pdn: true` in the P&R response,
 `power_connectivity.status: "match"` in a gate-level `klt lvs`, and a `klt
 erc` supply read with one island per supply and zero `missing_tie`.
 
-**Open on this process.** The SG13G2 power preset straps vertical TopMetal1
+The SG13G2 power preset straps vertical TopMetal1
 and horizontal TopMetal2. SG13CMOS5L's technology LEF removes TopMetal2 and
 Metal5 (P, `sg13cmos5l_tech.lef`: "Removed: Via4, Metal5, TopVia2,
 TopMetal2"), and its TopMetal1 is **horizontal** (pitch 3.28 µm, 2.0 µm
 thick, 21 mΩ/□). The library has no separate tap or endcap master (P, the
 84-cell list: `fill_*`, `decap_*`, `tiehi`/`tielo`, no `tapcell`/`endcap`),
-so the body ties must be shown in routed ERC. The strap layers and the tie
-plan on the five-metal stack are **OPEN** and are issue #6's to establish.
+so the body ties must be shown in routed ERC. The
+[issue #6 routing record](../flow/par/records/20261229-021601-6ac3c36/record.md)
+uses Metal1 row rails and Metal4 and TopMetal1 straps for the provisional
+digital configuration. It reports LVS supply match, one ERC island per supply
+and zero missing ties. Repeat the three reads on the final routed revision.
 
 ## Evidence rules
 
@@ -682,21 +688,24 @@ The README table this document replaces was marked `DRAFT`. Differences:
 Each names its gate. None blocks design work on the rows it does not touch.
 
 1. **Jitter-energy constant `a`, switched energy `E_cycle` and period `T₀`
-   on this pin** — unmeasured (issue #3). Gate for ENT-SRC, RAW-TAP, RATE,
+   for the loaded array.** DR-0002 records unloaded candidate estimates
+   (issue #3). Evidence for the final array gates ENT-SRC, RAW-TAP, RATE,
    PWR and the H-RAW verdict.
 2. **Conditional min-entropy bound for the sampled-XOR topology** — not
    derived. Gate for the H-RAW verdict, `Q_H₀`, `f_s,max` and the rate
    arithmetic.
-3. **Sampler aperture `A_s` and the sampler's load on the ring** — unmeasured
-   (issue #4). Gate for the ring period and therefore N, and for `n_settle`.
+3. **Sampler aperture `A_s` and the sampler's load on the ring.** The
+   [baseline and mismatch campaigns](../sim/README.md#sampler-aperture-and-its-load)
+   report failures. Qualifying the loaded sampler gates the ring period,
+   final N and `n_settle`.
 4. **Block entropy bound and `h′` for the conditioned output** — not derived
    or measured. Gate for H-COND and the non-vetted credit rule.
 5. **`H_ring`, the conditional restart bounds, locked-state coverage and the
    calibration error of the switched-cell noise equivalent** — unmeasured or
    unargued. Gate for `C_LIVE`, L, TTFV, the false-latch interval, any
    continuous-band INJ claim and any use of simulated jitter as a bound.
-6. **Digital area and power** — issue #5 (synthesis) and #6 (route; the
-   strap layers and tie plan on the five-metal stack). Gate for AREA and the
-   digital term of PWR.
+6. **Final digital area and power.** Issues #5 and #6 record synthesis and
+   routing for the provisional digital configuration. Final area and
+   activity-based power gate AREA and the digital term of PWR.
 7. **Transient-noise replay and independence** — open for the `trnoise`
    source; mismatch draws have their own recordable seeds.

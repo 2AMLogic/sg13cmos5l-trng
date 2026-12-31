@@ -1,0 +1,415 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "batch": {
+    "capacity_wait_s": 1800.0,
+    "max_units_per_job": 6
+  },
+  "options": {
+    "timeout_s": 560,
+    "max_workers": 2
+  },
+  "decks": [
+    {
+      "id": "tt-jctrl-bare_25c_1.20v",
+      "deck": "tt-jctrl-bare_25c_1.20v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-bare_25c_1.20v_seed1",
+      "deck": "tt-jtrial-bare_25c_1.20v_seed1.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-bare_25c_1.20v_seed2",
+      "deck": "tt-jtrial-bare_25c_1.20v_seed2.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-bare_25c_1.20v_seed3",
+      "deck": "tt-jtrial-bare_25c_1.20v_seed3.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-bare_25c_1.20v_seed4",
+      "deck": "tt-jtrial-bare_25c_1.20v_seed4.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-bare_25c_1.20v_seed5",
+      "deck": "tt-jtrial-bare_25c_1.20v_seed5.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-bare_25c_1.20v_seed6",
+      "deck": "tt-jtrial-bare_25c_1.20v_seed6.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-bare_25c_1.20v_seed7",
+      "deck": "tt-jtrial-bare_25c_1.20v_seed7.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-bare_25c_1.20v_seed8",
+      "deck": "tt-jtrial-bare_25c_1.20v_seed8.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jctrl-loaded_25c_1.20v",
+      "deck": "tt-jctrl-loaded_25c_1.20v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-loaded_25c_1.20v_seed1",
+      "deck": "tt-jtrial-loaded_25c_1.20v_seed1.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-loaded_25c_1.20v_seed2",
+      "deck": "tt-jtrial-loaded_25c_1.20v_seed2.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-loaded_25c_1.20v_seed3",
+      "deck": "tt-jtrial-loaded_25c_1.20v_seed3.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-loaded_25c_1.20v_seed4",
+      "deck": "tt-jtrial-loaded_25c_1.20v_seed4.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-loaded_25c_1.20v_seed5",
+      "deck": "tt-jtrial-loaded_25c_1.20v_seed5.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-loaded_25c_1.20v_seed6",
+      "deck": "tt-jtrial-loaded_25c_1.20v_seed6.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-loaded_25c_1.20v_seed7",
+      "deck": "tt-jtrial-loaded_25c_1.20v_seed7.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jtrial-loaded_25c_1.20v_seed8",
+      "deck": "tt-jtrial-loaded_25c_1.20v_seed8.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "tt-jsense-b_25c_1.20v",
+      "deck": "tt-jsense-b_25c_1.20v.spice",
+      "outputs": [
+        "sense.txt"
+      ]
+    },
+    {
+      "id": "ss-jctrl-bare_125c_1.08v",
+      "deck": "ss-jctrl-bare_125c_1.08v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-bare_125c_1.08v_seed1",
+      "deck": "ss-jtrial-bare_125c_1.08v_seed1.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-bare_125c_1.08v_seed2",
+      "deck": "ss-jtrial-bare_125c_1.08v_seed2.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-bare_125c_1.08v_seed3",
+      "deck": "ss-jtrial-bare_125c_1.08v_seed3.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-bare_125c_1.08v_seed4",
+      "deck": "ss-jtrial-bare_125c_1.08v_seed4.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-bare_125c_1.08v_seed5",
+      "deck": "ss-jtrial-bare_125c_1.08v_seed5.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-bare_125c_1.08v_seed6",
+      "deck": "ss-jtrial-bare_125c_1.08v_seed6.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-bare_125c_1.08v_seed7",
+      "deck": "ss-jtrial-bare_125c_1.08v_seed7.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-bare_125c_1.08v_seed8",
+      "deck": "ss-jtrial-bare_125c_1.08v_seed8.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jctrl-loaded_125c_1.08v",
+      "deck": "ss-jctrl-loaded_125c_1.08v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-loaded_125c_1.08v_seed1",
+      "deck": "ss-jtrial-loaded_125c_1.08v_seed1.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-loaded_125c_1.08v_seed2",
+      "deck": "ss-jtrial-loaded_125c_1.08v_seed2.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-loaded_125c_1.08v_seed3",
+      "deck": "ss-jtrial-loaded_125c_1.08v_seed3.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-loaded_125c_1.08v_seed4",
+      "deck": "ss-jtrial-loaded_125c_1.08v_seed4.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-loaded_125c_1.08v_seed5",
+      "deck": "ss-jtrial-loaded_125c_1.08v_seed5.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-loaded_125c_1.08v_seed6",
+      "deck": "ss-jtrial-loaded_125c_1.08v_seed6.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-loaded_125c_1.08v_seed7",
+      "deck": "ss-jtrial-loaded_125c_1.08v_seed7.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jtrial-loaded_125c_1.08v_seed8",
+      "deck": "ss-jtrial-loaded_125c_1.08v_seed8.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ss-jsense-b_125c_1.08v",
+      "deck": "ss-jsense-b_125c_1.08v.spice",
+      "outputs": [
+        "sense.txt"
+      ]
+    },
+    {
+      "id": "ff-jctrl-bare_-40c_1.32v",
+      "deck": "ff-jctrl-bare_-40c_1.32v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-bare_-40c_1.32v_seed1",
+      "deck": "ff-jtrial-bare_-40c_1.32v_seed1.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-bare_-40c_1.32v_seed2",
+      "deck": "ff-jtrial-bare_-40c_1.32v_seed2.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-bare_-40c_1.32v_seed3",
+      "deck": "ff-jtrial-bare_-40c_1.32v_seed3.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-bare_-40c_1.32v_seed4",
+      "deck": "ff-jtrial-bare_-40c_1.32v_seed4.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-bare_-40c_1.32v_seed5",
+      "deck": "ff-jtrial-bare_-40c_1.32v_seed5.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-bare_-40c_1.32v_seed6",
+      "deck": "ff-jtrial-bare_-40c_1.32v_seed6.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-bare_-40c_1.32v_seed7",
+      "deck": "ff-jtrial-bare_-40c_1.32v_seed7.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-bare_-40c_1.32v_seed8",
+      "deck": "ff-jtrial-bare_-40c_1.32v_seed8.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jctrl-loaded_-40c_1.32v",
+      "deck": "ff-jctrl-loaded_-40c_1.32v.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-loaded_-40c_1.32v_seed1",
+      "deck": "ff-jtrial-loaded_-40c_1.32v_seed1.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-loaded_-40c_1.32v_seed2",
+      "deck": "ff-jtrial-loaded_-40c_1.32v_seed2.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-loaded_-40c_1.32v_seed3",
+      "deck": "ff-jtrial-loaded_-40c_1.32v_seed3.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-loaded_-40c_1.32v_seed4",
+      "deck": "ff-jtrial-loaded_-40c_1.32v_seed4.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-loaded_-40c_1.32v_seed5",
+      "deck": "ff-jtrial-loaded_-40c_1.32v_seed5.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-loaded_-40c_1.32v_seed6",
+      "deck": "ff-jtrial-loaded_-40c_1.32v_seed6.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-loaded_-40c_1.32v_seed7",
+      "deck": "ff-jtrial-loaded_-40c_1.32v_seed7.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jtrial-loaded_-40c_1.32v_seed8",
+      "deck": "ff-jtrial-loaded_-40c_1.32v_seed8.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    },
+    {
+      "id": "ff-jsense-b_-40c_1.32v",
+      "deck": "ff-jsense-b_-40c_1.32v.spice",
+      "outputs": [
+        "sense.txt"
+      ]
+    }
+  ]
+}

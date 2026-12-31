@@ -75,7 +75,7 @@ class Drift:
 
 
 #: The recognised pin keys. Any other key not starting with ``_`` is a typo.
-PIN_KEYS = ("pdk_version", "ngspice_min_major", "python_min")
+PIN_KEYS = ("pdk_version", "ngspice_min_major", "python_min", "worker_pdk_installs")
 
 #: ``3``, ``3.11``, ``3.11.4`` -- dotted decimal integers only.
 _DOTTED_RE = re.compile(r"[0-9]+(?:\.[0-9]+)*")
@@ -110,6 +110,15 @@ def validate_pins(pins: object, source: str = "pins") -> dict:
         if not isinstance(value, str) or not value.strip():
             raise PinsError(
                 f"{source}: field 'pdk_version' must be a nonblank string, got {value!r}"
+            )
+    if "worker_pdk_installs" in out:
+        value = out["worker_pdk_installs"]
+        if not isinstance(value, dict) or not all(
+            isinstance(v, str) and v.strip() for v in value.values()
+        ):
+            raise PinsError(
+                f"{source}: field 'worker_pdk_installs' must map install sha256 to "
+                f"PDK revision, got {value!r}"
             )
     if "ngspice_min_major" in out:
         value = out["ngspice_min_major"]

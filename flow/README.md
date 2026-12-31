@@ -64,12 +64,49 @@ The three gates, and where each is read:
    `"kind": "supply"` over every strap layer, reporting one electrical
    island per supply and zero `missing_tie`.
 
-No `request-par.json` is scaffolded here, so gate 1 above stays out of
-reach until one is: the scaffold generator has
-no PDN strap geometry for this PDK — no verified tap and endcap masters or
-strap layers to put in a `power` block. That is a gap in the generator's
-coverage, not a statement about this PDK's standard-cell library, which the
-generator has not characterized. To enable gate 1, establish which tap and
-endcap masters and strap layers this PDK's flow uses, and write the
-`power` block from what you establish — or add that geometry to the
-generator's `pnr_power_*` tables and regenerate.
+[par/request-par.json](par/request-par.json) uses the generator's built-in
+`sg13cmos5l` preset (klayout-tools#11310, in the pinned klt): Metal1 row rails,
+Metal4 and TopMetal1 straps. The library has no tap or endcap cells, so the
+response says `tapless: true` with no tapcell master, and gate 1 reads
+`power.pdn: true` with a complete grid. The ties are inside the standard cells;
+gate 3 is what checks them.
+
+## Place and route
+
+```sh
+source .cache/env.sh
+python3 flow/par/run.py          # about 20 minutes; also needs cocotb
+```
+
+`par/run.py` routes the recorded synthesis netlist, adds metal fill, runs
+post-route STA at three corners, LVS with power, ERC, a probe of every row
+rail, both DRC decks and the negative controls, and writes a new directory
+under `par/records/` only if all pass. `record.md` there is the summary with
+die area, utilization and timing. To use a newer synthesis netlist, update
+`SYNTH_NETLIST` in `par/run.py` and `netlist` in `par/request-par.json`.
+
+Metal fill: the PDK's filler fills only inside a seal ring and leaves Metal2
+and Metal3 under the 35 % density minimum, so the runner first fills those two
+with `klt fill` (`par/fill-rules-*.json`), then runs the PDK filler with a
+temporary ring.
+
+## Delay-annotated simulation
+
+```sh
+source .cache/env.sh
+python3 flow/sdf/run.py          # about 20 minutes; iverilog 13, openroad, uvx
+```
+
+`sdf/run.py` writes SDF for the slow and fast corners from the newest
+place-and-route record's DEF and SPEF, runs the digital bench on that routed
+netlist with `klt functional-verification` (`timing_checks` on), runs a
+too-short-clock control, and writes a new directory under `sdf/records/` only
+if all of that goes as it should. `record.md` there says how many timing checks
+were evaluated, which delay entries Icarus could not apply, and which cases the
+netlist cannot drive. A new place-and-route record needs a new one of these.
+
+It differs from sg13g2-trng's `flow/par/sdf_sim.py` in evaluating timing checks,
+and in working around the pinned klt three times: the simulator reads the cell
+models without their comment lines; negative hold and removal limits are raised
+to 0; and evaluated checks are counted from the monitor log (klayout-tools#12086,
+#12087 and #12080 respectively).

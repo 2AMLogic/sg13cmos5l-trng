@@ -1,0 +1,26 @@
+{
+  "status": "pass",
+  "cases_run": [
+    "test_a_trip_takes_priority_over_a_coincident_clear",
+    "test_each_ring_liveness_rct_trips_at_its_own_cutoff",
+    "test_enabled_clear_fault_on_a_ready_edge_transfers_nothing",
+    "test_first_trip_on_a_ready_edge_transfers_nothing",
+    "test_long_random_stream_matches_the_model",
+    "test_random_stimulus_matches_the_model_cycle_by_cycle",
+    "test_rct_and_apt_trip_at_their_cutoffs",
+    "test_retrip_on_the_last_rerun_sample_latches_fault",
+    "test_single_transient_trip_recovers_into_a_fresh_word",
+    "test_test_req_acceptance_rules",
+    "test_test_req_on_a_ready_edge_transfers_nothing"
+  ],
+  "failed": [],
+  "not_applicable": {
+    "test_block_fault_acceptance_trace": "its retrip lands inside the re-run only on a ring with C_LIVE < L; C_LIVE (1076, 1076, 1076), L 1076",
+    "test_raw_tap_is_never_gated": "it holds a ring from re-run sample 5 and needs the trip before the re-run of L = 1076 samples passes; the shortest C_LIVE is 1076"
+  },
+  "control": {
+    "edit": "D of the `fault` flip-flop tied to 0",
+    "case": "test_retrip_on_the_last_rerun_sample_latches_fault",
+    "caught": true
+  }
+}
