@@ -4,6 +4,14 @@ Merged pull requests and closed issues recorded by the Guide role.
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #8**: Propose the target specification and DR-0001 (#1)
+- **Issue #19** (closed): Configure and record the sampler mismatch campaign
+- **PR #27**: Configure and record the sampler mismatch campaign (status fail)
+- **Issue #15** (closed): Run the sampler aperture bench and commit its first records
+- **PR #25**: sim: record the first sampler-aperture baseline (status fail)
+
 ### 2026-12-30
 
 - **PR #20**: feat: resume sampler aperture fleet runs across sessions
