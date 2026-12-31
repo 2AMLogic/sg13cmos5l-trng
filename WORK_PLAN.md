@@ -7,7 +7,7 @@ The generated timestamp dates the snapshot. Check the live GitHub labels for cha
 <!-- Maintained automatically by the Guide triage agent. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-31T06:14:20Z (snapshot; compare against live labels)_
+_Generated: 2026-12-31T15:45:19Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -26,7 +26,6 @@ _None._
 
 - **#1**: Ratify the draft target specification through EE and market review *(held)*
 - **#16**: Size the five rings so their frequencies do not lock together *(held)*
-- **#26**: Sampler mismatch search limit excludes up-direction windows
 
 ## Ready
 
@@ -44,7 +43,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#26**: Sampler mismatch search limit excludes up-direction windows
+_None._
 
 ## PRs Awaiting Review
 
@@ -64,7 +63,6 @@ Issues carrying `loom:curated`.
 
 - **#1**: Ratify the draft target specification through EE and market review *(curated)* *(held)*
 - **#16**: Size the five rings so their frequencies do not lock together *(curated)* *(held)*
-- **#26**: Sampler mismatch search limit excludes up-direction windows *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -82,13 +80,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 0 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 3 |
+| Curated | 2 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
