@@ -1,0 +1,780 @@
+{
+  "schema_version": 4,
+  "mode": "decks",
+  "backend": "batch",
+  "engine": "ngspice",
+  "status": "pass",
+  "unit_count": 12,
+  "passed": 12,
+  "errored": 0,
+  "timed_out": 0,
+  "units": [
+    {
+      "id": "tt-cal-pull_down-noise_25c_1.20v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.299,
+      "engine_version": "47",
+      "deck": "tt-cal-pull_down-noise_25c_1.20v.spice",
+      "deck_sha256": "988ef9c41f0616cec00436ed633af6dd2fb7e53c68001649d0c43a23f523b488",
+      "stdout": "tt-cal-pull_down-noise_25c_1.20v/stdout.bin",
+      "stderr": "tt-cal-pull_down-noise_25c_1.20v/stderr.bin",
+      "outputs": [
+        "noise.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "noise.txt": "698a0faa9b92c483fdebe5b9eadef98e36d1200b6439e08bad4246c30584196f"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "tt-cal-pull_down-ac_25c_1.20v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.3,
+      "engine_version": "47",
+      "deck": "tt-cal-pull_down-ac_25c_1.20v.spice",
+      "deck_sha256": "98eaf78e2faac86d775b173f7f3c943f3c8cf8accfed6f4b8eb40455d932b5d2",
+      "stdout": "tt-cal-pull_down-ac_25c_1.20v/stdout.bin",
+      "stderr": "tt-cal-pull_down-ac_25c_1.20v/stderr.bin",
+      "outputs": [
+        "ac.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "ac.txt": "b329ed21d906b89fdefeec1d3c29aca01d9437dc6371b05dc8930bc48be3f4c4"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "tt-cal-pull_up-noise_25c_1.20v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.065,
+      "engine_version": "47",
+      "deck": "tt-cal-pull_up-noise_25c_1.20v.spice",
+      "deck_sha256": "8ccd12cb05671c48fbd8f10e71d562b288cd7bb5ea3ee7682ad93437517d824e",
+      "stdout": "tt-cal-pull_up-noise_25c_1.20v/stdout.bin",
+      "stderr": "tt-cal-pull_up-noise_25c_1.20v/stderr.bin",
+      "outputs": [
+        "noise.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "noise.txt": "12003fd6ce62d8dedab6d4a57d24c02d649021ee2247f611aa58526d61fa411b"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "tt-cal-pull_up-ac_25c_1.20v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.063,
+      "engine_version": "47",
+      "deck": "tt-cal-pull_up-ac_25c_1.20v.spice",
+      "deck_sha256": "88f785cc8e115a63ef24befba279adf3dbf9b7bea762c09386352408e294c1e9",
+      "stdout": "tt-cal-pull_up-ac_25c_1.20v/stdout.bin",
+      "stderr": "tt-cal-pull_up-ac_25c_1.20v/stderr.bin",
+      "outputs": [
+        "ac.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "ac.txt": "41a6be20290bfe6c3a69f1631d2245ec32a3711e8a3b5434d4916d4106041521"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "ss-cal-pull_down-noise_125c_1.08v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.064,
+      "engine_version": "47",
+      "deck": "ss-cal-pull_down-noise_125c_1.08v.spice",
+      "deck_sha256": "b4f39ed93875e416245c068e485340498cdd0a2102c3a7f226e471164b24d588",
+      "stdout": "ss-cal-pull_down-noise_125c_1.08v/stdout.bin",
+      "stderr": "ss-cal-pull_down-noise_125c_1.08v/stderr.bin",
+      "outputs": [
+        "noise.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "noise.txt": "f81a60e2ef4be884e5e09ab8bdc419c796d482b9e322ce6310584a6c30c32413"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "ss-cal-pull_down-ac_125c_1.08v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.063,
+      "engine_version": "47",
+      "deck": "ss-cal-pull_down-ac_125c_1.08v.spice",
+      "deck_sha256": "208b1a7675f408bd3f31be861586ec183f25e8266b80e7ed0249842caf4241db",
+      "stdout": "ss-cal-pull_down-ac_125c_1.08v/stdout.bin",
+      "stderr": "ss-cal-pull_down-ac_125c_1.08v/stderr.bin",
+      "outputs": [
+        "ac.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "ac.txt": "67504eb41c4c69e7ffdebd9054603700c599a712fcb03ab05c1fa413a889b8e3"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "ss-cal-pull_up-noise_125c_1.08v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.304,
+      "engine_version": "47",
+      "deck": "ss-cal-pull_up-noise_125c_1.08v.spice",
+      "deck_sha256": "27e16c3a71f53a2467b574a99840ea8a5fee10f0a88a14a65b4a65873ec594a4",
+      "stdout": "ss-cal-pull_up-noise_125c_1.08v/stdout.bin",
+      "stderr": "ss-cal-pull_up-noise_125c_1.08v/stderr.bin",
+      "outputs": [
+        "noise.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "noise.txt": "c1df9515c9909ae86e61a3fd04ae250c3bd61a6c6810501539c3e11a86ba9f46"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "ss-cal-pull_up-ac_125c_1.08v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.304,
+      "engine_version": "47",
+      "deck": "ss-cal-pull_up-ac_125c_1.08v.spice",
+      "deck_sha256": "8782570487fc20c4ea615cc89ec544f671e9611d9173eccef7aca2d50d65b663",
+      "stdout": "ss-cal-pull_up-ac_125c_1.08v/stdout.bin",
+      "stderr": "ss-cal-pull_up-ac_125c_1.08v/stderr.bin",
+      "outputs": [
+        "ac.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "ac.txt": "41a033df7f436f11279a937e02ee8faeaaeae14c56716840f917f88b55dc1dd3"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "ff-cal-pull_down-noise_-40c_1.32v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.077,
+      "engine_version": "47",
+      "deck": "ff-cal-pull_down-noise_-40c_1.32v.spice",
+      "deck_sha256": "133695d70f0a6890236a05ebff3fa747a09d23afde1d476809d531b05fe1d266",
+      "stdout": "ff-cal-pull_down-noise_-40c_1.32v/stdout.bin",
+      "stderr": "ff-cal-pull_down-noise_-40c_1.32v/stderr.bin",
+      "outputs": [
+        "noise.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "noise.txt": "3c0fbd01c23ac2724260f43686c1e533a646c72b4fb0bd9960c132b83f8561d1"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "ff-cal-pull_down-ac_-40c_1.32v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.076,
+      "engine_version": "47",
+      "deck": "ff-cal-pull_down-ac_-40c_1.32v.spice",
+      "deck_sha256": "1266011a61018e96b93857453cbbf3adcfd0e03d4777d76b4a73528cc3464064",
+      "stdout": "ff-cal-pull_down-ac_-40c_1.32v/stdout.bin",
+      "stderr": "ff-cal-pull_down-ac_-40c_1.32v/stderr.bin",
+      "outputs": [
+        "ac.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "ac.txt": "f11e5ca5d31baf3a7f87defc4c5b017623dda49d6450f6abe8d32b52ed2ce22e"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "ff-cal-pull_up-noise_-40c_1.32v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.076,
+      "engine_version": "47",
+      "deck": "ff-cal-pull_up-noise_-40c_1.32v.spice",
+      "deck_sha256": "ecea226a5afa5fe0adf1907c336afdace2b5f248fa791e1d816aecfc74a00937",
+      "stdout": "ff-cal-pull_up-noise_-40c_1.32v/stdout.bin",
+      "stderr": "ff-cal-pull_up-noise_-40c_1.32v/stderr.bin",
+      "outputs": [
+        "noise.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "noise.txt": "8badafd86a2dab40c5fc2d24ba295f3074eb9036c091fb49b068f001552ebedb"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    },
+    {
+      "id": "ff-cal-pull_up-ac_-40c_1.32v",
+      "status": "pass",
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.075,
+      "engine_version": "47",
+      "deck": "ff-cal-pull_up-ac_-40c_1.32v.spice",
+      "deck_sha256": "bc299193072ed4ae705469672deb7dd6605e467bf9e8ab814663a9d228879555",
+      "stdout": "ff-cal-pull_up-ac_-40c_1.32v/stdout.bin",
+      "stderr": "ff-cal-pull_up-ac_-40c_1.32v/stderr.bin",
+      "outputs": [
+        "ac.txt"
+      ],
+      "missing_outputs": [],
+      "host_resolved": [
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOSlv.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerRES.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerCAP.lib",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/mosvar.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomi.osdi",
+        "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/cap_cmomf.osdi"
+      ],
+      "diagnostics": [],
+      "output_sha256": {
+        "ac.txt": "897c75a69f19df87affc9f60999de05844492ff871f39f71fadd3f1c60008065"
+      },
+      "input_sha256": {},
+      "include_sha256": {
+        "frozen/cell.sp": "3da41ab361469633001231cc8c0a4e1088412caa47d75e70ddb10b52bcf01606"
+      },
+      "stdout_sha256": null,
+      "stderr_sha256": null
+    }
+  ],
+  "outdir": {
+    "path": null,
+    "scope": "external"
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": null,
+    "klt_version": "0.10.0",
+    "max_workers": 2,
+    "engine_host": "worker",
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "split": true,
+      "shard_count": 2,
+      "shard_map": "/home/ubuntu/sampler-runs/bench-20261230T234740Z-qvccxvhk/jitter-cal/klt/klt/batch-shards.json",
+      "shards": [
+        {
+          "index": 0,
+          "job_id": "klt-sim-29519887aaf0",
+          "state": "collected",
+          "unit_ids": [
+            "tt-cal-pull_down-noise_25c_1.20v",
+            "tt-cal-pull_down-ac_25c_1.20v",
+            "tt-cal-pull_up-noise_25c_1.20v",
+            "tt-cal-pull_up-ac_25c_1.20v",
+            "ss-cal-pull_down-noise_125c_1.08v",
+            "ss-cal-pull_down-ac_125c_1.08v"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_sha256": "035cfffffd8cebde300248a30740ecbd3882b1717a2dbab0a223cb33c7ddd1a7",
+            "stamp_text": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "client_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "max_workers": 2,
+          "capacity": "spot",
+          "capacity_wait": {
+            "requested_s": 1800.0,
+            "source": "flag",
+            "waited_s": 0.0,
+            "attempts": 0
+          },
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "job_id": "klt-sim-29519887aaf0",
+            "capacity": "spot",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": "c7i.4xlarge",
+            "lifecycle": "spot",
+            "spot": true,
+            "state": "done",
+            "exit_code": "0",
+            "concurrency": "1",
+            "physical_cores": "8",
+            "elapsed_seconds": 11,
+            "runner_klt_version": "0.10.0",
+            "client_klt_version": "0.10.17.dev599+ge04fb861d590",
+            "runner_compatibility": "match",
+            "runner_request_features": {
+              "required": [
+                "decks"
+              ],
+              "missing": [],
+              "status": "supported"
+            },
+            "worker_environment": {
+              "capture": "ok",
+              "simulator": {
+                "requested_binary": "ngspice",
+                "binary_source": "PATH",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+                "version_probe": "ok",
+                "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314",
+                "binary_kind": "binary"
+              },
+              "pdk": {
+                "variant": "ihp-sg13cmos5l",
+                "root": "/opt/pdk",
+                "stamp_scheme": "store-version-sha256",
+                "stamp_sha256": "035cfffffd8cebde300248a30740ecbd3882b1717a2dbab0a223cb33c7ddd1a7",
+                "stamp_text": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+                "models_staged": false,
+                "stamp_scope": "executed",
+                "install": {
+                  "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+                  "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+                  "via": null,
+                  "synced": null
+                },
+                "store_layout": "flat"
+              },
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+              "omp_num_threads": null,
+              "image_manifest": null,
+              "model_inputs": null,
+              "model_inputs_closure": null,
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "pdk_stamp_comparison": {
+                "status": "not_comparable",
+                "reason": "client_stamp_unavailable"
+              },
+              "ngspice_init": null,
+              "threads_per_worker": null
+            },
+            "runner_model_inputs": null,
+            "deck_thread_pin": {
+              "status": "forwarded",
+              "reason": null
+            },
+            "capacity_wait": {
+              "requested_s": 1800.0,
+              "source": "flag",
+              "waited_s": 0.0,
+              "attempts": 0
+            },
+            "client_submitted_at": "2026-12-31T00:16:59.904379Z",
+            "client_launched_at": "2026-12-31T00:18:17.011477Z",
+            "client_status_terminal_at": "2026-12-31T00:18:48.763221Z",
+            "client_collected_at": "2026-12-31T00:18:49.747422Z",
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "unit_count": 6,
+              "job_unit_count": 6,
+              "per_unit_timeout_s": 560.0,
+              "overhead_s": 120.0,
+              "job_bound_s": 3480.0,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "exceeds_ceiling": false,
+              "check": "warn",
+              "max_units_per_job": 6,
+              "recommended_hosts": 1,
+              "image_profile": "sim",
+              "split": false,
+              "effective_hosts": 1
+            }
+          }
+        },
+        {
+          "index": 1,
+          "job_id": "klt-sim-f722306f4fc2",
+          "state": "collected",
+          "unit_ids": [
+            "ss-cal-pull_up-noise_125c_1.08v",
+            "ss-cal-pull_up-ac_125c_1.08v",
+            "ff-cal-pull_down-noise_-40c_1.32v",
+            "ff-cal-pull_down-ac_-40c_1.32v",
+            "ff-cal-pull_up-noise_-40c_1.32v",
+            "ff-cal-pull_up-ac_-40c_1.32v"
+          ],
+          "worker_pdk": {
+            "variant": "ihp-sg13cmos5l",
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_sha256": "035cfffffd8cebde300248a30740ecbd3882b1717a2dbab0a223cb33c7ddd1a7",
+            "stamp_text": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+            "models_staged": false,
+            "stamp_scope": "executed",
+            "install": {
+              "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+              "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+              "via": null,
+              "synced": null
+            },
+            "store_layout": "flat"
+          },
+          "pdk_stamp_comparison": {
+            "status": "not_comparable",
+            "reason": "client_stamp_unavailable"
+          },
+          "threads_per_worker": null,
+          "ngspice_init": null,
+          "max_workers": 2,
+          "capacity": "spot",
+          "capacity_wait": {
+            "requested_s": 1800.0,
+            "source": "flag",
+            "waited_s": 0.0,
+            "attempts": 0
+          },
+          "remote": {
+            "provider": "aws-batch-fleet",
+            "job_id": "klt-sim-f722306f4fc2",
+            "capacity": "spot",
+            "image_profile": "sim",
+            "region": "us-east-1",
+            "instance_type": "c6i.4xlarge",
+            "lifecycle": "spot",
+            "spot": true,
+            "state": "done",
+            "exit_code": "0",
+            "concurrency": "1",
+            "physical_cores": "8",
+            "elapsed_seconds": 12,
+            "runner_klt_version": "0.10.0",
+            "client_klt_version": "0.10.17.dev599+ge04fb861d590",
+            "runner_compatibility": "match",
+            "runner_request_features": {
+              "required": [
+                "decks"
+              ],
+              "missing": [],
+              "status": "supported"
+            },
+            "worker_environment": {
+              "capture": "ok",
+              "simulator": {
+                "requested_binary": "ngspice",
+                "binary_source": "PATH",
+                "selected_path": "/usr/local/bin/ngspice",
+                "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+                "version_probe": "ok",
+                "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314",
+                "binary_kind": "binary"
+              },
+              "pdk": {
+                "variant": "ihp-sg13cmos5l",
+                "root": "/opt/pdk",
+                "stamp_scheme": "store-version-sha256",
+                "stamp_sha256": "035cfffffd8cebde300248a30740ecbd3882b1717a2dbab0a223cb33c7ddd1a7",
+                "stamp_text": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+                "models_staged": false,
+                "stamp_scope": "executed",
+                "install": {
+                  "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+                  "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+                  "via": null,
+                  "synced": null
+                },
+                "store_layout": "flat"
+              },
+              "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+              "omp_num_threads": null,
+              "image_manifest": null,
+              "model_inputs": null,
+              "model_inputs_closure": null,
+              "diagnostics": [
+                "pdk stamp unreadable: FileNotFoundError"
+              ],
+              "pdk_stamp_comparison": {
+                "status": "not_comparable",
+                "reason": "client_stamp_unavailable"
+              },
+              "ngspice_init": null,
+              "threads_per_worker": null
+            },
+            "runner_model_inputs": null,
+            "deck_thread_pin": {
+              "status": "forwarded",
+              "reason": null
+            },
+            "capacity_wait": {
+              "requested_s": 1800.0,
+              "source": "flag",
+              "waited_s": 0.0,
+              "attempts": 0
+            },
+            "client_submitted_at": "2026-12-31T00:16:59.904783Z",
+            "client_launched_at": "2026-12-31T00:18:17.329270Z",
+            "client_status_terminal_at": "2026-12-31T00:18:49.092844Z",
+            "client_collected_at": "2026-12-31T00:18:50.097519Z",
+            "job_ceiling": {
+              "basis": "conservative_serial_bound",
+              "unit_count": 6,
+              "job_unit_count": 6,
+              "per_unit_timeout_s": 560.0,
+              "overhead_s": 120.0,
+              "job_bound_s": 3480.0,
+              "max_job_seconds": 3600.0,
+              "max_job_seconds_source": "fleet_config",
+              "exceeds_ceiling": false,
+              "check": "warn",
+              "max_units_per_job": 6,
+              "recommended_hosts": 1,
+              "image_profile": "sim",
+              "split": false,
+              "effective_hosts": 1
+            }
+          }
+        }
+      ],
+      "capacity": "spot",
+      "image_profile": "sim",
+      "capacity_retry_passes": {
+        "0": 0,
+        "1": 0
+      },
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "runner_hash_unavailable"
+      }
+    },
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314",
+      "probe": "ok",
+      "reason": null,
+      "binary_kind": "binary",
+      "launcher_target": null,
+      "launcher_target_sha256": null
+    }
+  }
+}

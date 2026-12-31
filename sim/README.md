@@ -77,6 +77,11 @@ and records, at the three tuples of `jitter-energy`:
   check estimates that delay as the first clean hold `h`; this is a screen, not
   a proof, and an unbracketed window is still reported as not resolved.
 
+Recorded baseline:
+[20261230-234739-01ce971](sampler-aperture/records/20261230-234739-01ce971.md),
+status **`fail`** (`plateau_delay_stable_down` at `fast_cold_high`; the other
+checks pass and every window is bracketed). Circuit characterization only.
+
 The mismatch mode (`--mismatch`, sg13g2-trng issue #68) is imported but **not
 yet configured**: `bench.json` has no `mismatch` section, so the flag is inert
 and the run stops with an error saying so. Its configuration lands with the

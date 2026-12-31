@@ -98,7 +98,20 @@ arrival against one clock edge for a rising and a falling data edge, and
 extracts, per fixed PVT tuple, the paired setup and hold times, the
 resolution window `A_s` and the loaded ring period `T₀`, then compares `T₀`
 with `2 · A_s · margin`. Its append-only records go under
-`sim/sampler-aperture/records/`; none is recorded in this repo yet.
+`sim/sampler-aperture/records/`.
+
+The first baseline record here is
+[20261230-234739-01ce971](../../sim/sampler-aperture/records/20261230-234739-01ce971.md),
+status **`fail`**. Both data directions are bracketed at all three tuples
+(union `A_s` 53.95 ps nominal, 83.02 ps slow hot, 34.90 ps fast cold), and
+`T₀ / (2 · A_s)` is 5.95, 6.90 and 5.76 against the margin 1.5. The loaded /
+bare period-jitter ratios are 1.038, 1.012 and 1.120, and each ratio's
+interval includes 1. One check fails: `plateau_delay_stable_down` at
+`fast_cold_high` (`down`, a falling data edge). Its setup-plateau clock-to-Q
+spans 159.5 to 208.8 ps, a spread of 0.305 against a limit of 0.1; the
+longest delay is at the sweep's -100 ps end. The record does not establish
+why. These are circuit-characterization estimates from schematic netlists,
+without local mismatch; they accept no spec row.
 
 The clock pin is driven at the spec's slowest allowed input slew (1 ns,
 10–90 %). That slew is why the clock buffer has three stages: it is the
