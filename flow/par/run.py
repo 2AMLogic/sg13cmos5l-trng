@@ -326,7 +326,7 @@ def summary(run_id: str, commit: str, r: dict) -> str:
         "",
         f"Placed and routed digital partition at commit `{commit}`, netlist",
         f"`{SYNTH_NETLIST.relative_to(ROOT)}`.",
-        "**Bench parameters, not ratified numbers:** N = 3, K = 4, W = 1024, C_RCT = 87, C_APT = 828,",
+        "DR-0001 §12 fixes K = 4 and W = 1024. The bench uses provisional N = 3, C_RCT = 87, C_APT = 828,",
         "C_LIVE = 1076. Area and timing change when issue #3 chooses N. Ring and sampler are not included.",
         "",
         "## Die area (for the area row of #1)",

@@ -97,10 +97,9 @@ bounds. Sections 1–11 give the rationale and planning assumptions. Section
 
 The noise source uses **N free-running, series-starved ring oscillators of
 `sg13_lv` inverters. Each ring has its own sampler on the common sample
-clock. XOR combines the N sampled bits into one raw bit.** This is the sibling's
-`ENT-SRC` topology, ratified there as scope, and it is adopted unchanged so
-that the sibling's RTL — which assumes N + 1 crossings, one per ring plus
-the combined bit — imports without rewrite. It belongs to the
+clock. XOR combines the N sampled bits into one raw bit.** This matches
+the sibling's `ENT-SRC` topology and preserves its N + 1 crossings, one
+per ring plus the combined bit. It belongs to the
 XOR-combined ring-array family whose tolerance to active attacks Sunar,
 Martin and Stinson analyzed (L), and it is the form SP 800-90B §3.1.6 names
 when it counts sampled, XOR-combined rings as one noise source.
@@ -340,24 +339,29 @@ in the table above lands on one of these five assumptions.
 consecutive noise-source samples at start-up, tested before conditioning.
 Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])`
 consecutive trip-free valid samples, **1076 at the provisional design
-point, 1024 when W binds**. A sample is valid when its sampler captured it
-from the ring during the current uninterrupted enabled interval and it has
-passed both synchronizer stages. Reset or disable ends that interval.
+point, 1024 when W binds**. Reset or disable ends the enabled interval.
+On each enable, exclude the first `n_settle` source captures from every
+history and from L. This fixed delay is **OPEN** pending loaded ring
+measurements. Count later captures only after both synchronizer stages
+and within the same enabled interval. Keep the internal tap available
+from edge 1. A slow or stopped ring can still trip liveness after this
+delay and latch `fault` on a retrip at power-up. An enabled restart or
+trip does not start another settling delay.
 
 The candidate sampler changes Q after the rising edge that captures. On the
-same clock, a capture on edge 1 reaches the synchronizer stages on edges 2
-and 3 and the tests on **edge 4**. Until then the tests see reset values or
-samples from before enable, including the sampler's old Q. None of them
-count toward `L` or the raw RCT, APT or per-ring liveness histories. Edge 3
-is the first valid edge only in the digital bench, which has the sample
-stable at the core's inputs before edge 1. The
+same clock, capture 1 reaches the synchronizer stages on edges 2 and 3 and
+the tests on **edge 4**. With one settling clock the tests skip that capture
+and start on **edge 5**. In the digital bench there is no settling and the
+sample is stable at the core's inputs before edge 1, so testing begins on
+edge 3. The
 [sample paths](../target-spec.md#qualification-length-and-failure-policy)
 give both cases.
 
-The imported RTL and model count from edge 1. When W binds they qualify on
-1022 valid samples in the digital bench and 1021 behind the sampler.
+The imported RTL and model count from edge 1. When W binds and settling
+takes zero clocks they qualify on 1022 valid samples in the digital bench
+and 1021 behind the sampler.
 [Open item 9](../target-spec.md#open-items) tracks the upstream correction
-and both start-up traces.
+and the start-up traces.
 
 **Failure policy.** On the first trip, gate conditioned output and flush
 the FIFO and CRC even under backpressure. Requalify from the next valid
@@ -541,7 +545,7 @@ from final digital, analog and integration area evidence.
 | `ENT-SRC` | Sample each free-running starved ring separately, then XOR the samples (§1). | The proposed sizing law includes 2 ≤ N ≤ 6, non-integer nominal frequency ratios and one supply branch per ring. The final cell, N, stage count, period and sampler load are open. |
 | `RAW-TAP` | Keep the unconditioned bit available inside the block, without gating, in every enabled state, including `fault` (§4). | External raw access is proposed and its method is undecided (§4). The clock window is proposed, including the 8.0 MHz floor. `f_s,max` is open. |
 | `COND` | The bit-exact CRC-32 function in §5, K = 4, with state cleared for each 128-bit block and one 32-bit word out. | Alternatives and output entropy credit remain proposed. |
-| `HT` | Raw RCT and 1024-sample APT, per-ring liveness RCT and the two-trip policy (§6). Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])` consecutive trip-free valid samples. A sample counts toward `L` or any test history only if its sampler captured it from the ring in the current enabled interval and it has passed both synchronizer stages. The first trip gates and flushes conditioned output and restarts qualification. A trip on any re-run sample, including the last, latches `fault`. | False-alarm targets, cutoff formulas and values, and the resulting L = 1076 samples are provisional. The imported core needs the fix in [open item 9](../target-spec.md#open-items). |
+| `HT` | Raw RCT and 1024-sample APT, per-ring liveness RCT and the two-trip policy (§6). Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])` consecutive trip-free valid samples. A sample counts toward `L` or any test history only if its sampler captured it after the first `n_settle` clocks of the current enabled interval and it has passed both synchronizer stages. The first trip gates and flushes conditioned output and restarts qualification. A trip on any re-run sample, including the last, latches `fault`. | False-alarm targets, cutoff formulas and values, and the resulting L = 1076 samples are provisional. The settling delay is open. The imported core needs the fix in [open item 9](../target-spec.md#open-items). |
 
 `H-RAW`, `H-COND`, `TTFV`, `RATE`, `INJ`, `PWR` and all stretch targets remain
 **PROPOSED**. `AREA` remains **OPEN** without a numeric bound.
@@ -553,12 +557,10 @@ PWR and RATE at that time, with the change documented in a superseding record.
 
 ## Public literature, standards and datasheet comparison
 
-Public sources only. The papers were read and tabulated by the sibling for
-its DR-0001 at the import pin (S); they were not re-read for this record,
-and nothing below is a number this record relies on that the sibling did not
-already quote. **No datasheet figure is taken: none is marked typical or
-guaranteed because none is used.** The one 130 nm rate/power datapoint is a
-*simulation* — an estimate, like every pre-silicon figure here.
+The table uses public sources tabulated by the sibling for its DR-0001
+at the import pin (S). The one 130 nm rate and power estimate comes from
+simulation. The separate [cold-start comparison](#cold-start-comparison)
+uses the vendor's public SDK. No target relies on a datasheet figure.
 
 | Source | What it is | Rate / power / area it reports | What this record takes from it |
 |---|---|---|---|
@@ -572,6 +574,33 @@ guaranteed because none is used.** The one 130 nm rate/power datapoint is a
 | gf180-trng (3.3 V, `main` @ `5dccfbd6`) | the fleet's first TRNG | ratified > 1 Mbit/s, moved to > 2 kbit/s; area 0.173 mm² against < 0.05 | the sizing law (DR-0007), the jitter-energy law (DR-0010), the health-test record (DR-0002), the liveness RCT (DR-0016), the FIFO lesson (DR-0019, DR-0020) |
 | sky130-trng (1.8 V) | the fleet's port of that design | 50 kbit/s behind a ~78 kbit/s combiner ceiling; 0.126 mm² against < 0.05 | the combining-bandwidth ceiling that decides the sampled-XOR topology |
 | sg13g2-trng (1.2 V, `ef5495f`) | the same block on SG13G2, this repo's sibling | proposed ≥ 2.0 Mbit/s; routed digital die 0.046868 mm² at N = 3 against a proposed 0.04 mm²; start-up 1205 clocks at 8.0 MHz | the twelve rows, the RTL and benches to import, the measured ring cells (comparison data), the rate and area precedents |
+
+### Cold-start comparison
+
+For a first fresh 32-bit word, compare the proposed block with the
+[TI CC2652](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/devices/cc13x2_cc26x2/driverlib/chipinfo.h#L341-L348)
+TRNG from hardware enable with empty buffers. Exclude the driver's
+[prefilled pool](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/drivers/trng/TRNGCC26XX.h#L40-L53)
+and any software read latency. TI makes the low word of
+each 64-bit result available in
+[`OUT0` when `RDY` asserts](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/devices/cc13x2_cc26x2/inc/hw_trng.h#L114-L132).
+
+At 48 MHz with all oscillators active, use the
+[SDK default of 240,000 samples](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/drivers/trng/TRNGCC26XX.h#L63-L95).
+The [driver](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/drivers/trng/TRNGCC26XX.c#L338-L344)
+selects one sample per clock and enables the TRNG.
+[DriverLib](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/devices/cc13x2_cc26x2/driverlib/trng.c#L64-L79)
+writes `240000 >> 8 = 937` to
+[`STARTUP_CYCLES`](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/devices/cc13x2_cc26x2/inc/hw_trng.h#L225-L253).
+Hardware start-up alone then requires 937 × 256 = 239,872 samples. Even
+counting the enable edge as sample 1, the first fresh word takes at least
+239,871 periods at 48 MHz (**4,997.3125 µs**).
+
+Our 150.875 µs projection at 8 MHz with L = 1076 and zero settling clocks
+is shorter than that configured lower bound. TI allows shorter settings
+and produces twice as many bits per result. This comparison establishes
+neither equivalent entropy nor a guaranteed latency for either part.
+The projected miss against our own **150 µs** target remains open.
 
 ## Sibling adopt-or-keep decisions
 
@@ -663,9 +692,9 @@ justify any change.
 
 ## Consequences
 
-- **Design work can start** against every row: the topology, the model, the
-  conditioner, the health tests and the corner matrix are settled enough to
-  build on, and the sibling's RTL and benches import unchanged.
+- **Design work can start** against every row. Once the sibling corrects
+  sample validity ([open item 9](../target-spec.md#open-items)), update the
+  pin to import its corrected RTL, model and benches together.
 - **The first benches supply provisional evidence.** DR-0002 records the
   unloaded ring estimates (`a`, `E_cycle`, `T₀`) from #3. Qualifying the
   loaded sampler still gates the final ring choice, N, sample-clock ceiling
@@ -801,12 +830,15 @@ if __name__ == "__main__":
         print(f"N={N}: alpha_block={ab:.3e} (2^-40={2.0 ** -40:.3e}); first trip every {1 / (ab * fs) / 86400:.2f} d; "
               f"P(second|first, L=1076) <= {p_second_trip(at, N, 1076):.2e}")
     Ts = 1.0 / fs
-    # Clocks discarded before qualification: none on the import, else n_samp (sampler) + 2 (synchronizer).
-    for path, fill, length in (("imported core", 0, 1076), ("required, digital core", 0 + 2, 1076),
-                               ("required, with sampler", 1 + 2, 1076), ("required, with sampler", 1 + 2, 1068),
-                               ("required, digital core", 0 + 2, 1024), ("required, with sampler", 1 + 2, 1024)):
-        n = fill + length + 128 + 1            # transfer edge; the enable edge is edge 1
-        print(f"TTFV {path} L={length}: {n} clocks, margin to 1200 = {1200 - n}; elapsed {(n - 1) * Ts * 1e6:.3f} us")
+    # The import counts every edge. The required path excludes settling and sampler/synchronizer fill.
+    for path, fill, settle in (("imported core", 0, 0), ("digital core", 2, 0),
+                               ("with sampler", 1 + 2, 0), ("with sampler", 1 + 2, 1)):
+        for length in (1076, 1068, 1024):
+            n = settle + fill + length + 128 + 1  # transfer edge, counting enable as edge 1
+            print(f"TTFV {path} n_settle={settle} L={length}: {n} clocks, margin to 1200 = {1200 - n}; "
+                  f"elapsed {(n - 1) * Ts * 1e6:.3f} us")
+    ti_samples = (240000 >> 8) * 256
+    print(f"CC2652 start-up: {ti_samples} samples span at least {(ti_samples - 1) / 48:.4f} us at 48 MHz")
     # Ring count and ceiling from the sibling's measured cells (comparison data): a, E_cycle fJ, T0 ps, ring power uW or None
     cells = {
         "committed 5-stage": {"nominal": (11.59, 11.300, 1011.0, 11.177), "slow/hot/low": (11.46, 8.824, 1789.9, 4.930),

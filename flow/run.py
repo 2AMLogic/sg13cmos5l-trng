@@ -184,8 +184,8 @@ def summary(run_id: str, commit: str, synth: dict, sta: dict, gate: dict, contro
     return "\n".join([
         f"# {run_id}",
         "",
-        f"Digital partition at commit `{commit}`, in-file parameters (N = 3, K = 4, W = 1024, C_RCT = 87,",
-        "C_APT = 828, C_LIVE = 1076). These are bench values, not ratified numbers.",
+        f"Digital partition at commit `{commit}`. DR-0001 §12 fixes K = 4 and W = 1024.",
+        "The bench uses provisional values N = 3, C_RCT = 87, C_APT = 828 and C_LIVE = 1076.",
         "",
         "## Cells, area, leakage (for the area and power rows of #1)",
         "",

@@ -10,9 +10,9 @@ proposed or open. DR-0002 remains `proposed`.
   sections cover the load model, entropy model, sizing law, health-test
   formulas and budgets. At L = 1076 the imported netlist took 1205
   clocks to deliver the first word. The [TTFV budget](target-spec.md#ttfv-budget)
-  counts only samples captured after enable. It projects 1207 clocks for
+  excludes pre-enable and settling samples. It projects 1207 clocks for
   the digital core and 1208 with the candidate sampler, eight over budget
-  before ring settling.
+  even with zero settling clocks.
   [Open item 9](target-spec.md#open-items) tracks the upstream fix.
   Area remains open. No row is claimed met.
   The digital partition has [synthesis](../flow/records/20261228-214144-2063363/record.md)

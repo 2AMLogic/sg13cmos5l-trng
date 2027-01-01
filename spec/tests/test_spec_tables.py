@@ -9,10 +9,12 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "verification"))
-import digital_model as dm  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "verification"))
+import conditioner_model as cm
+import digital_model as dm
+import health_model as hm
 
+ROOT = Path(__file__).resolve().parents[2]
 SPEC = ROOT / "spec" / "target-spec.md"
 README = ROOT / "README.md"
 DR = ROOT / "spec" / "decision-records" / "DR-0001-target-spec.md"
@@ -64,7 +66,7 @@ def test_row_statuses_agree_with_the_record_status():
     for row_id, status, _, _ in status_rows:
         assert status.startswith(("PROPOSED", "RATIFIED")), (row_id, status)
     record = DR.read_text()
-    record_status = re.search(r"^status: (\S+)", record, re.M).group(1)
+    record_status = re.search(r"^status: (\S+)", record, re.MULTILINE).group(1)
     assert record_status == "RATIFIED", "a ratified row needs a ratified record"
     _, scope = table_after(record, "### 12. Ratified scope")
     ratified = [row[0] for row in status_rows if row[1].startswith("RATIFIED")]
@@ -92,71 +94,126 @@ def test_ring_sizing_constraints_stay_proposed():
 def test_qualification_rule_binds_but_its_value_is_provisional():
     (binding, pending), (status, fixed, still_open) = scope_and_status("HT")
     rule = "L = max(W, C_RCT, max_i C_LIVE[i])"
-    validity = ("A sample counts toward `L` or any test history only if its sampler captured it from the ring in "
-                "the current enabled interval and it has passed both synchronizer stages.")
+    validity = ("A sample counts toward `L` or any test history only if its sampler captured it after the first "
+                "`n_settle` clocks of the current enabled interval and it has passed both synchronizer stages.")
     for scope in (binding, fixed):
         assert rule in scope
         assert validity in scope
     assert "1076" not in binding and "1076" in pending
     assert "L = 1076 PROPOSED" in status
     assert "track sample validity from the sampler" in still_open
+    assert "settling delay" in still_open and "settling delay is open" in pending
 
 
 N = dm.DEFAULTS["n"]
 STALE = 0b1111  # every ring and the raw bit high before enable
-# How each start-up begins: from reset, or after this many disabled clocks in an already running block.
-STARTS = {"reset": None, "one-clock disable": 1, "three-clock disable": 3}
+STARTS = {"reset": 0, "one-clock disable": 1, "three-clock disable": 3}
+
+
+class StartUpReference:
+    """Project a trip-free start with the pinned tests and conditioner, independently of the core's controller."""
+
+    def __init__(self, core):
+        self.length = core.length
+        self.rct = hm.RepetitionCountTest(core.c_rct)
+        self.apt = hm.AdaptiveProportionTest(core.w, core.c_apt)
+        self.live = [hm.RepetitionCountTest(c) for c in core.c_live]
+        self.cond = cm.Conditioner(core.k)
+        self.qual_count = 0
+
+    @property
+    def qualified(self):
+        return self.qual_count == self.length
+
+    def edge(self, enable, eligible, raw, rings):
+        if not enable:
+            self.qual_count = 0
+            for test in (self.rct, self.apt, *self.live):
+                test.reset()
+            self.cond.reset()
+            return False
+        if not eligible:
+            return False
+        trips = [self.rct.update(raw), self.apt.update(raw)]
+        trips.extend(test.update(bit) for test, bit in zip(self.live, rings, strict=True))
+        assert not any(trips), trips
+        # Collection starts on the edge *after* qualification.
+        transferred = self.cond.edge(raw, self.qualified, data_ready=1)
+        if not self.qualified:
+            self.qual_count += 1
+        return transferred
 
 
 def histories(model):
-    """The qualification count and every test history length: raw RCT, APT and each ring's liveness RCT."""
-    return (model.qual_count, model.rct.run, model.apt.index, *(test.run for test in model.live))
+    """Qualification, raw RCT, APT (including the reference match) and each ring's liveness RCT."""
+    return (model.qual_count, model.rct.run, model.apt.index, model.apt.matches, *(test.run for test in model.live))
 
 
-def start_up(length, n_samp, start, track_validity):
-    """Run the pinned model from enable to its first transfer, with every sample tagged by its source capture.
-
-    ``n_samp`` = 1 puts a rising-edge sampler ahead of the core: it has no reset, and its Q changes after the
-    edge. ``n_samp`` = 0 presents each sample before its edge. ``track_validity`` applies the required rule by
-    holding the tests idle until the first sample captured since enable leaves the second synchronizer stage.
-    """
+def start_up(length, n_samp, start, track_validity, n_settle=0):
+    """Drive the real host sequence on the import. Only the projected histories and transfer use capture tags."""
     live = length if length > dm.DEFAULTS["w"] else 1000
-    model = dm.DigitalPartition(c_live=(live,) * N)
-    assert model.length == length
+    core = dm.DigitalPartition(c_live=(live,) * N)
+    assert core.length == length
+    model = StartUpReference(core) if track_validity else core
+    disabled = STARTS[start]
+    prefix = [1] * 6 + [0] * disabled if disabled else []
     fresh = dm.uniform_samples(35, length + 200, N)
-    fresh[0] = 0  # differs from the stale value, so the first capture is visible at the tap
-    sampler_q = STALE
+    fresh[0] = 0  # distinguish the first eligible capture from the old Q and the settling samples
+    words = [STALE] * (len(prefix) + n_settle) + fresh
 
-    def edge(word, enable):
-        nonlocal sampler_q
-        core_input, sampler_q = (sampler_q, word) if n_samp else (word, word)
-        return model.cycle(dm.Inputs.sample(core_input, N, enable=enable, data_ready=1))
-
-    if STARTS[start] is not None:
-        for enable in [1] * 6 + [0] * STARTS[start]:
-            edge(STALE, enable)
-    before = 0 if STARTS[start] is None else STALE & 1
-    # Raw bit and source-capture edge in each stage. Edge 0 marks a reset value or a capture from before enable.
-    stages = deque([(before, 0)] * dm.SYNC_STAGES + [(STALE & 1, 0)] * n_samp)
+    # The sampler has no reset. Both it and the synchronizer keep clocking through disable.
+    sampler_q = (STALE, 0)
+    stages = deque([(0, 0)] * dm.SYNC_STAGES)
+    last_disabled = 0
     seen = {"stale": [], "first": None, "valid": 0, "qualified": None}
-    for number, word in enumerate(fresh, 1):
-        raw, captured = stages.popleft()
-        stages.append((word & 1, number))
-        if track_validity and not captured:
-            assert not any(histories(model)), (number, histories(model))
-        pins, transferred = edge(word, int(bool(captured) or not track_validity))
-        assert pins.raw_bit == raw, number
+    for tick, word in enumerate(words, 1):
+        number = tick - len(prefix)
+        enable = prefix[tick - 1] if number <= 0 else 1
+        if not enable:
+            last_disabled = tick
+        if n_samp:
+            sample, tag = sampler_q
+            sampler_q = word, tick
+            _, sampled_rings = dm.unpack(sample, N)
+            core_input = dm.pack(sum(sampled_rings) % 2, sampled_rings)
+        else:
+            core_input, tag = word, tick
+        inputs = dm.Inputs.sample(core_input, N, enable=enable, data_ready=1)
+        pins, transferred = core.cycle(inputs)
+        # Exactly the requested clocks ending on edge 0 are disabled. The tap is live from edge 1.
+        expected_enable = number > 0 or number <= -disabled
+        assert core.enabled == pins.raw_valid == expected_enable, number
         assert pins.trip_count == 0, number
-        if captured and seen["first"] is None:
-            seen["first"] = number
-            if track_validity:
-                assert set(histories(model)) == {1}, histories(model)
-        if not captured:
+
+        synced, captured = stages.popleft()
+        stages.append((core_input, tag))
+        raw, rings = dm.unpack(synced, N)
+        assert pins.raw_bit == raw, number
+        if n_samp:
+            assert pins.raw_bit == sum(rings) % 2, number
+        eligible = captured > last_disabled + n_settle
+        if track_validity:
+            transferred = model.edge(enable, eligible, pins.raw_bit, rings)
+        if number <= 0:
+            if not enable:
+                assert not any(histories(model))
+            continue
+
+        if not eligible:
             seen["stale"].append(raw)
             if track_validity:
                 assert not any(histories(model)), (number, histories(model))
+                assert all(test.ref is None for test in (model.rct, model.apt, *model.live))
+                assert not model.cond.reserved and not model.cond.words
+        elif seen["first"] is None:
+            seen["first"] = number
+            assert number == 3 + n_samp + n_settle
+            if track_validity:
+                assert set(histories(model)) == {1}, histories(model)
+                assert model.rct.ref == model.apt.ref == raw
+                assert tuple(test.ref for test in model.live) == rings
         if seen["qualified"] is None:
-            seen["valid"] += bool(captured)
+            seen["valid"] += eligible
             if model.qualified:
                 seen["qualified"] = number
         if transferred:
@@ -178,21 +235,26 @@ def test_start_up_counts_only_samples_captured_since_enable(start):
         assert (trace["valid"], trace["qualified"], trace["transfer"]) == (int(valid), int(qualified), int(transfer)), (
             path, n_samp, length)
         assert trace["first"] == first_valid[int(n_samp)]
-        if int(n_samp):
-            assert trace["stale"][-1] == STALE & 1, "edge 3 presents the sampler's old Q"
+        expected_fill = [int(start != "reset")] * 2 + [STALE & 1] * int(n_samp)
+        assert trace["stale"] == expected_fill, "edge 3 behind the sampler still presents its old Q"
 
 
-def test_upstream_acceptance_edges_match_the_start_up_trace():
-    """Open item 9 asks for the same edges, for both sample paths, after both kinds of disable."""
+@pytest.mark.parametrize("start", STARTS)
+def test_upstream_acceptance_edges_match_the_start_up_trace(start):
+    """Exercise each open item 9 trace, including a settling capture that reaches the tap on edge 4."""
     item = SPEC.read_text().split("9. **Sample validity in the imported core.**", 1)[1]
     table = "\n".join(line.strip() for line in item.splitlines())
     _, rows = table_after("item" + table, "item")
-    assert len(rows) == 2
-    for n_samp, (_, first, qualified, transfer) in enumerate(rows):
-        by_length = {length: start_up(length, n_samp, "reset", True) for length in (1024, 1076)}
+    assert [(int(row[1]), int(row[2])) for row in rows] == [(0, 0), (1, 0), (1, 1)]
+    for _, n_samp, settle, first, qualified, transfer in rows:
+        by_length = {length: start_up(length, int(n_samp), start, True, int(settle)) for length in (1024, 1076)}
         assert first == f"edge {by_length[1076]['first']}"
-        assert qualified == f"{by_length[1024]['qualified']} / {by_length[1076]['qualified']}"
-        assert int(transfer) == by_length[1076]["transfer"]
+        for column, key in ((qualified, "qualified"), (transfer, "transfer")):
+            assert column == f"{by_length[1024][key]} / {by_length[1076][key]}"
+        if int(settle):
+            assert by_length[1024]["stale"][3] == 1
+            assert by_length[1024]["first"] == 5
+            assert by_length[1024]["transfer"] == 1157
     prose = " ".join(item.split())
     for check in ("after reset and after disables of one clock and of three or more clocks", "sampler's old Q",
                   "the raw RCT, the APT, every ring's liveness history and the qualification count must stay empty"):
@@ -250,7 +312,9 @@ def test_dr0001_approval_evidence_names_the_current_head():
 
 
 def test_dr0001_reproduction_runs_clean():
-    block = re.search(r"```python\n(.*?)\n```", DR.read_text(), re.S).group(1)
-    run = subprocess.run([sys.executable, "-c", block], capture_output=True, text=True, timeout=120)
+    block = re.search(r"```python\n(.*?)\n```", DR.read_text(), re.DOTALL).group(1)
+    run = subprocess.run([sys.executable, "-c", block], capture_output=True, text=True, timeout=120, check=False)
     assert run.returncode == 0, run.stderr
     assert "0x2275A9DD" in run.stdout
+    assert "with sampler n_settle=1 L=1024: 1157 clocks, margin to 1200 = 43; elapsed 144.500 us" in run.stdout
+    assert "CC2652 start-up: 239872 samples span at least 4997.3125 us" in run.stdout

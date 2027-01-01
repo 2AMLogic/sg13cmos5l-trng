@@ -106,10 +106,10 @@ this repository.
 netlist took 1205 clocks at 8.0 MHz, five over the proposed 1200-clock
 (150 µs) budget. It counts samples from before enable.
 [Qualification](spec/target-spec.md#qualification-length-and-failure-policy)
-requires samples the ring samplers captured after enable. Counting only
-those brings the [projection](spec/target-spec.md#ttfv-budget) to 1207
+excludes captures from before enable and the first `n_settle` captures
+after enable. The [projection](spec/target-spec.md#ttfv-budget) is 1207
 clocks for the digital core and 1208 with the candidate sampler, eight over
-before ring settling.
+even with zero settling clocks.
 
 **Area.** The sibling proposes
 ≤ 0.04 mm² while its own routed digital partition is 0.0469 mm² at N = 3.
