@@ -1,28 +1,27 @@
 # spec
 
-The target specification (issue #1) and its decision records. Each record
-carries its own status. Both records below are `proposed`.
+The [row statuses](target-spec.md#row-status) distinguish the five design
+decisions ratified by DR-0001 from performance targets, which remain
+proposed or open. DR-0002 remains `proposed`.
 
-- [`target-spec.md`](target-spec.md) — the **proposed** target specification
-  (issue #1): twelve rows, one per README parameter, each with its minimum,
-  typical and maximum, units, test condition, load, corners and verification
-  method; the external boundary and load model; the PVT and statistical
-  corner matrix; the physical entropy model and sizing law; the health-test
-  formulas with the assumptions every cutoff traces to; the time-to-first-word
-  budget (which finds the draft bound missed by five clocks at the provisional
-  qualification length); and the area budgets. No row is met. The imported
-  digital partition has [synthesis](../flow/records/20261228-214144-2063363/record.md)
+- [`target-spec.md`](target-spec.md) — the **partially ratified** target
+  specification (issue #1). Each of the twelve rows lists its bounds,
+  units, test conditions, corners and verification method. Supporting
+  sections cover the load model, entropy model, sizing law, health-test
+  formulas and budgets. At the provisional qualification length the
+  inherited digital partition exceeds the time-to-first-word target by
+  five clocks. Area remains open. No row is claimed met.
+  The digital partition has [synthesis](../flow/records/20261228-214144-2063363/record.md)
   and [routing](../flow/par/records/20261229-021601-6ac3c36/record.md) records
   for provisional parameters. The entropy-source schematic and composed
   layout are pending. CI checks that the README's target table matches the row
   table.
 - [`decision-records/DR-0001-target-spec.md`](decision-records/DR-0001-target-spec.md)
-  — the first decision record (`proposed`): the basis for N, the raw entropy
-  assumption and the per-ring liveness assumption behind every health-test
-  cutoff, the entropy-source topology, the conditioner, the PDK device and
-  metal choices at the pinned commit, the corner matrix, and what carries
-  over from the SG13G2 sibling and what waits on measurement here. Its
-  reproduction script recomputes every derived number; CI runs it.
+  — **RATIFIED** only for the operating box, ring topology, never-gated
+  raw tap, conditioner function and health-test structure and failure
+  policy listed in [§12](decision-records/DR-0001-target-spec.md#12-ratified-scope).
+  The sizing and entropy assumptions remain provisional. CI runs the
+  reproduction script to check the arithmetic.
 - [`decision-records/DR-0002-ring-cell-and-count.md`](decision-records/DR-0002-ring-cell-and-count.md)
   — the proposed ring cell and count (issue #3), with the simulated jitter
   and energy estimates and the sampler follow-up.
@@ -38,17 +37,20 @@ carries its own status. Both records below are `proposed`.
   directory immediately before opening a PR and after any rebase.
 - `DR-NNNN` is the record's permanent identifier. Cite it from issues and
   from `sim/` evidence records by that id, never by its title.
-- Status: `proposed` (drafted, not binding), `ratified` (binding),
-  `superseded by DR-NNNN`. Ratification is a merged PR: a record opens with
-  `Status: proposed`; when ready, the status is changed to `RATIFIED` — or
-  only the ratified rows are marked, for a partial ratification — in the
-  ratifying PR before any review is requested, and the independent EE and
-  market reviews plus the operator's ratification attach to that head.
+- Start with `status: proposed`. Push `status: RATIFIED` and the matching
+  row statuses in the ratifying PR before requesting review. For partial
+  ratification, name the binding parts of each row and mark the rest
+  proposed or open. Ratification takes effect when the reviewed head merges.
+- Under the [ruling for #1](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
+  the EE and market reviewer Apps approve DR-0001 without a separate
+  operator approval. Verify both approvals and a green `2am/ratification`
+  on the same head SHA. Repeat both reviews after any push. Other decisions
+  follow the usual [ratification procedure](../CLAUDE.md).
 - Append-only. A ratified record that is wrong or outdated gets a **new**
-  record whose Context says what it revises; the old one is never rewritten
-  beyond its status and `superseded_by` pointer.
+  record whose Context says what it revises. Update only the old record's
+  status (`superseded by DR-NNNN`) and `superseded_by` pointer.
 - A record that changes a spec row or bound needs both the EE review and the
   market review; a process record needs only the EE review. The reviewers
   must be distinct, and neither may have authored the PR or the design.
-- No later result relaxes a ratified row to make itself pass. A row that
-  cannot be met moves by a superseding record that argues it on evidence.
+- No later result relaxes a row to make itself pass. Any bound change
+  requires a superseding record that argues it on evidence.

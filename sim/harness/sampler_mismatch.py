@@ -51,8 +51,8 @@ reached the limit (issue #4).
 
 Draws whose output never settles or whose search ends any other way are
 counted and listed in the record, never dropped.  The record says it is
-characterization and does not replace the 1000-draw campaign the
-``CORNERS`` row requires.
+characterization and does not replace the 1000-draw campaign in the
+target specification's verification corners.
 """
 
 from __future__ import annotations
@@ -134,8 +134,7 @@ STATISTICAL_CONVENTION = (
 )
 SCOPE_NOTE = (
     "CHARACTERIZATION, not acceptance, and a first campaign only: it does not "
-    "replace the 1000-draw Monte Carlo per selected tuple that a CORNERS row "
-    "would require (this repo's spec is not ratified, issue #1). No spec row is "
+    "replace the 1000-draw Monte Carlo per selected tuple in the target spec. No spec row is "
     "checked, edited or claimed met."
 )
 CLAIM = (
@@ -144,8 +143,8 @@ CLAIM = (
 )
 SUBSET_REASON = (
     "the three fixed tuples of issue #3 are the scope of issue #4; the full PVT "
-    "grid, the 1000-draw Monte Carlo per selected tuple a CORNERS row would "
-    "require, the ring count N and any entropy or rate claim are out of scope"
+    "grid, the 1000-draw Monte Carlo per selected tuple, the ring count N and "
+    "any entropy or rate claim are out of scope"
 )
 RESOLUTION_RULE = (
     "per draw and direction: the nominal clock-to-Q is the fastest verified new-value "
@@ -1717,7 +1716,7 @@ def render_campaign(
     lines = [
         "**CHARACTERIZATION, not acceptance.** How the local mismatch of the "
         "candidate sampler's own devices moves its resolution window at the fixed "
-        "tuples (spec open item 2; issue #68). " + SCOPE_NOTE,
+        "tuples (spec open item 3, sg13g2-trng issue #68). " + SCOPE_NOTE,
         "",
         "- **Design**: "
         + " and ".join(f"`{rel}`, sha256 `{sha}`" for rel, sha in design_sha.items())

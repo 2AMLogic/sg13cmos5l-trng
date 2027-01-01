@@ -16,13 +16,17 @@ three-corner STA) and the netlist benches, and writes a new directory under
 klt reports and `record.md`, the summary with cells, area, leakage and slacks.
 Records are never edited; a later one supersedes.
 
-To rebuild for another `N` (issue #3 chooses it), set `parameters` (`N` and
+The synthesis and routing reports label the whole configuration as bench
+parameters. [DR-0001 §12](../spec/decision-records/DR-0001-target-spec.md#12-ratified-scope)
+fixes `K = 4` and `W = 1024`. The ring count and cutoffs remain provisional.
+
+To rebuild for another `N`, set `parameters` (`N` and
 `C_LIVE`) in the synthesis and equivalence requests, add the `ring_in` bits to
 `sta-request.json`, and match the bench parameters.
 
 Assumptions behind the timing numbers, none of them a system requirement:
 
-- Clock 125 ns (8.0 MHz, the sample clock floor in the draft spec).
+- Clock 125 ns (8.0 MHz, the proposed `RAW-TAP` sample clock floor).
 - Input delay 0 to 25 ns and output external delay 0 to 25 ns on every port.
   `raw_in` and `ring_in` come from unrelated oscillators and are asynchronous:
   their input delay only times the path to the first synchronizer flop and says

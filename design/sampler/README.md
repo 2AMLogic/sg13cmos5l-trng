@@ -4,8 +4,8 @@
 [`2AMLogic/sg13g2-trng` `design/sampler/`](https://github.com/2AMLogic/sg13g2-trng/tree/ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1/design/sampler)
 at commit `ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1` (issue #4); the netlist is
 unchanged. Defects are fixed there first. The text below keeps that repo's
-issue and record numbers; its `DR-0001` is the target specification this
-repo's draft (issue #1) starts from.
+issue and record numbers. Its `DR-0001` was the starting point for this
+repo's [target specification](../../spec/target-spec.md) (issue #1).
 
 Candidate per-ring sampler for the XOR-combined starved-ring array,
 committed as a hand-written SPICE netlist so the paired setup/hold aperture

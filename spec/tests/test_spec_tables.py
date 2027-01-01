@@ -56,9 +56,12 @@ def test_row_statuses_agree_with_the_record_status():
     _, status_rows = table_after(SPEC.read_text(), "## Row status")
     for row_id, status, _, _ in status_rows:
         assert status.startswith(("PROPOSED", "RATIFIED")), (row_id, status)
-    record_status = re.search(r"^status: (\S+)", DR.read_text(), re.M).group(1)
-    if record_status == "proposed":
-        assert not any(row[1].startswith("RATIFIED") for row in status_rows), "a ratified row needs a ratified record"
+    record = DR.read_text()
+    record_status = re.search(r"^status: (\S+)", record, re.M).group(1)
+    assert record_status == "RATIFIED", "a ratified row needs a ratified record"
+    _, scope = table_after(record, "### 12. Ratified scope")
+    ratified = [row[0] for row in status_rows if row[1].startswith("RATIFIED")]
+    assert ratified == [row[0] for row in scope] == ["VDD", "ENT-SRC", "RAW-TAP", "COND", "HT"]
 
 
 def test_dr0001_reproduction_runs_clean():

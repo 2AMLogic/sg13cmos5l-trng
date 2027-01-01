@@ -13,5 +13,6 @@ any difference.
 | `trng_health_test.v` | RCT/APT fixture for the reference models. `trng_digital` does not instantiate it |
 
 The raw tap (`raw_bit`) is never gated by a health test; only the conditioned
-output is. `N` is a parameter (3 here, to compare with sg13g2-trng). The other
-in-file defaults are bench values, not ratified numbers.
+output is. [DR-0001 §12](../spec/decision-records/DR-0001-target-spec.md#12-ratified-scope)
+fixes the conditioner ratio (`K = 4`) and APT window (`W = 1024`). The ring
+count (`N = 3` for comparison with sg13g2-trng) and cutoffs are bench values.

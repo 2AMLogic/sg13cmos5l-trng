@@ -1,40 +1,40 @@
 ---
 dr: DR-0001-target-spec
-title: Propose the sg13cmos5l-trng target specification — entropy-source topology, physical entropy model, conditioner, health tests, rate/power/area rows, PDK choices and corner matrix
-status: proposed
+title: sg13cmos5l-trng target specification — design scope and proposed performance targets
+status: RATIFIED
 date: 2026-12-28
-deciders: Ratification route — independent non-author EE review and market review against the ratifying PR head, then operator ratification (`2am/ratification`). Drafted by the Builder agent on issue #1.
+deciders: "Independent EE and market reviewer Apps on the ratifying PR head for issue #1"
 supersedes: n/a (this is the first decision record; it replaces the README's DRAFT target table)
 superseded_by: n/a
 related: "issue #1 (origin), #2 (PDK connection and smoke run), #3 (ring jitter, cell and N), #4 (sampler window and load), #5 (synthesis), #6 (place and route); spec/target-spec.md (the row table this record argues); README.md (the same rows, verbatim); sg13g2-trng DR-0001 and DR-0002 at ef5495f; gf180-trng DR-0010 at 5dccfbd6"
 ---
 
-# DR-0001: Propose the sg13cmos5l-trng target specification
+# DR-0001: sg13cmos5l-trng target specification
 
 ## Status
 
-- 2026-12-28: Drafted as `proposed` by the Builder on issue #1. **It binds
-  nothing yet.** Every row of `spec/target-spec.md` is a proposed target,
-  none is ratified and none is met. The PDK-connection smoke run
+**RATIFIED in part.** Only the five design decisions in [§12](#12-ratified-scope)
+become binding when the reviewed head merges. All performance targets remain
+proposed or open. No row is claimed met.
+
+The Builder drafted this record on 2026-12-28 for issue #1. Under the
+[January 1 ruling](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
+the EE and market reviewer Apps must independently approve the same PR head
+containing this status change. The reviewers must be distinct and neither
+may have authored the PR or the design. Verify both approvals and a green
+`2am/ratification` on that SHA before merge. A push requires both reviews
+again. Issue #1 needs no separate operator approval.
+
+- The PDK-connection smoke run
   (`sim/ring-smoke/records/20261228-200404-ffe5017.md`) supports no entropy,
   jitter or specification claim.
 - The [synthesis](../../flow/records/20261228-214144-2063363/record.md)
   and [routing](../../flow/par/records/20261229-021601-6ac3c36/record.md)
   records cover provisional digital parameters (issues #5 and #6). The
   entropy-source schematic and composed layout are pending.
-- Ratification is a merged PR. When the record is ready, the status is set
-  to `RATIFIED` — or only the ratified rows are marked, for a partial
-  ratification — in the ratifying PR before any review is requested
-  (`CLAUDE.md`). A separate EE reviewer and a separate market reviewer,
-  neither the author of the PR or of the design, record their reviews
-  against that head; the operator ratifies; `2am/ratification` turns green;
-  and that head is merged. A later push restarts both reviews.
-- Until then the proposed-first path applies (sky130-rcosc PR #7): design
-  work proceeds against the proposed rows, and nothing claims compliance
-  with a row without an append-only evidence record.
-- A row that a later measurement shows cannot be met moves by a
-  **superseding decision record**, never by an edit to this one or to the
-  table. No later result relaxes a row to make itself pass.
+- Design work may proceed against proposed targets. Compliance requires
+  append-only evidence. Any later bound change requires a **superseding
+  decision record**. No later result relaxes a row to make itself pass.
 
 ## Context
 
@@ -88,9 +88,9 @@ numbers is derived, and the reproduction script at the end recomputes it.
 
 ## Decision
 
-We propose the twelve rows of `spec/target-spec.md` with the draft's numbers
-kept, AREA left `OPEN`, and we settle the design decisions behind them as
-follows.
+The [twelve rows](../target-spec.md#row-status) retain their original
+bounds. Sections 1–11 give the rationale and planning assumptions. Section
+12 defines which parts of the rows bind the design.
 
 ### 1. Entropy source: sample each ring, then XOR — and the basis for N
 
@@ -496,20 +496,23 @@ there; **they are not adopted as numbers here**, and its own routed die
 already exceeds its whole-block proposal. A later record sets the bound
 from final digital, analog and integration area evidence.
 
-### 12. What "ratified" will mean here
+### 12. Ratified scope
 
-Ratified scope and proposed targets, none met. A row that a later
-measurement shows cannot be met is a **superseding decision record**, never
-an edit to this one or to the table. The security rows — H-RAW, H-COND, HT,
-the raw tap — are the ones this record would defend first: if the gate
-measurement shows rate and power cannot both hold at the H-RAW floor, RATE
-is the row this record expects to move, as it did in every sibling; whether
-PWR or RATE gives first is an operator ruling at that time, not a decision
-made now. If a partial ratification is chosen, the rows are: scope — `VDD`
-(the operating box), `ENT-SRC` (the topology), `COND` (the function), `HT`
-(the test structure and failure policy), `RAW-TAP` (the never-gated tap);
-performance — `H-RAW`, `H-COND`, `TTFV`, `RATE`, `INJ`, `PWR`, `AREA`, and
-the numeric cutoffs of `HT` and the ceiling of `RAW-TAP`.
+| Row | RATIFIED design decision | Proposed or open |
+|---|---|---|
+| `VDD` | The `sg13_lv` operating box (1.08–1.32 V, −40 to +125 °C) and its analog and digital corner axes (§10). | Evidence of operation across the box is open. |
+| `ENT-SRC` | Sample each free-running starved ring separately, then XOR the samples (§1). | The sizing law and N range are proposed. The final cell, N, stage count, period and sampler load are open. |
+| `RAW-TAP` | Expose the unconditioned bit without gating in every enabled state, including `fault` (§4). | The clock window is proposed, including the 8.0 MHz floor. `f_s,max` is open. |
+| `COND` | The bit-exact CRC-32 function in §5, K = 4, with state cleared for each 128-bit block and one 32-bit word out. | Alternatives and output entropy credit remain proposed. |
+| `HT` | Raw RCT and 1024-sample APT, per-ring liveness RCT, start-up qualification and the two-trip policy (§6). The first trip gates and flushes conditioned output and restarts qualification. A trip during the re-run latches the fault. | False-alarm targets, cutoffs and qualification length are provisional. Final values depend on characterization. |
+
+`H-RAW`, `H-COND`, `TTFV`, `RATE`, `INJ`, `PWR` and all stretch targets remain
+**PROPOSED**. `AREA` remains **OPEN** without a numeric bound.
+
+If evidence shows that rate and power cannot both hold at the H-RAW floor,
+this record recommends protecting H-RAW, H-COND, HT and the raw tap first.
+The sibling precedents suggest moving RATE. The operator would decide between
+PWR and RATE at that time, with the change documented in a superseding record.
 
 ## Public literature, standards and datasheet comparison
 
@@ -535,9 +538,9 @@ guaranteed because none is used.** The one 130 nm rate/power datapoint is a
 
 ## Sibling adopt-or-keep decisions
 
-One row per sibling row. "Carries over" is what this record adopts as-is;
-"re-derived / needs SG13CMOS5L evidence" is what is computed again here or
-waits on a measurement on this pin.
+This table tracks the origin of each design choice and target. Only the
+scope in §12 is binding. The last column identifies what needs a new
+calculation or measurement on this pin.
 
 | Decision | Sibling | Here | Carries over | Re-derived, or needs SG13CMOS5L evidence |
 |---|---|---|---|---|
@@ -554,7 +557,7 @@ waits on a measurement on this pin.
 | `PWR` ≤ 1.0 mW (stretch 0.4) at `tt`, 25 °C | proposed | adopted; 27 °C analog | the bounds; the planning split as (E) | N (#3); digital activity (#5, #6); the Liberty corner stays 25 °C |
 | `AREA` ≤ 0.04 mm² (stretch 0.02) | proposed | **OPEN** | the three-way budget structure; the two-word FIFO and port list the sibling froze | final digital, analog and integration area; #5 and #6 provide provisional digital figures |
 | Sample-then-XOR, not XOR-then-sample | sg13g2 DR-0001 §1 vs gf180/sky130 | kept | the sibling's reasoning (combiner ceiling, combiner power) | — |
-| `AREA-EFF`, `IF`, `PDN`, `CORNERS` as rows | sg13g2 | the proposal keeps the draft's twelve rows | their content lives in the spec's sections (boundary, corners, area budgets, power delivery) | the provisional digital PDN is recorded in #6; the final route needs its own power delivery checks |
+| `AREA-EFF`, `IF`, `PDN`, `CORNERS` as rows | sg13g2 | this spec keeps the original twelve rows | their content lives in the spec's sections (boundary, corners, area budgets, power delivery) | the provisional digital PDN is recorded in #6; the final route needs its own power delivery checks |
 | Two-trip policy, not latch on first trip | sg13g2 vs gf180/sky130 | kept | the reasoning | — |
 | Nominal temperature 25 °C | sg13g2 DR-0001 | **not adopted** — 27 °C | — | see Alternatives |
 

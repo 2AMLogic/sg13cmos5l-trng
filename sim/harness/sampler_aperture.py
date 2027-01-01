@@ -140,10 +140,10 @@ VALID_BAND = 0.10
 CLK_TO_Q_DEGRADATION = 2.0
 PLATEAU_TOLERANCE = 1.25
 #: sg13g2-trng spec/target-spec.md, "The sizing law", constraint 2 (carried
-#: into this repo's draft target specification, issue #1):
+#: into this repo's proposed sizing law, issue #1):
 #: ``T_0 >= 2*A_s*margin``.
 SIZING_MARGIN = 1.5
-#: This repo's draft target specification, RAW-TAP: the lowest sample clock,
+#: This repo's RAW-TAP row: the proposed sample clock floor,
 #: for the per-sample energy figure.
 FS_MIN_HZ = 8.0e6
 #: sg13g2-trng spec/target-spec.md, "Loads": every output is loaded with 50 fF.
@@ -179,7 +179,7 @@ DESCRIPTION = (
 SUBSET_REASON = (
     "the three fixed tuples of issue #3 (typical; slow, 125 C, 1.08 V; fast, "
     "-40 C, 1.32 V) are the scope of issue #4; the full PVT grid, the sampler "
-    "local-mismatch Monte Carlo of a ratified CORNERS row, the ring count N and "
+    "local-mismatch Monte Carlo, the ring count N and "
     "any entropy or rate claim are out of scope"
 )
 CLAIM = (
@@ -2627,8 +2627,8 @@ def render_evidence(
     lines = [
         "**CHARACTERIZATION, not acceptance.** Measured values with provenance for the "
         "sampler-resolution constraint of the sizing law (sg13g2-trng spec/target-spec.md "
-        "section 3, constraint 2, carried into this repo's draft target specification; this "
-        "repo's spec is not ratified, issue #1). No spec row is checked, edited or claimed "
+        "section 3, constraint 2, carried into this repo's proposed sizing law). "
+        "No spec row is checked, edited or claimed "
         "met; `A_s` here is the candidate cell's measured window, and the ring count N stays "
         "open. Simulation estimates: no entropy figure here is a measurement until silicon.",
         "",

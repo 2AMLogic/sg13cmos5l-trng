@@ -2244,7 +2244,7 @@ def render_evidence(record_id: str, design: dict, results, nt_s: float, dispatch
     )
     lines = [
         "**CHARACTERIZATION, not acceptance.** Simulation estimates with provenance; no "
-        "spec row is checked or claimed met (this repo's spec is not ratified, issue #1). "
+        "spec row is checked or claimed met. "
         "Only silicon can prove entropy. `Q_H0`, `M` and the rate floor are the planning "
         "estimates of sg13g2-trng DR-0001.",
         "",

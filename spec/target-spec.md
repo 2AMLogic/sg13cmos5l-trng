@@ -1,19 +1,25 @@
 # Target specification — sg13cmos5l-trng (IHP SG13CMOS5L, 1.2 V `sg13_lv` CMOS)
 
-- **Status: PROPOSED (not ratified).** Every row is a proposed target; **no row is
-  ratified and no row is met.** The
+- **RATIFIED in part.** [DR-0001 §12](decision-records/DR-0001-target-spec.md#12-ratified-scope)
+  limits ratification to the operating box, ring topology, raw tap,
+  conditioner function and health-test structure and failure policy.
+  [Row status](#row-status) identifies the binding parts. All performance
+  targets remain proposed or open. **No row is claimed met.**
+- **Effective on merge.** Under the
+  [ruling for #1](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
+  the EE and market reviewer Apps must approve the same head containing the
+  status change. They must be distinct and neither may have authored the
+  PR or design. Verify both approvals and a green `2am/ratification` on
+  that SHA before merge. Any push requires fresh approvals from both Apps.
+  No separate operator approval is required for #1.
+- **Evidence.** The
   [PDK-connection smoke run](../sim/ring-smoke/records/20261228-200404-ffe5017.md)
   checks simulator setup. The
   [digital synthesis](../flow/records/20261228-214144-2063363/record.md) and
   [routing](../flow/par/records/20261229-021601-6ac3c36/record.md) records
   cover provisional parameters. The entropy-source schematic and composed
-  layout are pending. Ratification is a merged PR: the record that
-  argues these rows, [`DR-0001`](decision-records/DR-0001-target-spec.md),
-  becomes binding when its PR merges with the `2am/ratification` status green
-  after the independent EE and market reviews. Until then design work may
-  proceed against the proposed rows (the proposed-first path of
-  sky130-rcosc PR #7) but may not claim compliance with any row without an
-  append-only evidence record under `sim/` or `verification/`.
+  layout are pending. Design work may proceed against proposed targets.
+  Compliance requires an append-only evidence record.
 - **Date**: 2026-12-28 (drafted, issue #1).
 - **Written by**: Builder agent, issue #1.
 - **Block kind**: **mixed-signal**. The partition boundary is stated in
@@ -44,11 +50,11 @@ taken; none is taken here — no commercial TRNG datasheet with a validated
 
 ## How to read a row
 
-**Status** — exactly one per row, listed under "Row status". Today every row
-is `PROPOSED (target), unmeasured`. A later characterization report gives
-each row a verdict (`met`, `missed`, `unmeasured`) against the bound written
-here; a row that cannot be met moves by a superseding decision record, never
-by an edit to this table.
+**Status** applies only to the named part of a row. `RATIFIED` fixes that
+design decision. Every other target, including every stretch target,
+remains `PROPOSED` unless marked `OPEN`. A later characterization report
+gives each row a separate verdict (`met`, `missed`, `unmeasured`) against
+the stated bound. Any bound change requires a superseding decision record.
 
 **Kind** (verification method):
 
@@ -249,18 +255,18 @@ an unresolved value.
 
 | ID | Status | Scope (what the row fixes) / performance (what it bounds) | What stays open |
 |---|---|---|---|
-| `VDD` | PROPOSED (target), unmeasured | scope: the operating box and the corner axes it defines | nothing in the box itself; the PVT coverage evidence |
-| `ENT-SRC` | PROPOSED (target), unmeasured | scope: the topology — N free-running starved rings, each sampled, XOR-combined | performance: N, the ring cell, its stage count and period (#3); sampler load (#4) |
+| `VDD` | RATIFIED (operating box and corner axes) | scope: supply and temperature range on `sg13_lv` | evidence of operation across the PVT grid |
+| `ENT-SRC` | RATIFIED (topology only). N **OPEN** | scope: sample each free-running starved ring, then XOR the samples. The sizing law and N range remain proposed | final N, ring cell, stage count and period (#3), sampler load (#4) |
 | `H-RAW` | PROPOSED (target), unmeasured | performance: the 0.50 floor | the acceptance model (open items 1, 2, 5), `a` and `E_cycle` on this pin (#3) |
-| `RAW-TAP` | PROPOSED (target), unmeasured | scope: the tap exists and is never gated; performance: the window | `f_s,max` (#3, #4) |
-| `COND` | PROPOSED (target), unmeasured | scope: the CRC-32 128:32 function and its bit-exact model | nothing in the function; the imported bench record |
+| `RAW-TAP` | RATIFIED (never-gated tap only). Clock window PROPOSED, ceiling **OPEN** | scope: expose the unconditioned bit in every enabled state, including `fault`. The 8.0 MHz floor remains proposed | `f_s,max` (#3, #4) |
+| `COND` | RATIFIED (bit-exact CRC-32 128:32 function only) | scope: K = 4, state cleared per block, serial model in DR-0001 §5 | implementation evidence and separate H-COND assessment |
 | `H-COND` | PROPOSED (target), unmeasured | performance: 0.99 bit/bit | the joint block bound and `h′` (open item 4) |
-| `HT` | PROPOSED (target), unmeasured | scope: the test structure and failure policy; performance: numeric α and cutoffs | `H_ring` (#3), the conditional restart bounds (open item 5) |
+| `HT` | RATIFIED (test structure including W = 1024 and failure policy). α, cutoffs and qualification length PROPOSED | scope: raw RCT and APT (W = 1024), per-ring liveness RCT, start-up qualification, gate and flush on first trip, requalify and latch on retrip | final cutoffs and L, `H_ring` (#3), conditional restart bounds (open item 5) |
 | `TTFV` | PROPOSED (target), unmeasured | performance: 150 µs | `H_ring` through L, ring settling (#3, #4); see "TTFV budget" |
 | `RATE` | PROPOSED (target), unmeasured | performance: 2.0 Mbit/s | `f_s,max` (#3) |
 | `INJ` | PROPOSED (target), unmeasured | performance: ±30 mV, 10 kHz–200 MHz, 2048 samples | swept-point entropy, locked-state coverage (open item 5) |
 | `PWR` | PROPOSED (target), unmeasured | performance: 1.0 mW | N (#3), digital activity (#5, #6) |
-| `AREA` | PROPOSED (target), unmeasured; **no number** | — | final analog, digital and integration budgets |
+| `AREA` | PROPOSED (budget), **OPEN** (no number) | — | final analog, digital and integration budgets |
 
 ## Bounded claims
 
