@@ -139,7 +139,9 @@ From the repository root, pass the five record IDs to
 `python3 -m sim.harness.ring_spacing 20270101-181851-5e2deaf 20270101-214921-dfc68d2 20270101-214429-dfc68d2 20270101-210953-dfc68d2 20270101-214611-dfc68d2`.
 It prints Markdown tables and returns status 1 if any pair fails. The inputs
 are the pooled values in each record's `evidence/jitter-energy.json`. The
-report also names each record's netlist hash, checkout, fleet jobs and
+loader checks the finalized bundle, snapshot digest, candidate and fleet job
+IDs. The pair grade uses the exact decimal periods before display rounding.
+The report also names each record's netlist hash, checkout, fleet jobs and
 capacity wait, and the PDK and ngspice versions the fleet workers reported.
 Keep each report under `records/` as it was printed, including a failing one.
 Period jitter is the RMS across eight trials of the one-period jitter fitted

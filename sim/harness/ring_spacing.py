@@ -1,23 +1,66 @@
 """Report a five-ring sizing screen from append-only jitter-energy records."""
 
 import argparse
+import hashlib
 import json
 import math
 import re
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations
-from pathlib import Path
 
+from . import jitter_energy, report as report_mod
 from .entropy import q_ring
 from .jitter import MARGIN, Q_H0, RAW_RATE_FLOOR_HZ
+from .strict_json import no_duplicate_keys
 
-EXPERIMENT = Path(__file__).resolve().parents[1] / "jitter-energy"
+EXPERIMENT = jitter_energy.SIM_DIR / jitter_energy.EXPERIMENT
 REFERENCE = "20261229-041611-b5d4a45"
 PVT = (("tt", 25, 1.20), ("ss", 125, 1.08), ("ff", -40, 1.32))
 SCREEN = sorted({Fraction(p, q) for p in range(1, 6) for q in range(1, p + 1)})
-MIN_DETUNING = 0.020
+MIN_DETUNING = Fraction("0.020")
 SAMPLE_S = 1 / RAW_RATE_FLOOR_HZ
+
+
+def _check_provenance(bundle, lines, design, phases):
+    """A timestamp and commit can coincide across independent checkouts."""
+    snapshot = bundle / "design-snapshot.sp"
+    if (
+        not snapshot.is_file()
+        or hashlib.sha256(snapshot.read_bytes()).hexdigest() != design["sha256"]
+    ):
+        raise ValueError(f"{bundle.name}: missing or mismatched design snapshot")
+
+    expected = {
+        "Candidate": f"`{design['name']}`",
+        "Design": f"`{design['path']}`, sha256 `{design['sha256']}`",
+        "Where each phase ran": jitter_energy.phase_lines(phases),
+    }
+    for key, value in expected.items():
+        prefix = f"- **{key}**: "
+        fields = [
+            line.removeprefix(prefix).partition(" -- ")[0] for line in lines if line.startswith(prefix)
+        ]
+        if fields != [value]:
+            raise ValueError(f"{bundle.name}: {key} differs between record and evidence")
+
+    jobs = [d.get("job_id") for d in phases]
+    if not all(jobs) or len(set(jobs)) != len(jobs):
+        raise ValueError(f"{bundle.name}: missing or repeated fleet job ID")
+    for phase in phases:
+        path = bundle / "units" / f"{phase['phase']}-klt-report.json"
+        fleet = json.loads(
+            path.read_bytes(), parse_float=Fraction, object_pairs_hook=no_duplicate_keys
+        )
+        remote = fleet["environment"]["remote"]
+        # A job-id attach can omit the launcher's capacity-wait echo.
+        wait = (remote.get("capacity_wait") or {}).get("requested_s")
+        if (
+            fleet["status"] != "pass"
+            or remote.get("job_id") != phase["job_id"]
+            or (wait is not None and wait != phase["capacity_wait_s"])
+        ):
+            raise ValueError(f"{bundle.name}: {phase['phase']} fleet report differs from evidence")
 
 
 @dataclass
@@ -43,11 +86,21 @@ class Ring:
 
     @classmethod
     def load(cls, record_id):
+        if not report_mod.record_exists(EXPERIMENT, record_id):
+            raise ValueError(f"{record_id}: missing jitter-energy record")
+        bundle = EXPERIMENT / "corners" / record_id
+        if (bundle / report_mod.INCOMPLETE_MARKER).exists():
+            raise ValueError(f"{record_id}: incomplete jitter-energy bundle")
         md = EXPERIMENT / "records" / f"{record_id}.md"
-        if "**Status**: characterized" not in md.read_text().splitlines():
+        lines = md.read_text().splitlines()
+        header = [f"# {record_id}", "", "**Status**: characterized", "**Experiment**: jitter-energy"]
+        if lines[:4] != header:
             raise ValueError(f"{record_id}: jitter-energy record did not grade characterized")
-        evidence = EXPERIMENT / "corners" / record_id / "evidence" / "jitter-energy.json"
-        data = json.loads(evidence.read_bytes())
+        evidence = bundle / "evidence" / "jitter-energy.json"
+        # Keep the original decimal periods exact through the inclusive 2% test.
+        data = json.loads(
+            evidence.read_bytes(), parse_float=Fraction, object_pairs_hook=no_duplicate_keys
+        )
         design = data["design"]
         if data["record_id"] != record_id:
             raise ValueError(f"{record_id}: evidence refers to another record")
@@ -58,17 +111,22 @@ class Ring:
             d["resolved"] == "batch" and d["capacity_wait_s"] > 0 for d in phases
         ):
             raise ValueError(f"{record_id}: expected batch runs with capacity waiting")
-        points = {(t["corner"], t["temp_c"], t["vdd"]): t["pooled"] for t in data["tuples"]}
+        _check_provenance(bundle, lines, design, phases)
+        points = {(t["corner"], t["temp_c"], float(t["vdd"])): t["pooled"] for t in data["tuples"]}
         if len(data["tuples"]) != len(PVT) or set(points) != set(PVT):
             raise ValueError(f"{record_id}: expected the three fixed jitter-energy tuples")
         return cls(design["name"], record_id, points, design, phases)
 
 
 def screen_pair(period_a, period_b):
-    ratio = max(period_a, period_b) / min(period_a, period_b)
+    """Grade exactly, converting to floats only for display."""
+    a, b = Fraction(str(period_a)), Fraction(str(period_b))
+    if min(a, b) <= 0:
+        raise ValueError("expected positive periods")
+    ratio = max(a, b) / min(a, b)
     nearest = min(SCREEN, key=lambda s: abs(ratio / s - 1))
     distance = abs(ratio / nearest - 1)
-    return ratio, nearest, distance, distance >= MIN_DETUNING
+    return float(ratio), nearest, float(distance), distance >= MIN_DETUNING
 
 
 def array_estimate(points):
@@ -96,7 +154,7 @@ def report(rings, reference):
         sources.append(reference)
     for r in sources:
         jobs = ", ".join(f"`{d['job_id']}`" for d in r.dispatches)
-        waits = ", ".join(f"{d['capacity_wait_s']:g}" for d in r.dispatches)
+        waits = ", ".join(f"{float(d['capacity_wait_s']):g}" for d in r.dispatches)
         lines.append(
             f"| {r.name} | [{r.record_id}](../../jitter-energy/records/{r.record_id}.md) "
             f"| `{r.design['path']}` | `{r.design['sha256']}` | `{r.revision}` | {jobs} | {waits} |"
@@ -111,7 +169,7 @@ def report(rings, reference):
         "", "## Screen", "",
         "`r = max(T_i, T_j) / min(T_i, T_j)` from the pooled mean periods of one tuple. Screened",
         "ratios: " + ", ".join(f"{s.numerator}/{s.denominator}" for s in SCREEN) + ".",
-        f"Distance `d = abs(r/s - 1)` to the nearest of them. A pair passes if `d >= {MIN_DETUNING}`,",
+        f"Distance `d = abs(r/s - 1)` to the nearest of them. A pair passes if `d >= {float(MIN_DETUNING)}`,",
         "graded on unrounded values.",
         "", "## Array comparison at 8 MHz", "",
         "One sample interval is 125 ns. Array power is the sum of the five ring powers, and",

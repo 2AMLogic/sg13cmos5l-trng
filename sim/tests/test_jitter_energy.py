@@ -168,6 +168,23 @@ def test_edges_digest_is_that_of_the_evidence_file(tmp_path):
     assert je.edges_digest([float(x) for x in path.read_text().split()]) == je.edges_digest(edges)
 
 
+def test_snapshot_precedes_publication_and_marker_survives_interruption(tmp_path, monkeypatch):
+    run = je.BenchRun(je.EXPERIMENT, tmp_path, None, ValueError, je.run_decks, 1)
+    run.record_id, run.bundle = report.reserve_record_id(
+        tmp_path, run.experiment_dir, git={"short": "1234567"}
+    )
+    run.design_texts = ["* test ring\n"]
+
+    def interrupted(record, experiment):
+        assert (run.bundle / "design-snapshot.sp").read_text() == run.design_texts[0]
+        raise OSError("interrupted")
+
+    monkeypatch.setattr(report, "write_record", interrupted)
+    with pytest.raises(OSError, match="interrupted"):
+        run.publish({"record_id": run.record_id, "status": "characterized"})
+    assert (run.bundle / report.INCOMPLETE_MARKER).exists()
+
+
 def test_the_stimulus_is_the_one_captured_at_load(tmp_path):
     shutil.copytree(je.SIM_DIR.parent / "design", tmp_path / "design")
     shutil.copytree(BENCH.parent, tmp_path / "sim" / "jitter-energy" / "testbench")

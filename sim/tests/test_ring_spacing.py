@@ -1,5 +1,7 @@
 """Check the ring-spacing comparison independently of a new fleet submission."""
 
+import json
+import shutil
 from dataclasses import replace
 from fractions import Fraction
 from math import isclose
@@ -53,6 +55,16 @@ def test_nearest_ratio_uses_relative_distance_and_either_period_order():
     assert not spacing.screen_pair(1, 5/3)[-1]
 
 
+@pytest.mark.parametrize(("period", "passes"), [
+    (734.9999999999999e-12, True), (735e-12, True), (735.0000000000001e-12, False),
+    (764.9999999999999e-12, False), (765e-12, True), (765.0000000000001e-12, True),
+])
+def test_two_percent_is_inclusive_on_both_sides_of_five_fourths(period, passes):
+    _, nearest, _, passed = spacing.screen_pair(period, 600e-12)
+    assert nearest == Fraction(5, 4)
+    assert passed is passes
+
+
 def test_reference_reproduces_dr0002_and_duplicate_sizes_fail():
     reference = spacing.Ring.load(spacing.REFERENCE)
     for pvt, ref_power, ref_ceiling in zip(spacing.PVT, (59, 26, 124.7), (11.5, 9.3, 11.3)):
@@ -91,7 +103,82 @@ SELECTED = (
     "20270101-181851-5e2deaf", "20270101-214921-dfc68d2", "20270101-214429-dfc68d2",
     "20270101-210953-dfc68d2", "20270101-214611-dfc68d2",
 )
-REPORT = spacing.EXPERIMENT.parent / "ring-spacing" / "records" / "20270101-five-sized-rings.md"
+EXPERIMENT = spacing.EXPERIMENT
+REPORT = EXPERIMENT.parent / "ring-spacing" / "records" / "20270101-five-sized-rings.md"
+
+
+@pytest.fixture
+def retained(tmp_path, monkeypatch):
+    record_id = SELECTED[-1]
+    (tmp_path / "records").mkdir()
+    shutil.copy(EXPERIMENT / "records" / f"{record_id}.md", tmp_path / "records")
+    bundle = tmp_path / "corners" / record_id
+    shutil.copytree(
+        EXPERIMENT / "corners" / record_id, bundle,
+        ignore=shutil.ignore_patterns("*.log", "*.spice", "edges"),
+    )
+    monkeypatch.setattr(spacing, "EXPERIMENT", tmp_path)
+    return bundle
+
+
+def test_unfinished_bundle_is_never_graded(retained):
+    (retained / "INCOMPLETE").touch()
+    with pytest.raises(ValueError, match="incomplete"):
+        spacing.Ring.load(retained.name)
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_snapshot_must_exist_and_match_the_digest(retained, missing):
+    snapshot = retained / "design-snapshot.sp"
+    if missing:
+        snapshot.unlink()
+    else:
+        snapshot.write_bytes(snapshot.read_bytes() + b"* changed\n")
+    with pytest.raises(ValueError, match="design snapshot"):
+        spacing.Ring.load(retained.name)
+
+
+def test_same_id_does_not_join_a_560_nm_record_to_a_530_nm_bundle(retained):
+    other = EXPERIMENT / "corners" / SELECTED[-2]
+    shutil.copy(other / "design-snapshot.sp", retained)
+    evidence = other / "evidence" / "jitter-energy.json"
+    data = json.loads(evidence.read_bytes())
+    data["record_id"] = retained.name
+    (retained / "evidence" / evidence.name).write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="Candidate differs"):
+        spacing.Ring.load(retained.name)
+
+
+@pytest.mark.parametrize("field", ["Design", "Where each phase ran"])
+def test_record_must_match_netlist_and_job_ids(retained, field):
+    md = spacing.EXPERIMENT / "records" / f"{retained.name}.md"
+    data = json.loads((retained / "evidence" / "jitter-energy.json").read_bytes())
+    if field == "Design":
+        md.write_text(md.read_text().replace(data["design"]["sha256"], "0" * 64))
+    else:
+        tran = data["dispatches"][2]["job_id"]
+        md.write_text(md.read_text().replace(tran, "klt-sim-8b330decd092"))
+    with pytest.raises(ValueError, match=f"{field} differs"):
+        spacing.Ring.load(retained.name)
+
+
+def test_fleet_report_must_belong_to_the_recorded_job(retained):
+    path = retained / "units" / "sense-a-klt-report.json"
+    fleet = json.loads(path.read_bytes())
+    fleet["environment"]["remote"]["job_id"] = "klt-sim-a41a2908768f"
+    path.write_text(json.dumps(fleet))
+    with pytest.raises(ValueError, match="sense-a fleet report"):
+        spacing.Ring.load(retained.name)
+
+
+def test_period_precision_survives_loading_json(retained):
+    # Just inside the exclusion band. A binary float would collapse this to 735 ps.
+    path = retained / "evidence" / "jitter-energy.json"
+    data = json.loads(path.read_bytes())
+    data["tuples"][0]["pooled"]["period_s"] = "period"
+    path.write_text(json.dumps(data).replace('"period"', '735.0000000000000001e-12'))
+    period = spacing.Ring.load(retained.name).points[spacing.PVT[0]]["period_s"]
+    assert not spacing.screen_pair(period, 600e-12)[-1]
 
 
 def test_selected_sizes_pass_the_screen_and_match_the_kept_report():
