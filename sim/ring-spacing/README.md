@@ -70,11 +70,12 @@ python3 -m sim.harness.jitter_energy --candidate l047-3s-ob \
 Run the sizes one after another, or start each from its own clean checkout.
 A run that starts while another run's evidence bundle is still untracked
 records its checkout as dirty, so sizes that run at the same time need one
-checkout each. Start those checkouts at different seconds. The bench names a
-record by its start second and the checkout's short commit and keeps that
-name unique within one checkout only: two runs that start in the same second
-from one commit get the same record id, and only one of them can be kept in
-the tree.
+checkout each. Wait until one checkout has reserved its `corners/<id>` before
+starting the next in a later UTC second. The bench combines the start second
+and short commit and reserves that ID only within its own checkout. If IDs
+collide, preserve the second checkout's `records/<id>.md` and `corners/<id>/`
+together under `archive/<id>-<candidate>/` here. Keep both intact and link
+the archive before discarding the checkout. Never mix files from the two.
 
 ## Measurement status
 
@@ -103,14 +104,10 @@ launch of the first `l050-3s-ob` run and the `sense-a` launch of the first
 sizes were run again with a 3600 s wait. [Issue #16](https://github.com/2AMLogic/sg13cmos5l-trng/issues/16)
 lists every job and refusal.
 
-An earlier `l056-3s-ob` run (cal `klt-sim-a63a4cf6c7b1`, sense-a
-`klt-sim-a41a2908768f`, tran `klt-sim-8b330decd092`, all launched) graded
-`characterized` with periods of 699.955, 1250.578 and 438.113 ps, but it
-started in the same second as the `l053-3s-ob` run and from the same commit,
-so the bench gave both the same record id. Only one can be filed; the
-`l053-3s-ob` record is, and the size was run again as
-`20270101-214611-dfc68d2`. The earlier run is not in this tree; its fleet
-jobs can be collected again by ID.
+The [first 560 nm run](archive/20270101-210953-dfc68d2-l056-3s-ob/README.md)
+shared the ID `20270101-210953-dfc68d2` with the 530 nm run. The archive
+index records its jobs and reported periods. Its full bundle still needs
+recovery. The screen uses the separate 560 nm repeat listed above.
 
 ## Result
 

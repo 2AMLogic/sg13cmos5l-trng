@@ -288,6 +288,7 @@ def submit(
     capacity_wait_s: float = DEFAULT_CAPACITY_WAIT_S,
     klt: str = KLT,
     pdk_root: Path | None = None,
+    attach: str | None = None,
 ) -> dict:
     """Run one request through ``klt sim`` and return its report.
 
@@ -299,18 +300,23 @@ def submit(
     off the transcript (``batch_no_capacity`` after the wait, a refused
     request, ...); a ``klt`` that cannot start raises :class:`KltMissing`.
 
-    A batch run always passes ``--wait-for-capacity``: the flag overrides
+    A new batch submission always passes ``--wait-for-capacity``: the flag overrides
     the request's ``batch.capacity_wait_s``, so the two are kept equal by
     the caller.  ``outdir`` is this invocation's own ``-o`` directory (two
     concurrent submissions of one request need two) and also receives the
     report file ``klt-report.json``.  stderr stays klt's transcript and is
     never parsed for the verdict. For local deck execution, ``pdk_root``
-    points klt to the same PDK install the harness validated.
+    points klt to the same PDK install the harness validated. With ``attach``,
+    collect an existing batch job without submitting any work.
     """
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     argv = [*shlex.split(klt), "sim", str(request_path), "--backend", backend]
-    if backend == BATCH:
+    if attach is not None:
+        if backend != BATCH or not attach.strip():
+            raise KltReplayError("attach requires a batch job ID")
+        argv += ["--attach", attach]
+    elif backend == BATCH:
         argv += ["--wait-for-capacity", str(capacity_wait_s)]
     argv += [
         "--format",
@@ -327,7 +333,7 @@ def submit(
         raise KltMissing(argv[0], str(exc)) from exc
     if done.returncode in REPORT_EXITS:
         try:
-            return json.loads(done.stdout)
+            report = json.loads(done.stdout)
         except ValueError as exc:
             raise KltSimError(
                 f"klt sim exited {done.returncode} without a JSON report on "
@@ -335,6 +341,13 @@ def submit(
                 code=done.returncode,
                 stderr=done.stderr,
             ) from exc
+        if attach is not None:
+            remote = report.get("environment", {}).get("remote", {})
+            if remote.get("job_id") != attach:
+                raise KltReplayError(f"collected report does not belong to {attach}")
+            if not report.get("units") or not all(u.get("deck_sha256") for u in report["units"]):
+                raise KltReplayError(f"{attach}: missing deck digests")
+        return report
     envelope = _error_envelope(done.stderr)
     if envelope:
         detail = f"{envelope.get('code')}: {envelope.get('message')}"

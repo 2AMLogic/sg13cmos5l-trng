@@ -70,6 +70,30 @@ def test_several_decks_go_to_the_fleet_and_one_stays_local():
     assert klt_request.route(2).backend == klt_request.BATCH
 
 
+def test_attach_only_collects_the_requested_job_with_deck_digests(tmp_path, monkeypatch):
+    units = BENCH.parent.parent / "corners" / "20270101-214611-dfc68d2" / "units"
+    request = units / "cal-klt-request.json"
+    report = json.loads((units / "cal-klt-report.json").read_bytes())
+    job_id = report["environment"]["remote"]["job_id"]
+
+    def collect(argv, **kwargs):
+        assert argv[argv.index("--attach") + 1] == job_id
+        assert "--wait-for-capacity" not in argv
+        return SimpleNamespace(returncode=0, stdout=json.dumps(report))
+
+    monkeypatch.setattr(klt_request.subprocess, "run", collect)
+    options = dict(backend="batch", outdir=tmp_path, attach=job_id)
+    assert klt_request.submit(request, **options) == report
+    report["units"][0].pop("deck_sha256")
+    with pytest.raises(klt_request.KltReplayError, match="missing deck digests"):
+        klt_request.submit(request, **options)
+    report["environment"]["remote"]["job_id"] = "another-job"
+    with pytest.raises(klt_request.KltReplayError, match="does not belong"):
+        klt_request.submit(request, **options)
+    with pytest.raises(klt_request.KltReplayError, match="requires a batch job ID"):
+        klt_request.submit(request, backend="batch", outdir=tmp_path, attach="")
+
+
 def test_a_sample_number_labels_the_point_only():
     point = corners.PvtPoint(corners.CORNERS["tt"], 25.0, 1.2, sample_seed=3)
     assert point.corner_id == "tt_25c_1.20v_seed3"
