@@ -4,9 +4,15 @@ import json
 import re
 import subprocess
 import sys
+from collections import deque
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "verification"))
+import digital_model as dm  # noqa: E402
+
 SPEC = ROOT / "spec" / "target-spec.md"
 README = ROOT / "README.md"
 DR = ROOT / "spec" / "decision-records" / "DR-0001-target-spec.md"
@@ -86,29 +92,129 @@ def test_ring_sizing_constraints_stay_proposed():
 def test_qualification_rule_binds_but_its_value_is_provisional():
     (binding, pending), (status, fixed, still_open) = scope_and_status("HT")
     rule = "L = max(W, C_RCT, max_i C_LIVE[i])"
-    validity = ("Only synchronized samples captured from the source in the current enabled interval "
-                "count toward `L` or any test history.")
+    validity = ("A sample counts toward `L` or any test history only if its sampler captured it from the ring in "
+                "the current enabled interval and it has passed both synchronizer stages.")
     for scope in (binding, fixed):
         assert rule in scope
         assert validity in scope
     assert "1076" not in binding and "1076" in pending
     assert "L = 1076 PROPOSED" in status
-    assert "synchronizer fill" in still_open
+    assert "track sample validity from the sampler" in still_open
 
 
-def test_ttfv_excludes_synchronizer_fill_from_qualification():
-    """Compare the required enable path with the recorded, zero-based first transfer."""
-    _, cases = table_after(SPEC.read_text(), "### First transfer with zero settling time")
-    timing = {
-        (path, int(length)): (int(fresh), int(qualified), int(transfer))
-        for path, length, fresh, qualified, transfer, _, _ in cases
-    }
-    record = ROOT / "verification/records/throughput/20261231-075843-9805bd95.json"
-    measured = json.loads(record.read_text())["first_word_cycle"] + 1
-    assert timing["Imported netlist", 1076] == (1074, 1076, measured)
-    for length in (1024, 1069, 1076):
-        assert timing["Required path", length] == (length, 2 + length, 2 + length + 128 + 1)
-    assert timing["Required path", 1076][2] == measured + 2
+N = dm.DEFAULTS["n"]
+STALE = 0b1111  # every ring and the raw bit high before enable
+# How each start-up begins: from reset, or after this many disabled clocks in an already running block.
+STARTS = {"reset": None, "one-clock disable": 1, "three-clock disable": 3}
+
+
+def histories(model):
+    """The qualification count and every test history length: raw RCT, APT and each ring's liveness RCT."""
+    return (model.qual_count, model.rct.run, model.apt.index, *(test.run for test in model.live))
+
+
+def start_up(length, n_samp, start, track_validity):
+    """Run the pinned model from enable to its first transfer, with every sample tagged by its source capture.
+
+    ``n_samp`` = 1 puts a rising-edge sampler ahead of the core: it has no reset, and its Q changes after the
+    edge. ``n_samp`` = 0 presents each sample before its edge. ``track_validity`` applies the required rule by
+    holding the tests idle until the first sample captured since enable leaves the second synchronizer stage.
+    """
+    live = length if length > dm.DEFAULTS["w"] else 1000
+    model = dm.DigitalPartition(c_live=(live,) * N)
+    assert model.length == length
+    fresh = dm.uniform_samples(35, length + 200, N)
+    fresh[0] = 0  # differs from the stale value, so the first capture is visible at the tap
+    sampler_q = STALE
+
+    def edge(word, enable):
+        nonlocal sampler_q
+        core_input, sampler_q = (sampler_q, word) if n_samp else (word, word)
+        return model.cycle(dm.Inputs.sample(core_input, N, enable=enable, data_ready=1))
+
+    if STARTS[start] is not None:
+        for enable in [1] * 6 + [0] * STARTS[start]:
+            edge(STALE, enable)
+    before = 0 if STARTS[start] is None else STALE & 1
+    # Raw bit and source-capture edge in each stage. Edge 0 marks a reset value or a capture from before enable.
+    stages = deque([(before, 0)] * dm.SYNC_STAGES + [(STALE & 1, 0)] * n_samp)
+    seen = {"stale": [], "first": None, "valid": 0, "qualified": None}
+    for number, word in enumerate(fresh, 1):
+        raw, captured = stages.popleft()
+        stages.append((word & 1, number))
+        if track_validity and not captured:
+            assert not any(histories(model)), (number, histories(model))
+        pins, transferred = edge(word, int(bool(captured) or not track_validity))
+        assert pins.raw_bit == raw, number
+        assert pins.trip_count == 0, number
+        if captured and seen["first"] is None:
+            seen["first"] = number
+            if track_validity:
+                assert set(histories(model)) == {1}, histories(model)
+        if not captured:
+            seen["stale"].append(raw)
+            if track_validity:
+                assert not any(histories(model)), (number, histories(model))
+        if seen["qualified"] is None:
+            seen["valid"] += bool(captured)
+            if model.qualified:
+                seen["qualified"] = number
+        if transferred:
+            return seen | {"transfer": number}
+    raise AssertionError("no transfer")
+
+
+@pytest.mark.parametrize("start", STARTS)
+def test_start_up_counts_only_samples_captured_since_enable(start):
+    """The spec's edges must match a traced start-up, with and without a sampler, from reset and re-enable."""
+    spec = SPEC.read_text()
+    _, paths = table_after(spec, "### Qualification length and failure policy")
+    first_valid = {int(row[1]): int(re.fullmatch(r"edge (\d+)", row[-1]).group(1)) for row in paths}
+    assert set(first_valid) == {0, 1}
+    _, cases = table_after(spec, "### First transfer with zero settling time")
+    for path, n_samp, length, valid, qualified, transfer, _, _ in cases:
+        required = {"Required path": True, "Imported core": False}[path]
+        trace = start_up(int(length), int(n_samp), start, required)
+        assert (trace["valid"], trace["qualified"], trace["transfer"]) == (int(valid), int(qualified), int(transfer)), (
+            path, n_samp, length)
+        assert trace["first"] == first_valid[int(n_samp)]
+        if int(n_samp):
+            assert trace["stale"][-1] == STALE & 1, "edge 3 presents the sampler's old Q"
+
+
+def test_upstream_acceptance_edges_match_the_start_up_trace():
+    """Open item 9 asks for the same edges, for both sample paths, after both kinds of disable."""
+    item = SPEC.read_text().split("9. **Sample validity in the imported core.**", 1)[1]
+    table = "\n".join(line.strip() for line in item.splitlines())
+    _, rows = table_after("item" + table, "item")
+    assert len(rows) == 2
+    for n_samp, (_, first, qualified, transfer) in enumerate(rows):
+        by_length = {length: start_up(length, n_samp, "reset", True) for length in (1024, 1076)}
+        assert first == f"edge {by_length[1076]['first']}"
+        assert qualified == f"{by_length[1024]['qualified']} / {by_length[1076]['qualified']}"
+        assert int(transfer) == by_length[1076]["transfer"]
+    prose = " ".join(item.split())
+    for check in ("after reset and after disables of one clock and of three or more clocks", "sampler's old Q",
+                  "the raw RCT, the APT, every ring's liveness history and the qualification count must stay empty"):
+        assert check in prose, check
+
+
+def test_ttfv_reports_clock_counts_and_elapsed_time_separately():
+    """Counts include the start edge; elapsed time is one 125 ns period less, as in the recorded transfer."""
+    spec = SPEC.read_text()
+    _, cases = table_after(spec, "### First transfer with zero settling time")
+    record = json.loads((ROOT / "verification/records/throughput/20261231-075843-9805bd95.json").read_text())
+    assert record["runs"][0]["period_ns"] == 125.0
+    recorded = next(case for case in cases if case[:3] == ["Imported core", "0", "1076"])
+    assert int(recorded[5]) == record["first_word_cycle"] + 1
+    for *_, transfer, margin, elapsed in cases:
+        left = 1200 - int(transfer)
+        assert margin.strip("*") == (f"{left} left" if left >= 0 else f"{-left} over"), transfer
+        assert elapsed == f"{(int(transfer) - 1) * 0.125:.3f} µs", transfer
+    largest = max(int(case[2]) for case in cases if case[1] == "1" and int(case[5]) <= 1200)
+    for document in (spec, DR.read_text()):
+        limits = re.findall(r"L \+ n_settle ≤ (\d+)", document)
+        assert limits and set(limits) == {str(largest)}, limits
 
 
 def test_external_raw_access_stays_proposed():

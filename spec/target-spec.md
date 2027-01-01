@@ -132,7 +132,7 @@ The sibling's "External boundary" and "Block fault acceptance trace" at
 the import pin specify diagnostic initialization, the conditioned-stream
 handshake, two-word FIFO admission and restart-edge transfer suppression.
 The imported [cycle model](../verification/digital_model.py) is normative
-except for sample validity during synchronizer fill. The
+except for sample validity while the sample path fills. The
 [qualification rule](#qualification-length-and-failure-policy) below
 takes precedence over the model and its start-up trace.
 
@@ -288,7 +288,7 @@ an unresolved value.
 | `RAW-TAP` | RATIFIED (internal never-gated tap only). External raw access and clock window PROPOSED, ceiling **OPEN** | scope: keep the unconditioned bit available inside the block in every enabled state, including `fault`. The 8.0 MHz floor remains proposed | [external raw access](#raw-validation-access) (open item 8); `f_s,max` (#3, #4) |
 | `COND` | RATIFIED (bit-exact CRC-32 128:32 function only) | scope: K = 4, state cleared per block, serial model in DR-0001 §5 | implementation evidence and separate H-COND assessment |
 | `H-COND` | PROPOSED (target), unmeasured | performance: 0.99 bit/bit | the joint block bound and `h′` (open item 4) |
-| `HT` | RATIFIED (test structure, W = 1024, qualification rule and failure policy). α, cutoff formulas and values, and L = 1076 PROPOSED | Raw RCT and APT (W = 1024), per-ring liveness RCT. Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])` consecutive trip-free valid samples. Only synchronized samples captured from the source in the current enabled interval count toward `L` or any test history. Gate and flush on first trip, requalify and latch on retrip | exclude synchronizer fill in the imported RTL, model and start-up trace ([open item 9](#open-items)), final cutoffs and L, `H_ring` (#3), conditional restart bounds (open item 5) |
+| `HT` | RATIFIED (test structure, W = 1024, qualification rule and failure policy). α, cutoff formulas and values, and L = 1076 PROPOSED | Raw RCT and APT (W = 1024), per-ring liveness RCT. Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])` consecutive trip-free valid samples. A sample counts toward `L` or any test history only if its sampler captured it from the ring in the current enabled interval and it has passed both synchronizer stages. Gate and flush on first trip, requalify and latch on retrip | track sample validity from the sampler in the imported RTL, model and start-up trace ([open item 9](#open-items)), final cutoffs and L, `H_ring` (#3), conditional restart bounds (open item 5) |
 | `TTFV` | PROPOSED (target), unmeasured | performance: 150 µs | `H_ring` through L, ring settling (#3, #4); see "TTFV budget" |
 | `RATE` | PROPOSED (target), unmeasured | performance: 2.0 Mbit/s | `f_s,max` (#3) |
 | `INJ` | PROPOSED (target), unmeasured | performance: ±30 mV, 10 kHz–200 MHz, 2048 samples | swept-point entropy, locked-state coverage (open item 5) |
@@ -322,9 +322,10 @@ bounded claims at the import pin and re-stated for this process.
   points.
 - **Start-up margin.** At 8.0 MHz the proposed 150 µs allows 1200 clocks.
   At the provisional L = 1076 the imported netlist took 1205 clocks.
-  Excluding synchronizer fill from qualification raises the projected
-  count to 1207, seven over before ring settling. The [TTFV budget](#ttfv-budget)
-  requires L ≤ 1069 with settling inside the remaining time.
+  Counting only valid samples raises the projection to 1207 clocks for the
+  digital core alone and 1208 behind the candidate sampler, eight over
+  before ring settling. The [TTFV budget](#ttfv-budget) requires
+  `L + n_settle ≤ 1068` with that sampler.
 - **Throughput.** The RATE floor requires one word every 128 samples with
   `data_ready` high *and* an `f_s,max` above 8.0 MHz. The digital cadence is
   inherited and bench-verified on the sibling. DR-0002 estimates a ceiling
@@ -527,18 +528,31 @@ per-ring `H_ring` at the worst corner (#3) replaces it.
 
 [SP 800-90B](https://doi.org/10.6028/NIST.SP.800-90B) §4.3 items 4 and 6
 require start-up tests on at least 1024 consecutive noise-source samples
-before conditioning. A **valid sample** reaches the tests through the
-synchronizers and was captured from the source in the current enabled
-interval. That interval starts on the first rising edge with reset released
-and `enable` high and ends on reset or disable.
+before conditioning. The **source capture** of a sample is the edge on which
+the per-ring samplers latch the rings. A sample is **valid** when its source
+capture falls in the current enabled interval and it has passed both
+synchronizer stages. The interval starts on the first rising edge with reset
+released and `enable` high (edge 1) and ends on reset or disable.
 
-On both initial enable and re-enable, discard the first two synchronizer
-outputs for health testing. Reset values and samples from before enable
-count toward neither `L` nor any test history. The capture on enabled edge 1
-reaches the tests on edge 3. It starts the raw RCT run, the APT window
-(reference and first match) and each ring's liveness run together.
-The internal tap stays available throughout. The imported core's
-`raw_valid` follows `enable` and cannot establish sample validity by itself.
+Validity therefore starts at the sampler, not at the synchronizer input. Let
+`n_samp` be the number of clocks from the source capture to the edge on
+which the first synchronizer stage takes that sample. The first valid sample
+reaches the tests on edge `3 + n_samp`:
+
+| Sample path | `n_samp` | Edge 1 | Edge 2 | Edge 3 | First valid sample at the tests |
+|---|---|---|---|---|---|
+| Digital bench: the sample is stable at the core's inputs before edge 1, and edge 1 stands for its source capture | 0 | stage one | stage two | tests | edge 3 |
+| Candidate [sampler](../design/sampler/sampler.sp) on the same `clk`: Q changes after the rising edge that captures | 1 | sampler | stage one | stage two | edge 4 |
+
+On both initial enable and re-enable, discard the first `2 + n_samp`
+outputs of the second stage for health testing. They are reset values or
+samples from before enable, including the value the sampler still holds on
+Q. They count toward neither `L` nor any test history. The first valid
+sample starts the raw RCT run, the APT window (reference and first match)
+and each ring's liveness run together. The internal tap stays available
+throughout. The imported core's `raw_valid` follows `enable` and cannot
+establish sample validity by itself. The final sampler and its clocking are
+open, and changing either means deriving `n_samp` again.
 
 1. Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])`
    consecutive trip-free valid samples with all tests active. Begin with
@@ -580,8 +594,14 @@ superseding record — never a lower row of the table.
 ## TTFV budget
 
 The row's events, then its arithmetic at 8.0 MHz, so a reviewer can
-recompute it or see the shortfall. All counts are in sample clocks
-(`T_s` = 125 ns); the bound is **1200 clocks**.
+recompute it or see the shortfall.
+
+**Counting convention.** The start event is edge 1. A clock count is the
+number of the transfer edge, so it includes the start edge. The committed
+records and the **1200-clock** budget use this count. Elapsed time is one
+period shorter: `(transfer edge − 1) × T_s`, with `T_s` = 125 ns. The
+budget is therefore one period stricter than 150 µs of elapsed time, which
+ends on edge 1201.
 
 - **Start event**: the rising `clk` edge that samples `enable` = 1 with
   `clear_fault` released, or the edge that accepts `clear_fault` or
@@ -594,44 +614,52 @@ recompute it or see the shortfall. All counts are in sample clocks
   samples has been collected and enqueued; no word from before the restart
   can become valid.
 
-The enable budget counts the first enabled edge as edge 1. It assumes
-uninterrupted operation with no trips. A restart while already enabled
-with a full pipeline uses the next valid sample and needs no new fill.
+The enable budget assumes uninterrupted operation with no trips. A restart
+while already enabled, with a valid sample in every stage, uses the next
+valid sample and needs no new fill.
 
 | Term | Clocks | Source |
 |---|---|---|
 | Ring start-up settling, `n_settle` | **OPEN** | Allow separately for the time until the rings supply usable samples. The digital bench has no rings. See #3 and #4. |
-| Synchronizer latency, `n_sync` | 2 | Both fill clocks precede qualification on enable and re-enable. |
+| Sampler latency, `n_samp` | 1 with the candidate sampler, 0 in the digital bench | Clocks from the source capture to the first synchronizer stage ([sample paths](#qualification-length-and-failure-policy)) |
+| Synchronizer latency, `n_sync` | 2 | Like `n_samp`, these clocks precede qualification on enable and re-enable. |
 | Start-up qualification, `L` | 1076 (provisional) | `max(W, C_RCT, max C_LIVE)` at the design point above; 1024 when `W` binds |
 | Conditioner collection | 128 | K = 4 × 32 bits (COND row) |
 | Output overhead, `n_out` | 1 | the edge on which the completed word is transferred |
-| **Budget arithmetic** | `n_settle + 2 + L + 128 + 1` | From enable through the first accepted word |
+| **Budget arithmetic** | `n_settle + n_samp + 2 + L + 128 + 1` | From enable through the first accepted word |
 
 ### First transfer with zero settling time
 
-| Path | L | Source samples at qualification | Qualification edge | Transfer edge | Time at 8.0 MHz | Against 1200 clocks |
-|---|---|---|---|---|---|---|
-| Imported netlist | 1076 | 1074 | 1076 | 1205 | 150.625 µs | 5 over |
-| Required path | 1076 | 1076 | 1078 | 1207 | 150.875 µs | **7 over** |
-| Required path | 1069 | 1069 | 1071 | 1200 | 150.000 µs | 0 left |
-| Required path | 1024 | 1024 | 1026 | 1155 | 144.375 µs | 45 left |
+| Path | `n_samp` | L | Valid samples at qualification | Qualification edge | Transfer edge (clock count) | Against 1200 clocks | Elapsed time at 8.0 MHz |
+|---|---|---|---|---|---|---|---|
+| Imported core | 0 | 1076 | 1074 | 1076 | 1205 | 5 over | 150.500 µs |
+| Imported core | 1 | 1076 | 1073 | 1076 | 1205 | 5 over | 150.500 µs |
+| Required path | 0 | 1076 | 1076 | 1078 | 1207 | 7 over | 150.750 µs |
+| Required path | 1 | 1076 | 1076 | 1079 | 1208 | **8 over** | 150.875 µs |
+| Required path | 1 | 1068 | 1068 | 1071 | 1200 | 0 left | 149.875 µs |
+| Required path | 0 | 1024 | 1024 | 1026 | 1155 | 45 left | 144.250 µs |
+| Required path | 1 | 1024 | 1024 | 1027 | 1156 | 44 left | 144.375 µs |
 
-**Recorded result.** The throughput bench supplies a pseudorandom stream
-from reset release with N = 3 and `data_ready` high. The
+**Recorded result.** Only the first line is a recorded trace. The throughput
+bench presents the first sample before edge 1 (`n_samp` = 0), then supplies
+a pseudorandom stream with N = 3 and `data_ready` high. The
 [local netlist record](../verification/records/throughput/20261231-075843-9805bd95.json)
-shows the first transfer at zero-based cycle 1204, enabled edge **1205**.
-The [imported core](../rtl/trng_digital.v) counts two reset values in
-the first APT window and toward qualification. After a disable it can
-instead count values captured while the rings were stopped. The core and
-model therefore fail the qualification rule even when L exceeds 1024.
+shows the first transfer at zero-based cycle 1204, which is edge **1205**
+and 1204 periods after the start edge. The
+[imported core](../rtl/trng_digital.v) starts counting on edge 1. After
+reset it counts two reset values, and behind the candidate sampler also the
+old Q. After a disable it counts values captured before the re-enable. The
+core and model therefore fail the qualification rule even when L exceeds
+1024.
 
-**Projection.** With the required sample validity check, the same digital
-path needs **1207 clocks**, seven over the proposed 150 µs before settling.
-Meeting the target requires `L + n_settle ≤ 1069`. At L = 1069 this needs
-`H_ring ≥ 43/1068` (about 0.0403) and leaves no settling time. When W
-binds (`H_ring ≥ 43/1023`, about 0.0420), 45 clocks remain for settling.
-TTFV stays `HIGH-RISK` pending #3's measurements and the corrected trace
-(open item 9). Any bound change requires a superseding decision record.
+**Projections.** With valid samples only, the digital core alone needs 1207
+clocks. The composed path with the candidate sampler needs **1208 clocks**,
+eight over the budget before settling. With that sampler, meeting the
+target requires `L + n_settle ≤ 1068`. At L = 1068 this needs
+`H_ring ≥ 43/1067` (about 0.0403) and leaves no settling time. When W binds
+(`H_ring ≥ 43/1023`, about 0.0420), 44 clocks remain for settling. TTFV
+stays `HIGH-RISK` pending #3's measurements and the corrected traces (open
+item 9). Any bound change requires a superseding decision record.
 
 ## Area budgets
 
@@ -749,8 +777,8 @@ Each names its gate. None blocks design work on the rows it does not touch.
 3. **Sampler aperture `A_s` and the sampler's load on the ring.** The
    [baseline campaign](../sim/README.md#sampler-aperture-and-its-load) fails
    one check, and the current mismatch campaign is characterization only.
-   Qualifying the loaded sampler gates the ring period, final N and
-   `n_settle`.
+   Qualifying the loaded sampler gates the ring period, final N,
+   `n_settle` and `n_samp`.
 4. **Block entropy bound and `h′` for the conditioned output** — not derived
    or measured. Gate for H-COND and the non-vetted credit rule.
 5. **`H_ring`, the conditional restart bounds, locked-state coverage and the
@@ -766,14 +794,25 @@ Each names its gate. None blocks design work on the rows it does not touch.
    normal output is undecided ([Raw validation access](#raw-validation-access)).
    Gate for ratifying external access and for the silicon H-RAW evidence
    taken through it.
-9. **Synchronizer fill in the imported core.** The fix belongs in
+9. **Sample validity in the imported core.** The fix belongs in
    [`sg13g2-trng`](https://github.com/2AMLogic/sg13g2-trng/tree/2a336c4204adcde15fb93da70fcb34f1198edac3).
    Correct `rtl/trng_digital.v`, `verification/digital_model.py` and the
-   start-up trace in `verification/digital/test_digital.py` together.
-   After reset and after disable/re-enable, check that all histories and
-   the qualification count stay empty for two edges, even with nonzero
-   disabled inputs. With no trips, check qualification on edge 1026 for
-   L = 1024 and edge 1078 for L = 1076. Then update the
+   start-up trace in `verification/digital/test_digital.py` together. Track
+   validity from the [source capture](#qualification-length-and-failure-policy)
+   through both synchronizer stages. A fixed start on edge 3 is correct only
+   for `n_samp` = 0. Check two traces and record them separately:
+
+   | Trace | First valid sample at the tests | Qualification edge, L = 1024 / 1076 | First transfer, L = 1076 |
+   |---|---|---|---|
+   | Digital core, sample stable before edge 1 | edge 3 | 1026 / 1078 | 1207 |
+   | Composed: one rising-edge sampler register per ring, then the XOR, on the same `clk` | edge 4 | 1027 / 1079 | 1208 |
+
+   Run each after reset and after disables of one clock and of three or more
+   clocks, with the sampler's old Q and the disabled inputs nonzero. Until
+   the first valid sample, the raw RCT, the APT, every ring's liveness
+   history and the qualification count must stay empty while the tap stays
+   available. A `clear_fault` or `test_req` during the fill must not admit
+   an earlier sample. Then update the
    [import pin](../verification/upstream.json), rerun the benches here and
-   record the first transfer with `data_ready` high. This gates HT and TTFV
-   evidence.
+   record both first transfers with `data_ready` high. This gates HT and
+   TTFV evidence.

@@ -103,12 +103,13 @@ among them); (E) an engineering target chosen in DR-0001; (R) a record in
 this repository.
 
 **Time to first valid word.** At the provisional L = 1076, the imported
-netlist took 1205 clocks at 8.0 MHz, five over the proposed 150 µs.
-It counts the first two synchronizer outputs after reset or re-enable.
+netlist took 1205 clocks at 8.0 MHz, five over the proposed 1200-clock
+(150 µs) budget. It counts samples from before enable.
 [Qualification](spec/target-spec.md#qualification-length-and-failure-policy)
-requires fresh source samples throughout. Excluding those two outputs
-from all health tests brings the [projected count](spec/target-spec.md#ttfv-budget)
-to 1207 clocks, seven over before ring settling.
+requires samples the ring samplers captured after enable. Counting only
+those brings the [projection](spec/target-spec.md#ttfv-budget) to 1207
+clocks for the digital core and 1208 with the candidate sampler, eight over
+before ring settling.
 
 **Area.** The sibling proposes
 ≤ 0.04 mm² while its own routed digital partition is 0.0469 mm² at N = 3.

@@ -69,8 +69,8 @@ to above 2 kbit/s once it had measured its ring jitter (DR-0010, DR-0011);
 sky130-trng settled at 50 kbit/s behind a measured combiner ceiling; both
 missed their area rows by 2.5–3.5×. On SG13G2 the sibling's routed digital
 partition alone is 46,868 µm² (0.046868 mm²) at N = 3 against its proposed
-0.04 mm² whole-block bound, and its start-up is 1205 clocks at 8.0 MHz —
-150.6 µs — against a proposed 150 µs. A third target spec that ignored that
+0.04 mm² whole-block bound, and its start-up is 1205 clocks at 8.0 MHz
+(150.5 µs elapsed) against a proposed 150 µs. A third target spec that ignored that
 history would be a draft with a ratification date on it.
 
 **The backend is different.** SG13CMOS5L is the CMOS-only, five-metal
@@ -340,14 +340,24 @@ in the table above lands on one of these five assumptions.
 consecutive noise-source samples at start-up, tested before conditioning.
 Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])`
 consecutive trip-free valid samples, **1076 at the provisional design
-point, 1024 when W binds**. A valid sample must have crossed the
-synchronizers after capture from the source during the current uninterrupted
-enable interval. Reset or disable ends that interval. The first capture on
-enable or re-enable reaches the tests on edge 3. The two preceding outputs
-count toward neither `L` nor the raw RCT, APT or per-ring liveness histories.
-The imported RTL and model count both, leaving just 1022 source samples
-when W binds. [Open item 9](../target-spec.md#open-items) tracks the
-upstream correction and start-up trace.
+point, 1024 when W binds**. A sample is valid when its sampler captured it
+from the ring during the current uninterrupted enabled interval and it has
+passed both synchronizer stages. Reset or disable ends that interval.
+
+The candidate sampler changes Q after the rising edge that captures. On the
+same clock, a capture on edge 1 reaches the synchronizer stages on edges 2
+and 3 and the tests on **edge 4**. Until then the tests see reset values or
+samples from before enable, including the sampler's old Q. None of them
+count toward `L` or the raw RCT, APT or per-ring liveness histories. Edge 3
+is the first valid edge only in the digital bench, which has the sample
+stable at the core's inputs before edge 1. The
+[sample paths](../target-spec.md#qualification-length-and-failure-policy)
+give both cases.
+
+The imported RTL and model count from edge 1. When W binds they qualify on
+1022 valid samples in the digital bench and 1021 behind the sampler.
+[Open item 9](../target-spec.md#open-items) tracks the upstream correction
+and both start-up traces.
 
 **Failure policy.** On the first trip, gate conditioned output and flush
 the FIFO and CRC even under backpressure. Requalify from the next valid
@@ -376,15 +386,19 @@ siblings' latch-on-first-trip, for the reason the sibling's DR-0001 gives
   data shows the count sized *to* the floor leaves a ceiling of only
   8.0–9.2 MHz, so the stretch needs about five times the ring power.
 - **TTFV ≤ 150 µs at 8.0 MHz** (1200 clocks) from the enable edge to the
-  first accepted word with `data_ready` high. At the provisional L = 1076
-  the [imported netlist](../../verification/records/throughput/20261231-075843-9805bd95.json)
-  took **1205 clocks** (150.625 µs), five over. It counted two reset
-  values. With §6 applied, the [budget](../target-spec.md#ttfv-budget)
-  projects **1207 clocks** (150.875 µs), seven over before ring settling.
-  That includes two fill clocks, 1076 source samples, 128 collection
-  clocks and one transfer edge. The 150 µs target requires
-  `L + n_settle ≤ 1069`, leaving 45 clocks for settling if W binds.
-  TTFV stays `HIGH-RISK` pending #3's measurements and a corrected trace.
+  first accepted word with `data_ready` high. Clock counts include the
+  enable edge, so elapsed time is one period less. At the provisional
+  L = 1076 the
+  [imported netlist](../../verification/records/throughput/20261231-075843-9805bd95.json)
+  took **1205 clocks** (150.500 µs elapsed), five over. It counted two
+  reset values. With §6 applied, the [budget](../target-spec.md#ttfv-budget)
+  projects 1207 clocks (150.750 µs) for the digital core alone. With the
+  candidate sampler it projects **1208 clocks** (150.875 µs), eight over
+  before ring settling: one sampler clock, two synchronizer clocks, 1076
+  valid samples, 128 collection clocks and one transfer edge. The 150 µs
+  target then requires `L + n_settle ≤ 1068`, leaving 44 clocks for
+  settling if W binds. TTFV stays `HIGH-RISK` pending #3's measurements and
+  the corrected traces.
 - **PWR ≤ 1.0 mW active** (stretch ≤ 0.4) at `tt`, 27 °C analog, 1.2 V, the
   digital partition at its 25 °C typical Liberty corner, both temperatures
   stated in the roll-up. The analog planning split for the first cut —
@@ -527,7 +541,7 @@ from final digital, analog and integration area evidence.
 | `ENT-SRC` | Sample each free-running starved ring separately, then XOR the samples (§1). | The proposed sizing law includes 2 ≤ N ≤ 6, non-integer nominal frequency ratios and one supply branch per ring. The final cell, N, stage count, period and sampler load are open. |
 | `RAW-TAP` | Keep the unconditioned bit available inside the block, without gating, in every enabled state, including `fault` (§4). | External raw access is proposed and its method is undecided (§4). The clock window is proposed, including the 8.0 MHz floor. `f_s,max` is open. |
 | `COND` | The bit-exact CRC-32 function in §5, K = 4, with state cleared for each 128-bit block and one 32-bit word out. | Alternatives and output entropy credit remain proposed. |
-| `HT` | Raw RCT and 1024-sample APT, per-ring liveness RCT and the two-trip policy (§6). Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])` consecutive trip-free valid samples. Only synchronized samples captured from the source in the current enabled interval count toward `L` or any test history. The first trip gates and flushes conditioned output and restarts qualification. A trip on any re-run sample, including the last, latches `fault`. | False-alarm targets, cutoff formulas and values, and the resulting L = 1076 samples are provisional. The imported core needs the fix in [open item 9](../target-spec.md#open-items). |
+| `HT` | Raw RCT and 1024-sample APT, per-ring liveness RCT and the two-trip policy (§6). Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])` consecutive trip-free valid samples. A sample counts toward `L` or any test history only if its sampler captured it from the ring in the current enabled interval and it has passed both synchronizer stages. The first trip gates and flushes conditioned output and restarts qualification. A trip on any re-run sample, including the last, latches `fault`. | False-alarm targets, cutoff formulas and values, and the resulting L = 1076 samples are provisional. The imported core needs the fix in [open item 9](../target-spec.md#open-items). |
 
 `H-RAW`, `H-COND`, `TTFV`, `RATE`, `INJ`, `PWR` and all stretch targets remain
 **PROPOSED**. `AREA` remains **OPEN** without a numeric bound.
@@ -573,8 +587,8 @@ calculation or measurement on this pin.
 | `RAW-TAP` | never gated under `IF`, proposed window under `RAW-TAP` | adopted internally, external access proposed (§4) | the never-gated tap and proposed 8.0 MHz floor (= RATE × K) | `f_s,max` (#3, #4) and the external access method |
 | `COND` | CRC-32 128:32, K = 4 | adopted unchanged | the function, the serial model, the known-answer word (reproduced here) | nothing in the function; the imported bench's record on this repo |
 | `H-COND` ≥ 0.99 bit/bit | proposed | adopted as proposed | the credit rule and its arithmetic | the joint block bound and `h′` — open |
-| `HT` structure and cutoffs | RCT/APT W = 1024, α ≤ 2⁻³⁰, design point 2⁻⁴³, per-ring liveness, two-trip policy | adopted with sample validity defined in §6 | W, the failure policy, provisional formulas and α | upstream correction to exclude synchronizer fill, measured H and `H_ring` for the final cutoffs and L |
-| `TTFV` ≤ 150 µs | proposed | adopted, flagged `HIGH-RISK` | the bound and event definitions | at L = 1076 the recorded shortfall is 5 clocks and the projected shortfall is 7 before `n_settle` (#3, #4) |
+| `HT` structure and cutoffs | RCT/APT W = 1024, α ≤ 2⁻³⁰, design point 2⁻⁴³, per-ring liveness, two-trip policy | adopted with sample validity defined in §6 | W, the failure policy, provisional formulas and α | upstream correction to track validity from the sampler, measured H and `H_ring` for the final cutoffs and L |
+| `TTFV` ≤ 150 µs | proposed | adopted, flagged `HIGH-RISK` | the bound and event definitions | at L = 1076 the recorded shortfall is 5 clocks. The projected shortfall before `n_settle` is 7 for the digital core and 8 with the candidate sampler (#3, #4) |
 | `RATE` ≥ 2.0 Mbit/s (stretch 10) | proposed, `HIGH-RISK` | adopted; flagged `HIGH-RISK` | the floor and stretch; the digital cadence | `f_s,max` (#3); the comparison window shows the stretch needs ~5× ring power |
 | `INJ` ±30 mV, 10 kHz–200 MHz, 2048 samples | proposed | adopted | the target and the control set | every swept-point result |
 | `PWR` ≤ 1.0 mW (stretch 0.4) at `tt`, 25 °C | proposed | adopted; 27 °C analog | the bounds; the planning split as (E) | N (#3); digital activity (#5, #6); the Liberty corner stays 25 °C |
@@ -625,7 +639,7 @@ calculation or measurement on this pin.
 
 ### Relax TTFV to 151 µs now
 
-The projected seven-clock shortfall depends on a provisional L. Both
+The projected eight-clock shortfall depends on a provisional L. Both
 `H_ring` and settling time still need measurement. Keep the proposed
 150 µs bound. If #3 shows it cannot be met, a superseding record must
 justify any change.
@@ -780,17 +794,19 @@ if __name__ == "__main__":
         oe = output_entropy(128, 32, 32, H * 128)[0]
         print(f"128->32 H={H}: Output_Entropy={oe:.4f} bit = {oe / 32:.5f} bit/bit")
     assert c_rct(0.04, 43) == 1076
-    print(f"C_LIVE(H_ring=0.04, 2^-43) = {c_rct(0.04, 43)};  H_ring for C_LIVE<=1069: {43 / 1068:.4f}; for C_LIVE<=1024: {43 / 1023:.4f}")
+    print(f"C_LIVE(H_ring=0.04, 2^-43) = {c_rct(0.04, 43)};  H_ring for C_LIVE<=1068: {43 / 1067:.4f}; for C_LIVE<=1024: {43 / 1023:.4f}")
     at, fs = 2.0 ** -43, 8.0e6
     for N in (3, 6):
         ab = alpha_block(at, N)
         print(f"N={N}: alpha_block={ab:.3e} (2^-40={2.0 ** -40:.3e}); first trip every {1 / (ab * fs) / 86400:.2f} d; "
               f"P(second|first, L=1076) <= {p_second_trip(at, N, 1076):.2e}")
     Ts = 1.0 / fs
-    for path, fill, length in (("imported netlist", 0, 1076), ("required", 2, 1076),
-                               ("required", 2, 1069), ("required", 2, 1024)):
-        n = fill + length + 128 + 1
-        print(f"TTFV {path} L={length}: {n} clocks = {n * Ts * 1e6:.3f} us; margin to 1200 = {1200 - n} clocks")
+    # Clocks discarded before qualification: none on the import, else n_samp (sampler) + 2 (synchronizer).
+    for path, fill, length in (("imported core", 0, 1076), ("required, digital core", 0 + 2, 1076),
+                               ("required, with sampler", 1 + 2, 1076), ("required, with sampler", 1 + 2, 1068),
+                               ("required, digital core", 0 + 2, 1024), ("required, with sampler", 1 + 2, 1024)):
+        n = fill + length + 128 + 1            # transfer edge; the enable edge is edge 1
+        print(f"TTFV {path} L={length}: {n} clocks, margin to 1200 = {1200 - n}; elapsed {(n - 1) * Ts * 1e6:.3f} us")
     # Ring count and ceiling from the sibling's measured cells (comparison data): a, E_cycle fJ, T0 ps, ring power uW or None
     cells = {
         "committed 5-stage": {"nominal": (11.59, 11.300, 1011.0, 11.177), "slow/hot/low": (11.46, 8.824, 1789.9, 4.930),
