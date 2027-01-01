@@ -1,5 +1,6 @@
 """Check the spec index, target tables, and DR-0001 reproduction without a PDK."""
 
+import json
 import re
 import subprocess
 import sys
@@ -83,11 +84,31 @@ def test_ring_sizing_constraints_stay_proposed():
 
 
 def test_qualification_rule_binds_but_its_value_is_provisional():
-    (binding, pending), (status, fixed, _) = scope_and_status("HT")
+    (binding, pending), (status, fixed, still_open) = scope_and_status("HT")
     rule = "L = max(W, C_RCT, max_i C_LIVE[i])"
-    assert rule in binding and rule in fixed
+    validity = ("Only synchronized samples captured from the source in the current enabled interval "
+                "count toward `L` or any test history.")
+    for scope in (binding, fixed):
+        assert rule in scope
+        assert validity in scope
     assert "1076" not in binding and "1076" in pending
     assert "L = 1076 PROPOSED" in status
+    assert "synchronizer fill" in still_open
+
+
+def test_ttfv_excludes_synchronizer_fill_from_qualification():
+    """Compare the required enable path with the recorded, zero-based first transfer."""
+    _, cases = table_after(SPEC.read_text(), "### First transfer with zero settling time")
+    timing = {
+        (path, int(length)): (int(fresh), int(qualified), int(transfer))
+        for path, length, fresh, qualified, transfer, _, _ in cases
+    }
+    record = ROOT / "verification/records/throughput/20261231-075843-9805bd95.json"
+    measured = json.loads(record.read_text())["first_word_cycle"] + 1
+    assert timing["Imported netlist", 1076] == (1074, 1076, measured)
+    for length in (1024, 1069, 1076):
+        assert timing["Required path", length] == (length, 2 + length, 2 + length + 128 + 1)
+    assert timing["Required path", 1076][2] == measured + 2
 
 
 def test_external_raw_access_stays_proposed():

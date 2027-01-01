@@ -8,9 +8,12 @@ proposed or open. DR-0002 remains `proposed`.
   specification (issue #1). Each of the twelve rows lists its bounds,
   units, test conditions, corners and verification method. Supporting
   sections cover the load model, entropy model, sizing law, health-test
-  formulas and budgets. At the provisional qualification length the
-  inherited digital partition exceeds the time-to-first-word target by
-  five clocks. Area remains open. No row is claimed met.
+  formulas and budgets. At L = 1076 the imported netlist took 1205
+  clocks to deliver the first word. The [TTFV budget](target-spec.md#ttfv-budget)
+  excludes synchronizer fill from qualification and test histories. It
+  projects 1207 clocks, seven over budget before ring settling.
+  [Open item 9](target-spec.md#open-items) tracks the upstream fix.
+  Area remains open. No row is claimed met.
   The digital partition has [synthesis](../flow/records/20261228-214144-2063363/record.md)
   and [routing](../flow/par/records/20261229-021601-6ac3c36/record.md) records
   for provisional parameters. The entropy-source schematic and composed

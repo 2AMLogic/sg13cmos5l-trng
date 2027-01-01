@@ -15,7 +15,7 @@ design**: no xschem schematic, no layout and no spec row stands behind it.
 
 What this repo adds to the bench (issue #4): the ring it drives is this
 repo's buffered three-stage candidate (`design/starved-ring/candidates/l050-3s-ob.sp`,
-the cell [DR-0002](../spec/decision-records/DR-0002-ring-cell-and-count.md)
+the cell [DR-0002](../../spec/decision-records/DR-0002-ring-cell-and-count.md)
 proposes), the offset sweep is checked against half the ring's period and
 against the neighbouring edge as the sampler sees it, and a jitter phase
 measures the ring's period jitter bare and with the sampler attached. The

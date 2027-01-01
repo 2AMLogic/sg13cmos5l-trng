@@ -102,11 +102,15 @@ repository's record or spec; (L) a public standard or paper ([NIST SP 800-90B](h
 among them); (E) an engineering target chosen in DR-0001; (R) a record in
 this repository.
 
-Two findings the rows carry. **Time to first valid word:** the inherited
-digital partition alone takes 1205 clocks at 8.0 MHz (150.6 µs) at the
-provisional qualification length — five clocks over the proposed 150 µs before
-any ring settling; the bound is attainable only if the measured per-ring
-entropy shortens the qualification. **Area:** the sibling proposes
+**Time to first valid word.** At the provisional L = 1076, the imported
+netlist took 1205 clocks at 8.0 MHz, five over the proposed 150 µs.
+It counts the first two synchronizer outputs after reset or re-enable.
+[Qualification](spec/target-spec.md#qualification-length-and-failure-policy)
+requires fresh source samples throughout. Excluding those two outputs
+from all health tests brings the [projected count](spec/target-spec.md#ttfv-budget)
+to 1207 clocks, seven over before ring settling.
+
+**Area.** The sibling proposes
 ≤ 0.04 mm² while its own routed digital partition is 0.0469 mm² at N = 3.
 Issues #5 and #6 record synthesized cell area and routed core and die area
 for a provisional digital configuration. The block area remains open
