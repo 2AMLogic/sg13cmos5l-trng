@@ -22,8 +22,9 @@ The Builder drafted this record on 2026-12-28 for issue #1. Under the
 the EE and market reviewer Apps must independently approve the same PR head
 containing this status change. The reviewers must be distinct and neither
 may have authored the PR or the design. Verify both approvals and a green
-`2am/ratification` on that SHA before merge. A push requires both reviews
-again. Issue #1 needs no separate operator approval.
+[`2am/ratification` gate](../README.md#verifying-dr-0001) on that SHA
+before merge. A push requires both reviews again. Issue #1 needs no
+separate operator approval.
 
 - The PDK-connection smoke run
   (`sim/ring-smoke/records/20261228-200404-ffe5017.md`) supports no entropy,

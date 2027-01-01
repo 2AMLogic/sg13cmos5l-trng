@@ -29,8 +29,8 @@ designed and verified by AI agents — a **mixed-signal** block.
   For [issue #1](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
   the EE and market reviewer Apps approve DR-0001 without separate operator
   approval. Other decisions still require operator ratification. Verify the
-  required approvals and a green `2am/ratification` on the same SHA before
-  merge. A new push restarts the applicable reviews and approvals.
+  required approvals and a green [`2am/ratification` gate](spec/README.md#verifying-dr-0001)
+  on the same SHA before merge. A new push restarts the applicable reviews and approvals.
   Keep reviewer files out of this repo.
 
 - **A bitstream that looks random proves nothing.** A deterministic ring

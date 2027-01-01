@@ -41,11 +41,8 @@ proposed or open. DR-0002 remains `proposed`.
   row statuses in the ratifying PR before requesting review. For partial
   ratification, name the binding parts of each row and mark the rest
   proposed or open. Ratification takes effect when the reviewed head merges.
-- Under the [ruling for #1](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
-  the EE and market reviewer Apps approve DR-0001 without a separate
-  operator approval. Verify both approvals and a green `2am/ratification`
-  on the same head SHA. Repeat both reviews after any push. Other decisions
-  follow the usual [ratification procedure](../CLAUDE.md).
+- Follow the [ratification procedure](../CLAUDE.md) and the specific
+  [review instructions for DR-0001](#verifying-dr-0001) below.
 - Append-only. A ratified record that is wrong or outdated gets a **new**
   record whose Context says what it revises. Update only the old record's
   status (`superseded by DR-NNNN`) and `superseded_by` pointer.
@@ -54,3 +51,17 @@ proposed or open. DR-0002 remains `proposed`.
   must be distinct, and neither may have authored the PR or the design.
 - No later result relaxes a row to make itself pass. Any bound change
   requires a superseding record that argues it on evidence.
+
+## Verifying DR-0001
+
+The [ruling for #1](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780)
+calls the approval gate `2am/ratification`. The EE and market reviewer Apps
+approve this decision without a separate operator approval. Loom
+[retired the standalone commit status](../.loom/docs/ratification-lane.md#the-gate)
+and reports the gate through `loom-daemon ratification-lane status <PR>`.
+
+Before merge, match the report's reviewed SHA to the current PR head.
+Open both linked reviews and verify that two distinct Apps approved that
+SHA and neither authored the PR or the design. Require a green gate
+(`GATE: PASS`) and check that any published `2am/ratification` status
+on that SHA is green too. A new push requires both reviews again.

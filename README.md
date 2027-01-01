@@ -37,8 +37,8 @@ Design stage: spec
 
 **Specification phase.** DR-0001 fixes the design scope in five rows on
 merge. Performance targets remain proposed or open. Only the digital section
-has a layout, with bench parameters. Nothing has been taped out or measured on silicon. Ring
-jitter has been estimated in simulation, and a ring cell and count are proposed
+has a layout, with bench parameters. Nothing has been taped out or measured
+on silicon. Ring jitter has been estimated in simulation, and a ring cell and count are proposed
 ([DR-0002](spec/decision-records/DR-0002-ring-cell-and-count.md)).
 
 **Not being built yet:**
@@ -116,7 +116,8 @@ pending area evidence for the final design.
 Push the status change before requesting either review. The EE and market
 reviewer Apps follow centrally pinned instructions. They must be distinct
 and neither may have authored the PR or the design. Verify both approvals
-and a green `2am/ratification` on the current head SHA. A new push requires
+and a green [`2am/ratification` gate](spec/README.md#verifying-dr-0001)
+on the current head SHA. A new push requires
 both approvals again. Ratification takes effect when that head merges,
 without separate operator approval for #1. Any later bound change requires
 a superseding decision record.

@@ -9,8 +9,9 @@
   [ruling for #1](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
   the EE and market reviewer Apps must approve the same head containing the
   status change. They must be distinct and neither may have authored the
-  PR or design. Verify both approvals and a green `2am/ratification` on
-  that SHA before merge. Any push requires fresh approvals from both Apps.
+  PR or design. Verify both approvals and a green
+  [`2am/ratification` gate](README.md#verifying-dr-0001) on that SHA
+  before merge. Any push requires fresh approvals from both Apps.
   No separate operator approval is required for #1.
 - **Evidence.** The
   [PDK-connection smoke run](../sim/ring-smoke/records/20261228-200404-ffe5017.md)
