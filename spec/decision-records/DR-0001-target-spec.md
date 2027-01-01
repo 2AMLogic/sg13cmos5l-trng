@@ -1,40 +1,41 @@
 ---
 dr: DR-0001-target-spec
-title: Propose the sg13cmos5l-trng target specification — entropy-source topology, physical entropy model, conditioner, health tests, rate/power/area rows, PDK choices and corner matrix
-status: proposed
+title: sg13cmos5l-trng target specification — design scope and proposed performance targets
+status: RATIFIED
 date: 2026-12-28
-deciders: Ratification route — independent non-author EE review and market review against the ratifying PR head, then operator ratification (`2am/ratification`). Drafted by the Builder agent on issue #1.
+deciders: "Independent EE and market reviewers on the ratifying PR head for issue #1"
 supersedes: n/a (this is the first decision record; it replaces the README's DRAFT target table)
 superseded_by: n/a
 related: "issue #1 (origin), #2 (PDK connection and smoke run), #3 (ring jitter, cell and N), #4 (sampler window and load), #5 (synthesis), #6 (place and route); spec/target-spec.md (the row table this record argues); README.md (the same rows, verbatim); sg13g2-trng DR-0001 and DR-0002 at ef5495f; gf180-trng DR-0010 at 5dccfbd6"
 ---
 
-# DR-0001: Propose the sg13cmos5l-trng target specification
+# DR-0001: sg13cmos5l-trng target specification
 
 ## Status
 
-- 2026-12-28: Drafted as `proposed` by the Builder on issue #1. **It binds
-  nothing yet.** Every row of `spec/target-spec.md` is a proposed target,
-  none is ratified and none is met. The PDK-connection smoke run
+**RATIFIED in part.** Only the five design decisions in [§12](#12-ratified-scope)
+become binding when the reviewed head merges. All performance targets remain
+proposed or open. No row is claimed met.
+
+The Builder drafted this record on 2026-12-28 for issue #1. Under the
+[January 1 ruling](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
+the EE and market reviewers must approve the same PR head containing this
+status change in separate sessions. Neither may have authored the PR or
+the design. [Verify both approvals and reviewer independence](../README.md#verifying-dr-0001)
+and check that `2am/ratification` is green on that SHA before merge.
+A push requires fresh reviews and evidence of independence. Issue #1
+needs no separate operator approval.
+
+- The PDK-connection smoke run
   (`sim/ring-smoke/records/20261228-200404-ffe5017.md`) supports no entropy,
   jitter or specification claim.
 - The [synthesis](../../flow/records/20261228-214144-2063363/record.md)
   and [routing](../../flow/par/records/20261229-021601-6ac3c36/record.md)
   records cover provisional digital parameters (issues #5 and #6). The
   entropy-source schematic and composed layout are pending.
-- Ratification is a merged PR. When the record is ready, the status is set
-  to `RATIFIED` — or only the ratified rows are marked, for a partial
-  ratification — in the ratifying PR before any review is requested
-  (`CLAUDE.md`). A separate EE reviewer and a separate market reviewer,
-  neither the author of the PR or of the design, record their reviews
-  against that head; the operator ratifies; `2am/ratification` turns green;
-  and that head is merged. A later push restarts both reviews.
-- Until then the proposed-first path applies (sky130-rcosc PR #7): design
-  work proceeds against the proposed rows, and nothing claims compliance
-  with a row without an append-only evidence record.
-- A row that a later measurement shows cannot be met moves by a
-  **superseding decision record**, never by an edit to this one or to the
-  table. No later result relaxes a row to make itself pass.
+- Design work may proceed against proposed targets. Compliance requires
+  append-only evidence. Any later bound change requires a **superseding
+  decision record**. No later result relaxes a row to make itself pass.
 
 ## Context
 
@@ -68,8 +69,8 @@ to above 2 kbit/s once it had measured its ring jitter (DR-0010, DR-0011);
 sky130-trng settled at 50 kbit/s behind a measured combiner ceiling; both
 missed their area rows by 2.5–3.5×. On SG13G2 the sibling's routed digital
 partition alone is 46,868 µm² (0.046868 mm²) at N = 3 against its proposed
-0.04 mm² whole-block bound, and its start-up is 1205 clocks at 8.0 MHz —
-150.6 µs — against a proposed 150 µs. A third target spec that ignored that
+0.04 mm² whole-block bound, and its start-up is 1205 clocks at 8.0 MHz
+(150.5 µs elapsed) against a proposed 150 µs. A third target spec that ignored that
 history would be a draft with a ratification date on it.
 
 **The backend is different.** SG13CMOS5L is the CMOS-only, five-metal
@@ -88,28 +89,27 @@ numbers is derived, and the reproduction script at the end recomputes it.
 
 ## Decision
 
-We propose the twelve rows of `spec/target-spec.md` with the draft's numbers
-kept, AREA left `OPEN`, and we settle the design decisions behind them as
-follows.
+The [twelve rows](../target-spec.md#row-status) retain their original
+bounds. Sections 1–11 give the rationale and planning assumptions. Section
+12 defines which parts of the rows bind the design.
 
 ### 1. Entropy source: sample each ring, then XOR — and the basis for N
 
-The noise source is **N free-running, series-starved ring oscillators of
-`sg13_lv` inverters at deliberately non-integer nominal frequency ratios,
-each ring sampled by its own sampler cell on the common sample clock, the N
-sampled bits XOR-combined into the single raw bit**. This is the sibling's
-`ENT-SRC` topology, ratified there as scope, and it is adopted unchanged so
-that the sibling's RTL — which assumes N + 1 crossings, one per ring plus
-the combined bit — imports without rewrite. It belongs to the
+The noise source uses **N free-running, series-starved ring oscillators of
+`sg13_lv` inverters. Each ring has its own sampler on the common sample
+clock. XOR combines the N sampled bits into one raw bit.** This matches
+the sibling's `ENT-SRC` topology and preserves its N + 1 crossings, one
+per ring plus the combined bit. It belongs to the
 XOR-combined ring-array family whose tolerance to active attacks Sunar,
 Martin and Stinson analyzed (L), and it is the form SP 800-90B §3.1.6 names
 when it counts sampled, XOR-combined rings as one noise source.
 
-**N is OPEN, bounded to 2 ≤ N ≤ 6, and its value is a measurement's to set:**
+**N is OPEN.** The proposed sizing law (§3) sets a range of 2 ≤ N ≤ 6.
+Measurements determine the final count.
 
-- **Lower bound, N ≥ 2** — the injection-tolerance constraint: at least two
-  rings at non-integer ratios, each on its own supply branch (L;
-  Markettos–Moore is the threat).
+- **Lower bound, N ≥ 2** — for injection tolerance, the sizing law proposes
+  at least two rings with non-integer nominal frequency ratios and one
+  supply branch per ring (L, Markettos–Moore).
 - **Upper bound, N ≤ 6** — the health-test block budget. The block runs
   N + 1 per-sample RCTs and one APT per window; at the per-test design point
   α_test = 2⁻⁴³ the union bound `(N + 1)·α_test + α_test/W` stays inside the
@@ -224,12 +224,27 @@ record is the sanctioned path.
 
 ### 4. Raw tap and sampler clock
 
-The raw tap is the XOR of the sampled ring bits, one bit per sample clock,
-before any conditioning, and it is **never gated** — it keeps producing in
-every state including `fault`. Both health tests observe it. The sampler
-clock is a fixed external clock; the block contains no oscillator other than
-the entropy rings and no divider. Adopted from both siblings (gf180-trng
-DR-0001 and DR-0012; sky130-trng DR-0004) and from the sibling's `RAW-TAP`.
+The raw tap carries the XOR of the sampled ring bits once per sample
+clock, before conditioning. It is **never gated** in any enabled state,
+including `fault`. Both raw health tests observe it. The sampler uses a
+fixed external clock. The entropy rings are the only oscillators in the
+block, and there is no divider
+(gf180-trng DR-0001 and DR-0012, sky130-trng DR-0004).
+[SG13G2 row status](https://github.com/2AMLogic/sg13g2-trng/blob/ef5495feb9416ab2bfa5562f9a6094fd8bbd57d1/spec/target-spec.md#row-status)
+ratifies the never-gated tap under `IF`. Its `RAW-TAP` clock window remains
+proposed.
+
+**Internal tap and external access are separate decisions.** The never-gated
+tap above is internal to the block. It feeds the health tests and supports
+fault diagnostics. Access from outside the block stays **proposed**. In the
+imported RTL, `raw_bit` carries the same bit the conditioner admits during
+normal collection. SP 800-90B §3.2.1 item 5 (L) allows a raw interface to stay
+active in normal operation only if its samples are not conditioned into
+normal output. Two methods could meet that rule: disable external access
+outside validation, or withhold exposed samples from the conditioner. Neither
+has been designed or benched here. The spec's
+[Raw validation access](../target-spec.md#raw-validation-access) lists what a
+later record must show, including across mode changes.
 
 ### 5. Conditioner and output-entropy accounting
 
@@ -320,11 +335,37 @@ The measured per-ring `H_ring` at the worst corner (#3) replaces it, and
 with it `C_LIVE`, L and the TTFV arithmetic; a reviewer tracing any cutoff
 in the table above lands on one of these five assumptions.
 
-**Failure policy** (SP 800-90B §4.3 items 2 and 6), inherited with the
-RTL: gate output and flush the FIFO and CRC on the first trip, including
-under backpressure; re-run start-up with fresh histories for
-`L = max(W, C_RCT, max_i C_LIVE[i])` valid samples — **1076 at the design
-point, 1024 when W binds**; a second trip on or before sample L latches
+**Qualification.** SP 800-90B §4.3 items 4 and 6 require at least 1024
+consecutive noise-source samples at start-up, tested before conditioning.
+Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])`
+consecutive trip-free valid samples, **1076 at the provisional design
+point, 1024 when W binds**. Reset or disable ends the enabled interval.
+On each enable, exclude the first `n_settle` source captures from every
+history and from L. This fixed delay is **OPEN** pending loaded ring
+measurements. Count later captures only after both synchronizer stages
+and within the same enabled interval. Keep the internal tap available
+from edge 1. A slow or stopped ring can still trip liveness after this
+delay and latch `fault` on a retrip at power-up. An enabled restart or
+trip does not start another settling delay.
+
+The candidate sampler changes Q after the rising edge that captures. On the
+same clock, capture 1 reaches the synchronizer stages on edges 2 and 3 and
+the tests on **edge 4**. With one settling clock the tests skip that capture
+and start on **edge 5**. In the digital bench there is no settling and the
+sample is stable at the core's inputs before edge 1, so testing begins on
+edge 3. The
+[sample paths](../target-spec.md#qualification-length-and-failure-policy)
+give both cases.
+
+The imported RTL and model count from edge 1. When W binds and settling
+takes zero clocks they qualify on 1022 valid samples in the digital bench
+and 1021 behind the sampler.
+[Open item 9](../target-spec.md#open-items) tracks the upstream correction
+and the start-up traces.
+
+**Failure policy.** On the first trip, gate conditioned output and flush
+the FIFO and CRC even under backpressure. Requalify from the next valid
+sample with fresh histories. A second trip on or before sample L latches
 `fault`. At `H_ring = 0.04` a permanently stopped ring retrips on re-run
 sample 1076. The saturating 16-bit `trip_count` spans enable cycles and
 fault recovery; the raw tap remains active while enabled. Under the
@@ -349,19 +390,19 @@ siblings' latch-on-first-trip, for the reason the sibling's DR-0001 gives
   data shows the count sized *to* the floor leaves a ceiling of only
   8.0–9.2 MHz, so the stretch needs about five times the ring power.
 - **TTFV ≤ 150 µs at 8.0 MHz** (1200 clocks) from the enable edge to the
-  first accepted word with `data_ready` high. The spec's "TTFV budget"
-  accounts it term by term: ring settling (`n_settle`, **OPEN** here),
-  two synchronizer clocks, L qualification samples, 128 collection samples,
-  one output clock. **Finding: at the provisional L = 1076 the inherited
-  digital partition alone takes 1205 clocks — 150.6 µs, five clocks over —
-  before any settling** (S, `verification/records/throughput/20261222-112809-6b840763.json`;
-  the README draft's own check, `L + 128 = 1204`, is 150.5 µs and counts
-  qualification and collection only). The bound is attainable only if #3's
-  measured `H_ring` shortens L — `H_ring ≥ 0.0403` for the conservative
-  budget with no settling, `≥ 0.0420` with W binding and 5.6 µs left for
-  settling. The row keeps the draft's 150 µs unchanged, is flagged
-  `HIGH-RISK`, and its verdict waits on the measurement; if the measurement
-  shows it cannot be met, the row moves by superseding record.
+  first accepted word with `data_ready` high. Clock counts include the
+  enable edge, so elapsed time is one period less. At the provisional
+  L = 1076 the
+  [imported netlist](../../verification/records/throughput/20261231-075843-9805bd95.json)
+  took **1205 clocks** (150.500 µs elapsed), five over. It counted two
+  reset values. With §6 applied, the [budget](../target-spec.md#ttfv-budget)
+  projects 1207 clocks (150.750 µs) for the digital core alone. With the
+  candidate sampler it projects **1208 clocks** (150.875 µs), eight over
+  before ring settling: one sampler clock, two synchronizer clocks, 1076
+  valid samples, 128 collection clocks and one transfer edge. The 150 µs
+  target then requires `L + n_settle ≤ 1068`, leaving 44 clocks for
+  settling if W binds. TTFV stays `HIGH-RISK` pending #3's measurements and
+  the corrected traces.
 - **PWR ≤ 1.0 mW active** (stretch ≤ 0.4) at `tt`, 27 °C analog, 1.2 V, the
   digital partition at its 25 °C typical Liberty corner, both temperatures
   stated in the roll-up. The analog planning split for the first cut —
@@ -496,29 +537,30 @@ there; **they are not adopted as numbers here**, and its own routed die
 already exceeds its whole-block proposal. A later record sets the bound
 from final digital, analog and integration area evidence.
 
-### 12. What "ratified" will mean here
+### 12. Ratified scope
 
-Ratified scope and proposed targets, none met. A row that a later
-measurement shows cannot be met is a **superseding decision record**, never
-an edit to this one or to the table. The security rows — H-RAW, H-COND, HT,
-the raw tap — are the ones this record would defend first: if the gate
-measurement shows rate and power cannot both hold at the H-RAW floor, RATE
-is the row this record expects to move, as it did in every sibling; whether
-PWR or RATE gives first is an operator ruling at that time, not a decision
-made now. If a partial ratification is chosen, the rows are: scope — `VDD`
-(the operating box), `ENT-SRC` (the topology), `COND` (the function), `HT`
-(the test structure and failure policy), `RAW-TAP` (the never-gated tap);
-performance — `H-RAW`, `H-COND`, `TTFV`, `RATE`, `INJ`, `PWR`, `AREA`, and
-the numeric cutoffs of `HT` and the ceiling of `RAW-TAP`.
+| Row | RATIFIED design decision | Proposed or open |
+|---|---|---|
+| `VDD` | The `sg13_lv` operating box (1.08–1.32 V, −40 to +125 °C) and its analog and digital corner axes (§10). | Evidence of operation across the box is open. |
+| `ENT-SRC` | Sample each free-running starved ring separately, then XOR the samples (§1). | The proposed sizing law includes 2 ≤ N ≤ 6, non-integer nominal frequency ratios and one supply branch per ring. The final cell, N, stage count, period and sampler load are open. |
+| `RAW-TAP` | Keep the unconditioned bit available inside the block, without gating, in every enabled state, including `fault` (§4). | External raw access is proposed and its method is undecided (§4). The clock window is proposed, including the 8.0 MHz floor. `f_s,max` is open. |
+| `COND` | The bit-exact CRC-32 function in §5, K = 4, with state cleared for each 128-bit block and one 32-bit word out. | Alternatives and output entropy credit remain proposed. |
+| `HT` | Raw RCT and 1024-sample APT, per-ring liveness RCT and the two-trip policy (§6). Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])` consecutive trip-free valid samples. A sample counts toward `L` or any test history only if its sampler captured it after the first `n_settle` clocks of the current enabled interval and it has passed both synchronizer stages. The first trip gates and flushes conditioned output and restarts qualification. A trip on any re-run sample, including the last, latches `fault`. | False-alarm targets, cutoff formulas and values, and the resulting L = 1076 samples are provisional. The settling delay is open. The imported core needs the fix in [open item 9](../target-spec.md#open-items). |
+
+`H-RAW`, `H-COND`, `TTFV`, `RATE`, `INJ`, `PWR` and all stretch targets remain
+**PROPOSED**. `AREA` remains **OPEN** without a numeric bound.
+
+If evidence shows that rate and power cannot both hold at the H-RAW floor,
+this record recommends protecting H-RAW, H-COND, HT and the raw tap first.
+The sibling precedents suggest moving RATE. The operator would decide between
+PWR and RATE at that time, with the change documented in a superseding record.
 
 ## Public literature, standards and datasheet comparison
 
-Public sources only. The papers were read and tabulated by the sibling for
-its DR-0001 at the import pin (S); they were not re-read for this record,
-and nothing below is a number this record relies on that the sibling did not
-already quote. **No datasheet figure is taken: none is marked typical or
-guaranteed because none is used.** The one 130 nm rate/power datapoint is a
-*simulation* — an estimate, like every pre-silicon figure here.
+The table uses public sources tabulated by the sibling for its DR-0001
+at the import pin (S). The one 130 nm rate and power estimate comes from
+simulation. The separate [cold-start comparison](#cold-start-comparison)
+uses the vendor's public SDK. No target relies on a datasheet figure.
 
 | Source | What it is | Rate / power / area it reports | What this record takes from it |
 |---|---|---|---|
@@ -533,28 +575,55 @@ guaranteed because none is used.** The one 130 nm rate/power datapoint is a
 | sky130-trng (1.8 V) | the fleet's port of that design | 50 kbit/s behind a ~78 kbit/s combiner ceiling; 0.126 mm² against < 0.05 | the combining-bandwidth ceiling that decides the sampled-XOR topology |
 | sg13g2-trng (1.2 V, `ef5495f`) | the same block on SG13G2, this repo's sibling | proposed ≥ 2.0 Mbit/s; routed digital die 0.046868 mm² at N = 3 against a proposed 0.04 mm²; start-up 1205 clocks at 8.0 MHz | the twelve rows, the RTL and benches to import, the measured ring cells (comparison data), the rate and area precedents |
 
+### Cold-start comparison
+
+For a first fresh 32-bit word, compare the proposed block with the
+[TI CC2652](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/devices/cc13x2_cc26x2/driverlib/chipinfo.h#L341-L348)
+TRNG from hardware enable with empty buffers. Exclude the driver's
+[prefilled pool](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/drivers/trng/TRNGCC26XX.h#L40-L53)
+and any software read latency. TI makes the low word of
+each 64-bit result available in
+[`OUT0` when `RDY` asserts](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/devices/cc13x2_cc26x2/inc/hw_trng.h#L114-L132).
+
+At 48 MHz with all oscillators active, use the
+[SDK default of 240,000 samples](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/drivers/trng/TRNGCC26XX.h#L63-L95).
+The [driver](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/drivers/trng/TRNGCC26XX.c#L338-L344)
+selects one sample per clock and enables the TRNG.
+[DriverLib](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/devices/cc13x2_cc26x2/driverlib/trng.c#L64-L79)
+writes `240000 >> 8 = 937` to
+[`STARTUP_CYCLES`](https://github.com/TexasInstruments/simplelink-lowpower-f2-sdk/blob/3615ad5d3f4f271258d18a2f5ce1785064ff9a58/source/ti/devices/cc13x2_cc26x2/inc/hw_trng.h#L225-L253).
+Hardware start-up alone then requires 937 × 256 = 239,872 samples. Even
+counting the enable edge as sample 1, the first fresh word takes at least
+239,871 periods at 48 MHz (**4,997.3125 µs**).
+
+Our 150.875 µs projection at 8 MHz with L = 1076 and zero settling clocks
+is shorter than that configured lower bound. TI allows shorter settings
+and produces twice as many bits per result. This comparison establishes
+neither equivalent entropy nor a guaranteed latency for either part.
+The projected miss against our own **150 µs** target remains open.
+
 ## Sibling adopt-or-keep decisions
 
-One row per sibling row. "Carries over" is what this record adopts as-is;
-"re-derived / needs SG13CMOS5L evidence" is what is computed again here or
-waits on a measurement on this pin.
+This table tracks the origin of each design choice and target. Only the
+scope in §12 is binding. The last column identifies what needs a new
+calculation or measurement on this pin.
 
 | Decision | Sibling | Here | Carries over | Re-derived, or needs SG13CMOS5L evidence |
 |---|---|---|---|---|
-| `VDD` | 1.2 V ± 10 %, −40 to 125 °C, 25 °C nominal | adopted; nominal 27 °C | the box, the rails, the temperature range — (P) confirmed at this pin by the three paired Liberty corners and the process spec | the nominal temperature (§13); the 45-point grid on this harness |
+| `VDD` | 1.2 V ± 10 %, −40 to 125 °C, 25 °C nominal | adopted; nominal 27 °C | the box, the rails, the temperature range — (P) confirmed at this pin by the three paired Liberty corners and the process spec | the nominal temperature ([Alternatives considered](#alternatives-considered)) and the 45-point grid on this harness |
 | `ENT-SRC` topology | sample each ring, then XOR | adopted unchanged | the topology, the N + 1 crossings, the RTL it implies | N, the ring cell, stage count and period — #3; sampler load — #4 |
 | `H-RAW` ≥ 0.50 (stretch 0.75) | proposed | adopted as proposed | the floor and the stretch; the planning model and its caveats | `a`, `E_cycle`, `T₀` on this pin (#3); the conditional min-entropy bound (open); every figure an estimate |
-| `RAW-TAP` | never gated; 8.0 MHz ≤ `f_s` ≤ `f_s,max` | adopted | the never-gated tap; the 8.0 MHz floor (= RATE × K) | `f_s,max` (#3, #4) |
+| `RAW-TAP` | never gated under `IF`, proposed window under `RAW-TAP` | adopted internally, external access proposed (§4) | the never-gated tap and proposed 8.0 MHz floor (= RATE × K) | `f_s,max` (#3, #4) and the external access method |
 | `COND` | CRC-32 128:32, K = 4 | adopted unchanged | the function, the serial model, the known-answer word (reproduced here) | nothing in the function; the imported bench's record on this repo |
 | `H-COND` ≥ 0.99 bit/bit | proposed | adopted as proposed | the credit rule and its arithmetic | the joint block bound and `h′` — open |
-| `HT` structure and cutoffs | RCT/APT W = 1024, α ≤ 2⁻³⁰, design point 2⁻⁴³, per-ring liveness, two-trip policy | adopted; cutoffs provisional | the formulas, W, the α design point, the failure policy, the imported RTL | `H₀` replaced by the measured H, `H_ring` by #3's measurement; hence `C_RCT`, `C_APT`, `C_LIVE`, L and TTFV |
-| `TTFV` ≤ 150 µs | proposed | adopted; flagged `HIGH-RISK` | the bound; the event definitions | the budget arithmetic on this repo's terms — **shortfall of 5 clocks at L = 1076 found**; `n_settle` (#3, #4); L (#3) |
+| `HT` structure and cutoffs | RCT/APT W = 1024, α ≤ 2⁻³⁰, design point 2⁻⁴³, per-ring liveness, two-trip policy | adopted with sample validity defined in §6 | W, the failure policy, provisional formulas and α | upstream correction to track validity from the sampler, measured H and `H_ring` for the final cutoffs and L |
+| `TTFV` ≤ 150 µs | proposed | adopted, flagged `HIGH-RISK` | the bound and event definitions | at L = 1076 the recorded shortfall is 5 clocks. The projected shortfall before `n_settle` is 7 for the digital core and 8 with the candidate sampler (#3, #4) |
 | `RATE` ≥ 2.0 Mbit/s (stretch 10) | proposed, `HIGH-RISK` | adopted; flagged `HIGH-RISK` | the floor and stretch; the digital cadence | `f_s,max` (#3); the comparison window shows the stretch needs ~5× ring power |
 | `INJ` ±30 mV, 10 kHz–200 MHz, 2048 samples | proposed | adopted | the target and the control set | every swept-point result |
 | `PWR` ≤ 1.0 mW (stretch 0.4) at `tt`, 25 °C | proposed | adopted; 27 °C analog | the bounds; the planning split as (E) | N (#3); digital activity (#5, #6); the Liberty corner stays 25 °C |
 | `AREA` ≤ 0.04 mm² (stretch 0.02) | proposed | **OPEN** | the three-way budget structure; the two-word FIFO and port list the sibling froze | final digital, analog and integration area; #5 and #6 provide provisional digital figures |
 | Sample-then-XOR, not XOR-then-sample | sg13g2 DR-0001 §1 vs gf180/sky130 | kept | the sibling's reasoning (combiner ceiling, combiner power) | — |
-| `AREA-EFF`, `IF`, `PDN`, `CORNERS` as rows | sg13g2 | the proposal keeps the draft's twelve rows | their content lives in the spec's sections (boundary, corners, area budgets, power delivery) | the provisional digital PDN is recorded in #6; the final route needs its own power delivery checks |
+| `AREA-EFF`, `IF`, `PDN`, `CORNERS` as rows | sg13g2 | this spec keeps the original twelve rows | their content lives in the spec's sections (boundary, corners, area budgets, power delivery) | the provisional digital PDN is recorded in #6; the final route needs its own power delivery checks |
 | Two-trip policy, not latch on first trip | sg13g2 vs gf180/sky130 | kept | the reasoning | — |
 | Nominal temperature 25 °C | sg13g2 DR-0001 | **not adopted** — 27 °C | — | see Alternatives |
 
@@ -564,6 +633,8 @@ waits on a measurement on this pin.
   analog nominal temperature is 27 °C, not 25 °C** (PWR and RATE test
   conditions). No bound moved.
 - AREA stays `OPEN` and now traces to three budgets.
+- RAW-TAP separates the internal tap from external access, which stays
+  proposed until a method meets SP 800-90B §3.2.1 item 5 (§4).
 - The TTFV row states its start event and endpoint, and records the
   shortfall at the provisional design point.
 - The PDK pin and the SG13CMOS5L differences are recorded where they touch
@@ -597,13 +668,10 @@ waits on a measurement on this pin.
 
 ### Relax TTFV to 151 µs now
 
-- **What**: move the bound above the inherited digital partition's 1205
-  clocks so the row passes as written.
-- **Why rejected**: the shortfall is five clocks at a *provisional* L that
-  depends on an unmeasured `H_ring`; at `H_ring ≥ 0.0403` the draft bound is
-  met. Moving a bound to make a result pass before the gate measurement is
-  what the repository forbids. The finding is recorded, the row flagged,
-  and the superseding record is the path if #3 shows it cannot be met.
+The projected eight-clock shortfall depends on a provisional L. Both
+`H_ring` and settling time still need measurement. Keep the proposed
+150 µs bound. If #3 shows it cannot be met, a superseding record must
+justify any change.
 
 ### Lower the RATE row now
 
@@ -624,9 +692,9 @@ waits on a measurement on this pin.
 
 ## Consequences
 
-- **Design work can start** against every row: the topology, the model, the
-  conditioner, the health tests and the corner matrix are settled enough to
-  build on, and the sibling's RTL and benches import unchanged.
+- **Design work can start** against every row. Once the sibling corrects
+  sample validity ([open item 9](../target-spec.md#open-items)), update the
+  pin to import its corrected RTL, model and benches together.
 - **The first benches supply provisional evidence.** DR-0002 records the
   unloaded ring estimates (`a`, `E_cycle`, `T₀`) from #3. Qualifying the
   loaded sampler still gates the final ring choice, N, sample-clock ceiling
@@ -755,16 +823,22 @@ if __name__ == "__main__":
         oe = output_entropy(128, 32, 32, H * 128)[0]
         print(f"128->32 H={H}: Output_Entropy={oe:.4f} bit = {oe / 32:.5f} bit/bit")
     assert c_rct(0.04, 43) == 1076
-    print(f"C_LIVE(H_ring=0.04, 2^-43) = {c_rct(0.04, 43)};  H_ring for C_LIVE<=1070: {43 / 1069:.4f}; for C_LIVE<=1024: {43 / 1023:.4f}")
+    print(f"C_LIVE(H_ring=0.04, 2^-43) = {c_rct(0.04, 43)};  H_ring for C_LIVE<=1068: {43 / 1067:.4f}; for C_LIVE<=1024: {43 / 1023:.4f}")
     at, fs = 2.0 ** -43, 8.0e6
     for N in (3, 6):
         ab = alpha_block(at, N)
         print(f"N={N}: alpha_block={ab:.3e} (2^-40={2.0 ** -40:.3e}); first trip every {1 / (ab * fs) / 86400:.2f} d; "
               f"P(second|first, L=1076) <= {p_second_trip(at, N, 1076):.2e}")
     Ts = 1.0 / fs
-    for label, n in (("budget L=1076", 2 + 1076 + 128 + 1), ("inherited netlist L=1076", 1205),
-                     ("L+128", 1076 + 128), ("budget L=1069", 2 + 1069 + 128 + 1), ("budget L=1024", 2 + 1024 + 128 + 1)):
-        print(f"TTFV {label:26s}: {n} clocks = {n * Ts * 1e6:.3f} us; margin to 1200 = {1200 - n} clocks")
+    # The import counts every edge. The required path excludes settling and sampler/synchronizer fill.
+    for path, fill, settle in (("imported core", 0, 0), ("digital core", 2, 0),
+                               ("with sampler", 1 + 2, 0), ("with sampler", 1 + 2, 1)):
+        for length in (1076, 1068, 1024):
+            n = settle + fill + length + 128 + 1  # transfer edge, counting enable as edge 1
+            print(f"TTFV {path} n_settle={settle} L={length}: {n} clocks, margin to 1200 = {1200 - n}; "
+                  f"elapsed {(n - 1) * Ts * 1e6:.3f} us")
+    ti_samples = (240000 >> 8) * 256
+    print(f"CC2652 start-up: {ti_samples} samples span at least {(ti_samples - 1) / 48:.4f} us at 48 MHz")
     # Ring count and ceiling from the sibling's measured cells (comparison data): a, E_cycle fJ, T0 ps, ring power uW or None
     cells = {
         "committed 5-stage": {"nominal": (11.59, 11.300, 1011.0, 11.177), "slow/hot/low": (11.46, 8.824, 1789.9, 4.930),

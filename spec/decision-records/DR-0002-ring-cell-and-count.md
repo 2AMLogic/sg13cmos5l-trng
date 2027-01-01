@@ -6,16 +6,17 @@ date: 2026-12-29
 deciders: Ratification route per CLAUDE.md. Drafted by the Builder agent on issue #3.
 supersedes: n/a
 superseded_by: n/a
-related: "issue #3 (this measurement), #1 (target spec and DR-0001, proposed), #2 (PDK connection), #4 (sampler window and load); sg13g2-trng design/starved-ring and DR-0002 at ef5495f"
+related: "issue #3 (this measurement), #1 (target spec and DR-0001, partially ratified), #2 (PDK connection), #4 (sampler window and load); sg13g2-trng design/starved-ring and DR-0002 at ef5495f"
 ---
 
 # DR-0002: ring cell `l050-3s-ob`, N = 5
 
 ## Status
 
-`proposed`. It binds nothing until ratified. DR-0001 (issue #1) is itself
-still proposed, so the planning constants used here are proposals too. Every
-number below is a **simulation estimate**. Only silicon can prove entropy.
+`proposed`. [DR-0001 §12](DR-0001-target-spec.md#12-ratified-scope) ratifies
+only the topology within `ENT-SRC`. The cell, ring count, sizing assumptions
+and sample-clock window below remain proposals. Every number below is a
+**simulation estimate**. Only silicon can prove entropy.
 
 ## Decision
 

@@ -17,17 +17,22 @@ designed and verified by AI agents — a **mixed-signal** block.
 - Spec changes go through `spec/` with a decision record. Agents do not relax
   the ratified spec to make a result pass.
 - **Ratification is a merged PR, and the status line merges with it.**
-  Open the record's PR with `Status: proposed`. When ready, set
-  `Status: RATIFIED` or mark only the ratified rows for a partial ratification.
+  Open the record's PR with `status: proposed`. When ready, set
+  `status: RATIFIED`. For partial ratification, identify the binding parts
+  in the record and row statuses and keep the rest proposed or open.
   Push the status change in the ratifying PR before requesting any review.
   A change to a spec row or bound needs an EE review and a market review; a
   process record (no spec row or bound) needs only the EE review, and a record
-  whose classification is unclear gets both. The reviewers must be distinct,
-  and neither may have authored the PR or the design. They follow
+  whose classification is unclear gets both. The reviewers must work in separate
+  sessions, and neither may have authored the PR or the design. They follow
   centrally pinned instructions and record their reviews against that head.
-  Once the operator ratifies and `2am/ratification` turns green, merge that
-  head. If you push again, repeat the reviews that apply on the new head
-  before the operator ratifies it. Keep reviewer files out of this repo.
+  For [issue #1](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
+  the EE and market reviewers approve DR-0001 without separate operator
+  approval. Other decisions still require operator ratification.
+  [Verify the approvals and reviewer independence](spec/README.md#verifying-dr-0001)
+  and check that `2am/ratification` is green on the same SHA before merge.
+  A new push restarts the applicable reviews and approvals.
+  Keep reviewer files out of this repo.
 
 - **A bitstream that looks random proves nothing.** A deterministic ring
   sampled by an unrelated clock passes simple statistics with zero entropy.

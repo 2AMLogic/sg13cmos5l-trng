@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 # from, not a substitute for that statement.
 DEFAULT_TEMPERATURES_C: tuple[float, ...] = (-40.0, 27.0, 125.0)
 DEFAULT_SUPPLY_TOLERANCE: float = 0.10  # +/-10 %
-DEFAULT_NOMINAL_SUPPLY_V: float = 1.2  # sg13_lv core supply (README draft spec)
+DEFAULT_NOMINAL_SUPPLY_V: float = 1.2  # sg13_lv core supply (target-spec.md, VDD)
 
 #: Device families in the order their ``.lib`` sections are included in the
 #: generated deck (see runner.compose_deck). The generic core sweeps only
