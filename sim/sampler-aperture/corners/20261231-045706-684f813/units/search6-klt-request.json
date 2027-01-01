@@ -1,0 +1,24 @@
+{
+  "backend": "batch",
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "batch": {
+    "capacity_wait_s": 1800.0,
+    "max_units_per_job": 28,
+    "max_concurrent_jobs": 6
+  },
+  "options": {
+    "timeout_s": 120,
+    "max_workers": 2
+  },
+  "decks": [
+    {
+      "id": "ff_mismatch-s6-up-p0012_-40c_1.32v_seed68015",
+      "deck": "ff_mismatch-s6-up-p0012_-40c_1.32v_seed68015.spice",
+      "outputs": [
+        "wave.txt"
+      ]
+    }
+  ]
+}

@@ -37,17 +37,60 @@ def test_ring_cards_match_a_ring_with_and_without_an_output_stage():
     assert len(mm.draw_digest(cards)) == 64
 
 
-def test_the_search_limit_keeps_clear_of_the_neighbouring_edge_and_the_sampler_delay():
+def test_the_search_limit_is_set_on_each_side_of_the_sampler_delay():
     data, half = 3.0e-9, 207 * PS
     opposite = [data - half, data + half]
-    plain = mm.search_limit_s(data, opposite, 30 * PS, 600 * PS)
-    assert plain == pytest.approx(half - 30 * PS)
-    delayed = mm.search_limit_s(data, opposite, 30 * PS, 600 * PS, sampler_delay_s=50 * PS)
-    assert delayed == pytest.approx(half - 30 * PS - 50 * PS)
-    # The export window bounds it too.
-    assert mm.search_limit_s(data, opposite, 30 * PS, 100 * PS) == pytest.approx(100 * PS)
+    wide = (-600 * PS, 600 * PS)
+    clear = half - 30 * PS
+    assert mm.search_limit_s(data, opposite, 30 * PS, wide) == pytest.approx((-clear, clear))
+    # The latch closes 107 ps late: the range moves up, it does not shrink, so
+    # a window beyond the old symmetric limit (clear - delay) is admissible.
+    delay = 107 * PS
+    lo, hi = mm.search_limit_s(data, opposite, 30 * PS, wide, sampler_delay_s=delay)
+    assert (lo, hi) == pytest.approx((delay - clear, delay + clear))
+    window = (105.94 * PS, delay)
+    assert window[0] > clear - delay
+    mm.require_control_window("x", window, (lo, hi), 1 * PS)
+    # Unequal neighbours: each side follows its own edge.
+    uneven = [data - 300 * PS, data + 200 * PS]
+    assert mm.search_limit_s(data, uneven, 30 * PS, wide, sampler_delay_s=delay) == pytest.approx(
+        (delay - 170 * PS, delay + 270 * PS)
+    )
+    # The export window bounds each side separately.
+    assert mm.search_limit_s(data, opposite, 30 * PS, (-50 * PS, 600 * PS), delay) == pytest.approx(
+        (-50 * PS, delay + clear)
+    )
+    assert mm.search_limit_s(data, opposite, 30 * PS, (-600 * PS, 100 * PS), delay) == pytest.approx(
+        (delay - clear, 100 * PS)
+    )
     with pytest.raises(sa.ApertureError):
-        mm.search_limit_s(data, [data - half], 30 * PS, 600 * PS)
+        mm.search_limit_s(data, [data - half], 30 * PS, wide)
+
+
+def test_probes_past_either_neighbouring_clearance_are_excluded():
+    data, delay, slew = 3.0e-9, 107 * PS, 30 * PS
+    lo, hi = mm.search_limit_s(
+        data, [data - 300 * PS, data + 200 * PS], slew, (-600 * PS, 600 * PS), sampler_delay_s=delay
+    )
+    for new_bit, captured in ((1, 0), (1, 1)):  # all old, then all new
+        search = mm.WindowSearch(
+            new_bit=new_bit, control_lo_s=106 * PS, control_hi_s=delay, prior_s=40 * PS,
+            coarse_step_s=10 * PS, search_step_s=1 * PS, limit_lo_s=lo, limit_hi_s=hi,
+        )
+        while not search.done:
+            for off in search.next_offsets():
+                assert lo - 1e-15 <= off <= hi + 1e-15
+                search.add(sa.Point(off, captured, 100 * PS, off))
+        assert search.at_limit
+        # The latch time (data - offset + delay) stays a slew inside both edges.
+        for off in search.probes:
+            assert data - 300 * PS + slew - 1e-15 <= data - off + delay <= data + 200 * PS - slew + 1e-15
+
+
+@pytest.mark.parametrize("limit", [(-80 * PS, 81 * PS), (106 * PS, 300 * PS), (-80 * PS, 107 * PS)])
+def test_a_limit_leaving_out_the_control_window_is_refused(limit):
+    with pytest.raises(sa.ApertureError, match="excludes the control"):
+        mm.require_control_window("nominal up", (106 * PS, 107 * PS), limit, 1 * PS)
 
 
 def test_coarse_search_grid_brackets_the_control_window():

@@ -194,11 +194,14 @@ STATISTICAL_CONVENTION = (
     "sim/harness/jitter_energy.py: one calibrated trnoise source per ring node, "
     "no seed exists for trnoise, every trial is a fresh ngspice process"
 )
-NOISE_NOTE = (
+APERTURE_NOISE_NOTE = (
     "A noise-free transient has no thermal noise to widen a metastable window: the "
     "window measured here is the cell's geometric resolution window (the data path's "
     "delay difference between a rising and a falling data edge, and the clock "
-    "phases' hand-over), a lower bound on the physical aperture. The starved ring's "
+    "phases' hand-over), a lower bound on the physical aperture."
+)
+NOISE_NOTE = (
+    APERTURE_NOISE_NOTE + " The starved ring's "
     "own jitter at these tuples is in sim/jitter-energy/records/; the jitter phase "
     "below measures it again, bare and with the sampler attached, on this record's "
     "own decks."

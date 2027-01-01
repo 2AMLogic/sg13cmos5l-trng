@@ -85,14 +85,30 @@ Recorded baseline:
 status **`fail`** (`plateau_delay_stable_down` at `fast_cold_high`; the other
 checks pass and every window is bracketed). Circuit characterization only.
 
-The mismatch mode (`--mismatch`, sg13g2-trng issue #68) is imported but **not
-yet configured**: `bench.json` has no `mismatch` section, so the flag is inert
-and the run stops with an error saying so. Its configuration lands with the
-nominal record that gives it its control windows. Once configured, it makes
-seeded draws of the sampler's 28 devices under the corner's `mos_*_mismatch`
-section, holds the ring nominal, and finds each window by a bracketing search
-whose limit stays clear of the neighbouring edge; its record states the draws per
-tuple and how many searches resolved and how many reached the limit.
+The mismatch mode (`--mismatch`, sg13g2-trng issue #68) is configured in
+`bench.json`'s `mismatch` section: 20 seeded draws per tuple (seed 68000 + k)
+of the sampler's 28 devices under the corner's `mos_*_mismatch` section, the
+ring held nominal, each window found by a bracketing search that starts at the
+baseline record's windows.
+
+```bash
+python3 -m sim.harness.sampler_aperture --mismatch --backend batch \
+    --timeout-s 120 --max-units-per-job 28 --max-concurrent-jobs 6 \
+    --max-workers 2 --capacity-wait-s 1800
+```
+
+The fleet refuses a job whose decks' timeouts sum past its one-hour ceiling,
+so the default 900 s deck timeout does not fit 28 decks to a job.
+
+Recorded campaign:
+[20261231-045706-684f813](sampler-aperture/records/20261231-045706-684f813.md),
+status **`characterized`**: all 120 draw searches resolved and none reached
+the search limit
+([per tuple and direction](../design/sampler/README.md#what-the-bench-measures)).
+Circuit characterization only. It supersedes
+[20261231-020643-21a605d](sampler-aperture/records/20261231-020643-21a605d.md),
+status **`fail`**, whose symmetric search range cut off 29 `up` searches.
+The limit is now set on each side of the sampler's delay.
 
 Multi-deck phases go to the fleet as `klt sim` requests; pass
 `--max-workers 2` and let `--capacity-wait-s` (600 s by default) wait out a

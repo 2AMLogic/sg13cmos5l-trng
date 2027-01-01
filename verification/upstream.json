@@ -21,6 +21,8 @@
     "verification/tests/test_health_model.py": "1e51da09319e8a391c7c81c2077d1bdd28bc954d",
     "verification/tests/test_conditioner_model.py": "a8af65df2cc8563c010b56b2ddb9039b77ffeaa4",
     "verification/tests/test_digital_model.py": "6b86a4584acfdb5016fc29293adddd25a101dbb5",
-    "verification/tests/test_digital_smoke.py": "226b1a58b02f04683d3b2507f9c9d25ce83acd3b"
+    "verification/tests/test_digital_smoke.py": "226b1a58b02f04683d3b2507f9c9d25ce83acd3b",
+    "verification/throughput/test_throughput.py": "b89f471638b02e926a1f0bbf4b60ecc413ab9f96",
+    "verification/throughput/trng_throughput_bench.v": "cad46feb4908efa2bb1b33cf0678540342a5c8e2"
   }
 }
