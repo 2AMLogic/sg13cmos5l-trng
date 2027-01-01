@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -21,6 +22,20 @@ from . import klt_request, pdk as pdk_mod, runner, toolchain as toolchain_mod
 # Deterministic .noise/.ac results may vary slightly between ngspice builds.
 # This comparison is separate from the bench's tolerance on transient injection.
 TARGET_DENSITY_REL_TOL = 0.001
+
+
+def _recorded_bench(experiment: Path, record_id: str) -> je.Bench:
+    """Resolve the recorded manifest without changing its relative input paths."""
+    record = (experiment / "records" / f"{record_id}.md").read_text()
+    digests = re.findall(r"^- \*\*Manifest SHA-256\*\*: `([0-9a-f]{64})`$", record, re.M)
+    if len(digests) != 1:
+        raise je.BenchError(f"{record_id}: expected one manifest SHA-256")
+    testbench = experiment / "testbench"
+    archived = testbench / f"bench-{digests[0]}.json"
+    bench = je.load_bench(archived if archived.is_file() else testbench / je.BENCH_FILENAME)
+    if hashlib.sha256(bench.manifest_bytes).hexdigest() != digests[0]:
+        raise je.BenchError(f"{record_id}: bench manifest differs from the retained record")
+    return bench
 
 
 def _verify_stimulus(staged, retained: Path) -> dict:
@@ -85,12 +100,8 @@ def regrade(record_id: str, *, backend: str = klt_request.BATCH) -> dict:
     experiment = je.SIM_DIR / je.EXPERIMENT
     bundle = experiment / "corners" / record_id
     recorded = json.loads((bundle / "evidence" / "jitter-energy.json").read_bytes())
-    bench = je.load_bench(experiment / "testbench" / je.BENCH_FILENAME)
+    bench = _recorded_bench(experiment, record_id)
     bench = je.select_candidate(bench, recorded["design"]["name"])
-    manifest_sha = hashlib.sha256(bench.manifest_bytes).hexdigest()
-    record_text = (experiment / "records" / f"{record_id}.md").read_text()
-    if f"- **Manifest SHA-256**: `{manifest_sha}`" not in record_text.splitlines():
-        raise je.BenchError(f"{record_id}: bench manifest differs from the retained record")
 
     design = bench.bytes_of(bench.design)
     if hashlib.sha256(design).hexdigest() != recorded["design"]["sha256"]:
@@ -150,7 +161,7 @@ def regrade(record_id: str, *, backend: str = klt_request.BATCH) -> dict:
 
     return {
         "record_id": record_id,
-        "manifest_sha256": manifest_sha,
+        "manifest_sha256": hashlib.sha256(bench.manifest_bytes).hexdigest(),
         "dispatch": dispatch,
         "worker_drift": drift,
         "decks_identical_to_retained": True,

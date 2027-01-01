@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from sim.harness import pdk as pdk_mod
+from sim.harness import klt_request, pdk as pdk_mod, regrade
 from sim.harness.corners import CORNERS, FAMILIES, build_grid, resolve_corners
 from sim.harness.runner import compose_deck
 from sim.harness.testbench import load
@@ -42,6 +42,23 @@ def drifts(pdk):
 def test_pins_agree():
     assert load_pins(SIM)["pdk_version"] == COMMIT
     assert COMMIT in CONFIG["source"]["tarball_url"]
+
+
+@pytest.mark.parametrize("record_id", [
+    "20261229-041611-b5d4a45", "20261229-041714-b5d4a45",  # DR-0002
+    "20270101-214429-dfc68d2", "20270101-214611-dfc68d2",  # expanded candidate list
+])
+def test_regrade_matches_retained_calibration_before_submission(install, monkeypatch, record_id):
+    class Verified(Exception):
+        pass
+
+    def stop_at_submission(request_path, **kwargs):
+        assert len(json.loads(request_path.read_bytes())["decks"]) == 12
+        raise Verified
+
+    monkeypatch.setattr(klt_request, "submit", stop_at_submission)
+    with pytest.raises(Verified):
+        regrade.regrade(record_id)
 
 
 def test_sections_are_the_pdk_names():

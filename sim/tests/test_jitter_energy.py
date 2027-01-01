@@ -186,6 +186,19 @@ def test_the_stimulus_is_the_one_captured_at_load(tmp_path):
     assert all(job.tb.captured_netlist() == before for job in jobs)
 
 
+@pytest.mark.parametrize("record_id", ["20261229-041611-b5d4a45", "20270101-214611-dfc68d2"])
+def test_regrade_rejects_a_modified_manifest_even_with_unchanged_settings(tmp_path, record_id):
+    experiment = tmp_path / "sim" / "jitter-energy"
+    shutil.copytree(je.SIM_DIR.parent / "design", tmp_path / "design")
+    shutil.copytree(BENCH.parent, experiment / "testbench")
+    (experiment / "records").mkdir()
+    shutil.copy(BENCH.parent.parent / "records" / f"{record_id}.md", experiment / "records")
+    manifest = regrade._recorded_bench(experiment, record_id).source
+    manifest.write_bytes(manifest.read_bytes() + b"\n")
+    with pytest.raises(je.BenchError, match="bench manifest differs"):
+        regrade._recorded_bench(experiment, record_id)
+
+
 def test_regrade_rejects_an_edited_include_even_if_the_deck_matches(tmp_path):
     retained = tmp_path / "retained"
     staged = tmp_path / "staged"

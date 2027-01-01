@@ -36,6 +36,12 @@ original max/min limit of 1.5.
 | `l050-3s-ob` | [20261229-041611-b5d4a45.json](20261229-041611-b5d4a45.json) |
 | Five-stage | [20261229-041714-b5d4a45.json](20261229-041714-b5d4a45.json) |
 
+The regrade reads the manifest digest from the record. It loads
+`testbench/bench-<sha256>.json` when present and otherwise uses
+`testbench/bench.json`. Before changing the bench, keep the exact previous
+bytes beside it under that digest if a retained record uses them. Both
+DR-0002 records use the [pre-sizing manifest](../testbench/bench-e35ec573fe07a1f999e90cd77b0710d03736ef8674194697293c9df41eeec9c6.json).
+
 The regrade checks the manifest hash against the record, each deck against the
 retained deck and the original fleet report, and the included `frozen/cell.sp`
 against the retained fragment. It performs these checks before submitting the
