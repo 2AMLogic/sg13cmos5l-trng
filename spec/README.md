@@ -27,9 +27,9 @@ proposed or open. DR-0002 remains `proposed`.
   and energy estimates and the sampler follow-up.
 - [`tests/`](tests/) — `test_spec_tables.py`: the README table is the
   spec's row table, row statuses agree with the record's status, external
-  raw access stays proposed in §12, the row status and the port table, the
-  index links to the spec and both decisions, and the DR-0001 script runs
-  clean.
+  raw access stays proposed in §12, the row status and the port table, each
+  DR-0001 approval check asks for evidence on the current head, the index
+  links to the spec and both decisions, and the DR-0001 script runs clean.
   `python -m pytest spec/tests` from the repository root.
 
 ## Decision records
@@ -70,8 +70,11 @@ neither authored the PR. Before merge, check each point on its own evidence:
 | Check | Evidence |
 |---|---|
 | Both roles approved the current head | The report's reviewed SHA is the PR head and it prints `GATE: PASS`. The two linked comments carry `RATIFY-KEY` markers for that SHA, one with `reviewer=ratification-ee` and one with `reviewer=ratification-market`. Any published `2am/ratification` status on that SHA is green. |
-| The reviews came from separate, non-author sessions | Loom's [independence rule](../.loom/docs/ratification-lane.md#independence-rule) requires this, but the markers do not name a session. Link the session ID of each review from the dispatching host's records. The two must differ from each other and from every Builder and Doctor session in the lease comments on #1 and the PR. |
-| The reviewers are distinct Apps, as #1 words it | **Open.** The installed lane has no App per reviewer, so neither the gate nor the markers can show this. Link approvals posted by two different App accounts, or an operator statement on #1 that separate reviewer sessions under the fleet identity satisfy the ruling. |
+| The reviews came from separate, non-author sessions | Loom's [independence rule](../.loom/docs/ratification-lane.md#independence-rule) requires this, but the markers do not name a session. Link the session ID of each review of the current head from the dispatching host's records. The two must differ from each other and from every Builder and Doctor session in the lease comments on #1 and the PR. |
+| The reviewers are distinct Apps, as #1 words it | **Open.** The installed lane has no App per reviewer, so neither the gate nor the markers can show this. Link approvals of the current head posted by two different App accounts, or an operator statement on #1 that separate reviewer sessions under the fleet identity satisfy the ruling. |
 
 `GATE: PASS` closes only the first check. A new push requires both reviews
-again and restarts the first two checks.
+again and restarts all three checks. Every approval, marker and session
+record used as evidence must name the new head SHA, and one that names an
+earlier head no longer counts. Only an operator statement on #1 about
+reviewer identity carries over, because it does not approve a head.

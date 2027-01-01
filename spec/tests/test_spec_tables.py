@@ -81,6 +81,16 @@ def test_external_raw_access_stays_proposed():
     assert "### Raw validation access\n\n**PROPOSED" in spec
 
 
+def test_dr0001_approval_evidence_names_the_current_head():
+    """A push voids every approval, so evidence for any check must be for the current head."""
+    index = (SPEC.parent / "README.md").read_text()
+    _, checks = table_after(index, "## Verifying DR-0001")
+    assert len(checks) == 3
+    for check, evidence in checks:
+        assert "current head" in f"{check} {evidence}", check
+    assert "restarts all three checks" in index
+
+
 def test_dr0001_reproduction_runs_clean():
     block = re.search(r"```python\n(.*?)\n```", DR.read_text(), re.S).group(1)
     run = subprocess.run([sys.executable, "-c", block], capture_output=True, text=True, timeout=120)

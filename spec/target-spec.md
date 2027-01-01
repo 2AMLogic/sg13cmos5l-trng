@@ -729,9 +729,10 @@ Each names its gate. None blocks design work on the rows it does not touch.
    derived. Gate for the H-RAW verdict, `Q_H₀`, `f_s,max` and the rate
    arithmetic.
 3. **Sampler aperture `A_s` and the sampler's load on the ring.** The
-   [baseline and mismatch campaigns](../sim/README.md#sampler-aperture-and-its-load)
-   report failures. Qualifying the loaded sampler gates the ring period,
-   final N and `n_settle`.
+   [baseline campaign](../sim/README.md#sampler-aperture-and-its-load) fails
+   one check, and the current mismatch campaign is characterization only.
+   Qualifying the loaded sampler gates the ring period, final N and
+   `n_settle`.
 4. **Block entropy bound and `h′` for the conditioned output** — not derived
    or measured. Gate for H-COND and the non-vetted credit rule.
 5. **`H_ring`, the conditional restart bounds, locked-state coverage and the
