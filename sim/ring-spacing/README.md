@@ -60,7 +60,7 @@ scripts/setup-env.sh
 source .cache/env.sh
 for size in 044 047 050 053 056; do
     python3 -m sim.harness.jitter_energy --candidate "l${size}-3s-ob" \
-        --backend batch --max-workers 2 --capacity-wait-s 1800
+        --backend batch --max-workers 2 --capacity-wait-s 600
 done
 )
 ```
