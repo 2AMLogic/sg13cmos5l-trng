@@ -16,6 +16,12 @@ addresses DR-0002's cell-reconsideration trigger, but the plateau leaves
 fast-corner sampling unresolved. Those apertures and load shifts apply to
 the baseline size only.
 
+A later [sampler mismatch campaign](../sampler-aperture/records/20261231-045706-684f813.md)
+drew the sampler's own local mismatch 20 times per tuple against the same
+baseline ring. All 120 searches bracketed a window, and the smallest period
+over twice the union aperture was 4.86, 5.56 and 4.67 (tt, ss, ff). It did
+not repeat the plateau check, so the baseline's fast-corner failure stands.
+
 Use an unloaded output for every spacing and power measurement, as in
 DR-0002's reference. Each ring drives its own output inverter. Measure the
 period at that inverter's output and count the inverter's supply current.
@@ -46,6 +52,8 @@ output nMOS devices are 150/150 nm (W/L), and their pMOS counterparts
 are 300/150 nm. Each device has one finger and multiplier one.
 All widths and lengths are integer multiples of the 5 nm drawing grid
 applicable to Activ and GatPoly. [SG13CMOS5L off-grid rule §3.1 at the simulation pin](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/f7bca32694fe3d58be0cc7d9df4b9f5db7161a14/ihp-sg13cmos5l/libs.tech/klayout/tech/drc/rule_decks/geometry/3_1_offgrid.drc#L28-L55)
+`sim/tests/test_ring_spacing.py` checks every width and length in the five
+netlists against that grid.
 
 The standalone [candidate netlists](../../design/starved-ring/candidates/)
 use the same delay-cell subcircuit for noise calibration and oscillation.
@@ -70,7 +78,10 @@ done
 From the repository root, pass the five resulting record IDs to
 `python3 -m sim.harness.ring_spacing ID_044 ID_047 ID_050 ID_053 ID_056`.
 It prints Markdown tables and returns status 1 if any pair fails. The inputs
-are the pooled values in each record's `evidence/jitter-energy.json`.
+are the pooled values in each record's `evidence/jitter-energy.json`. The
+report also names each record's netlist hash, checkout, fleet jobs and
+capacity wait, and the PDK and ngspice versions the fleet workers reported.
+Keep each report under `records/` as it was printed, including a failing one.
 Period jitter is the RMS across eight trials of the one-period jitter fitted
 to accumulated edge-time variance at spans of 1, 2, 4 and 8 periods.
 
