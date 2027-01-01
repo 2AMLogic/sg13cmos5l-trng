@@ -23,14 +23,15 @@ designed and verified by AI agents — a **mixed-signal** block.
   Push the status change in the ratifying PR before requesting any review.
   A change to a spec row or bound needs an EE review and a market review; a
   process record (no spec row or bound) needs only the EE review, and a record
-  whose classification is unclear gets both. The reviewers must be distinct,
-  and neither may have authored the PR or the design. They follow
+  whose classification is unclear gets both. The reviewers must work in separate
+  sessions, and neither may have authored the PR or the design. They follow
   centrally pinned instructions and record their reviews against that head.
   For [issue #1](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
-  the EE and market reviewer Apps approve DR-0001 without separate operator
-  approval. Other decisions still require operator ratification. Verify the
-  required approvals and a green [`2am/ratification` gate](spec/README.md#verifying-dr-0001)
-  on the same SHA before merge. A new push restarts the applicable reviews and approvals.
+  the EE and market reviewers approve DR-0001 without separate operator
+  approval. Other decisions still require operator ratification.
+  [Verify the approvals and reviewer independence](spec/README.md#verifying-dr-0001)
+  and check that `2am/ratification` is green on the same SHA before merge.
+  A new push restarts the applicable reviews and approvals.
   Keep reviewer files out of this repo.
 
 - **A bitstream that looks random proves nothing.** A deterministic ring

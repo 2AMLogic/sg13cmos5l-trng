@@ -7,11 +7,11 @@
   targets remain proposed or open. **No row is claimed met.**
 - **Effective on merge.** Under the
   [ruling for #1](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
-  the EE and market reviewer Apps must approve the same head containing the
-  status change. They must be distinct and neither may have authored the
-  PR or design. Verify both approvals and a green
-  [`2am/ratification` gate](README.md#verifying-dr-0001) on that SHA
-  before merge. Any push requires fresh approvals from both Apps.
+  the EE and market reviewers must approve the head containing the status
+  change in separate sessions. Neither may have authored the PR or design.
+  [Verify both approvals and reviewer independence](README.md#verifying-dr-0001)
+  and check that `2am/ratification` is green on that SHA before merge.
+  Any push requires fresh reviews and evidence of independence.
   No separate operator approval is required for #1.
 - **Evidence.** The
   [PDK-connection smoke run](../sim/ring-smoke/records/20261228-200404-ffe5017.md)
@@ -284,12 +284,12 @@ an unresolved value.
 | ID | Status | Scope (what the row fixes) / performance (what it bounds) | What stays open |
 |---|---|---|---|
 | `VDD` | RATIFIED (operating box and corner axes) | scope: supply and temperature range on `sg13_lv` | evidence of operation across the PVT grid |
-| `ENT-SRC` | RATIFIED (topology only). N **OPEN** | scope: sample each free-running starved ring, then XOR the samples. The sizing law and N range remain proposed | final N, ring cell, stage count and period (#3), sampler load (#4) |
+| `ENT-SRC` | RATIFIED (topology only). Non-integer nominal frequency ratios and one supply branch per ring PROPOSED. N **OPEN** | scope: sample each free-running starved ring, then XOR the samples. The sizing law and N range remain proposed | final N, ring cell, stage count and period (#3), sampler load (#4) |
 | `H-RAW` | PROPOSED (target), unmeasured | performance: the 0.50 floor | the acceptance model (open items 1, 2, 5), `a` and `E_cycle` on this pin (#3) |
 | `RAW-TAP` | RATIFIED (internal never-gated tap only). External raw access and clock window PROPOSED, ceiling **OPEN** | scope: keep the unconditioned bit available inside the block in every enabled state, including `fault`. The 8.0 MHz floor remains proposed | [external raw access](#raw-validation-access) (open item 8); `f_s,max` (#3, #4) |
 | `COND` | RATIFIED (bit-exact CRC-32 128:32 function only) | scope: K = 4, state cleared per block, serial model in DR-0001 §5 | implementation evidence and separate H-COND assessment |
 | `H-COND` | PROPOSED (target), unmeasured | performance: 0.99 bit/bit | the joint block bound and `h′` (open item 4) |
-| `HT` | RATIFIED (test structure including W = 1024 and failure policy). α, cutoffs and qualification length PROPOSED | scope: raw RCT and APT (W = 1024), per-ring liveness RCT, start-up qualification, gate and flush on first trip, requalify and latch on retrip | final cutoffs and L, `H_ring` (#3), conditional restart bounds (open item 5) |
+| `HT` | RATIFIED (test structure, W = 1024, qualification rule and failure policy). α, cutoff formulas and values, and L = 1076 PROPOSED | Raw RCT and APT (W = 1024), per-ring liveness RCT. Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])` consecutive trip-free valid samples. Gate and flush on first trip, requalify and latch on retrip | final cutoffs and L, `H_ring` (#3), conditional restart bounds (open item 5) |
 | `TTFV` | PROPOSED (target), unmeasured | performance: 150 µs | `H_ring` through L, ring settling (#3, #4); see "TTFV budget" |
 | `RATE` | PROPOSED (target), unmeasured | performance: 2.0 Mbit/s | `f_s,max` (#3) |
 | `INJ` | PROPOSED (target), unmeasured | performance: ±30 mV, 10 kHz–200 MHz, 2048 samples | swept-point entropy, locked-state coverage (open item 5) |
@@ -413,8 +413,8 @@ to `2.15 × 10⁻²`.
 
 ### 3. The sizing law
 
-The array **shall be sized so that, at the entropy-binding corner and at the
-rated sample clock**, `Q_array(T_s) ≥ M · Q_H₀` with `Q_H₀ = 3.96 × 10⁻³` and
+The proposed sizing law requires `Q_array(T_s) ≥ M · Q_H₀` **at the
+entropy-binding corner and rated sample clock**, with `Q_H₀ = 3.96 × 10⁻³` and
 `M = 1.5`. `M` is margin on the *model*; it is not sized to cover the
 measurement uncertainty on `Q` itself. With the jitter-energy law
 `κ² · P_ring = a · k_B · T` (S, gf180-trng DR-0010, its equation `(★)`) and
@@ -426,8 +426,8 @@ Q_array = a · k_B · T · T_s · P_rings / E_cycle²          N = M · Q_H₀ �
 
 The sample-rate ceiling at the entropy floor is linear in total ring power
 and in the jitter-energy constant `a`, inverse square in the energy per ring
-cycle, and independent of N and ring frequency separately. The design must
-satisfy all three of these constraints.
+cycle, and independent of N and ring frequency separately. The proposal
+combines three constraints.
 
 1. **Entropy.** The law above, at the entropy-binding corner.
 2. **Sampler resolution.** `T₀ ≥ 2 · A_s · margin`, with `A_s` the measured
@@ -444,7 +444,7 @@ constraint 1 holds with M = 1.5 at the entropy-binding corner. It is a
 ceiling on what an integrator may clock, not a target: above it the H-RAW
 floor is void.
 
-**Basis for N (DR-0001 §3).** N is **OPEN**. It is bounded to 2 ≤ N ≤ 6 —
+**Basis for N (DR-0001 §3).** N is **OPEN**. The proposed range is 2 ≤ N ≤ 6 —
 the lower bound by constraint 3, the upper by the HT block budget: at
 α_test = 2⁻⁴³ the union bound `(N + 1)·α_test + α_test/W` stays inside
 2⁻⁴⁰ only for N ≤ 6 — and its value is `N = ⌈M · Q_H₀ · E_cycle · T₀ /
@@ -583,7 +583,7 @@ recompute it or see the shortfall. All counts are in sample clocks
 | Term | Clocks | Source |
 |---|---|---|
 | Ring start-up settling, `n_settle`, before the sampled bits are trusted | **OPEN** | unmeasured on this pin (#3 records unforced start-up; #4 the loaded ring). The block admits samples immediately; a ring not oscillating within about L samples would trip liveness, re-run and latch `fault` at power-up, so `n_settle` must be well under L |
-| Synchronizer latency, `n_sync` | 2 | the two-flop crossings (S, sibling `digital_model.py` `SYNC_STAGES`); the two idle samples before the first valid one |
+| Synchronizer latency, `n_sync` | 2 | The budget reserves two clocks for the two-flop crossings. In the imported core these clocks overlap qualification. |
 | Start-up qualification, `L` | 1076 (provisional) | `max(W, C_RCT, max C_LIVE)` at the design point above; 1024 when `W` binds |
 | Conditioner collection | 128 | K = 4 × 32 bits (COND row) |
 | Output overhead, `n_out` | 1 | the edge on which the completed word is transferred |
@@ -597,13 +597,15 @@ recompute it or see the shortfall. All counts are in sample clocks
 | Budget arithmetic, L = 1069 | 1200 | 150.000 µs | 0 left for settling |
 | Budget arithmetic, L = 1024 (`W` binds) | 1155 | 144.375 µs | 45 clocks (5.6 µs) for settling |
 
-What each number measures: **1204** is `L + 128` — qualification plus
-collection and nothing else; **1205** is the sibling netlist's bench count
-(`verification/records/throughput/20261222-112809-6b840763.json`), which
-includes the crossings' two idle samples and runs one clock fewer than
-`2 + L + 128`, with a pseudorandom stream fed from reset release and no
-ring; **1207** is this document's conservative budget, which counts the
-transfer edge separately.
+The [imported core](../rtl/trng_digital.v) asserts `raw_valid` with `enable`.
+The throughput bench enables the core and supplies a pseudorandom stream
+from reset release. On the first two edges the health tests count the
+synchronizers' reset values toward qualification while the pipeline fills.
+It takes **1204** edges to qualify and collect a block (`L + 128`). The
+transfer occurs on the **1205th** enabled edge, cycle 1204 in the
+[zero-based local netlist record](../verification/records/throughput/20261231-075843-9805bd95.json).
+The conservative **1207**-clock budget reserves the two pipeline clocks
+separately, before qualification, even with zero ring settling time.
 
 **Finding.** At the provisional design point the draft bound is **missed by
 the digital partition alone**, by five clocks before any ring settling. The

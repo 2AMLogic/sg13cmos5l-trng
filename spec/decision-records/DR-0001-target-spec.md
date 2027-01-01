@@ -3,7 +3,7 @@ dr: DR-0001-target-spec
 title: sg13cmos5l-trng target specification — design scope and proposed performance targets
 status: RATIFIED
 date: 2026-12-28
-deciders: "Independent EE and market reviewer Apps on the ratifying PR head for issue #1"
+deciders: "Independent EE and market reviewers on the ratifying PR head for issue #1"
 supersedes: n/a (this is the first decision record; it replaces the README's DRAFT target table)
 superseded_by: n/a
 related: "issue #1 (origin), #2 (PDK connection and smoke run), #3 (ring jitter, cell and N), #4 (sampler window and load), #5 (synthesis), #6 (place and route); spec/target-spec.md (the row table this record argues); README.md (the same rows, verbatim); sg13g2-trng DR-0001 and DR-0002 at ef5495f; gf180-trng DR-0010 at 5dccfbd6"
@@ -19,12 +19,12 @@ proposed or open. No row is claimed met.
 
 The Builder drafted this record on 2026-12-28 for issue #1. Under the
 [January 1 ruling](https://github.com/2AMLogic/sg13cmos5l-trng/issues/1#issuecomment-8282948780),
-the EE and market reviewer Apps must independently approve the same PR head
-containing this status change. The reviewers must be distinct and neither
-may have authored the PR or the design. Verify both approvals and a green
-[`2am/ratification` gate](../README.md#verifying-dr-0001) on that SHA
-before merge. A push requires both reviews again. Issue #1 needs no
-separate operator approval.
+the EE and market reviewers must approve the same PR head containing this
+status change in separate sessions. Neither may have authored the PR or
+the design. [Verify both approvals and reviewer independence](../README.md#verifying-dr-0001)
+and check that `2am/ratification` is green on that SHA before merge.
+A push requires fresh reviews and evidence of independence. Issue #1
+needs no separate operator approval.
 
 - The PDK-connection smoke run
   (`sim/ring-smoke/records/20261228-200404-ffe5017.md`) supports no entropy,
@@ -95,10 +95,9 @@ bounds. Sections 1–11 give the rationale and planning assumptions. Section
 
 ### 1. Entropy source: sample each ring, then XOR — and the basis for N
 
-The noise source is **N free-running, series-starved ring oscillators of
-`sg13_lv` inverters at deliberately non-integer nominal frequency ratios,
-each ring sampled by its own sampler cell on the common sample clock, the N
-sampled bits XOR-combined into the single raw bit**. This is the sibling's
+The noise source uses **N free-running, series-starved ring oscillators of
+`sg13_lv` inverters. Each ring has its own sampler on the common sample
+clock. XOR combines the N sampled bits into one raw bit.** This is the sibling's
 `ENT-SRC` topology, ratified there as scope, and it is adopted unchanged so
 that the sibling's RTL — which assumes N + 1 crossings, one per ring plus
 the combined bit — imports without rewrite. It belongs to the
@@ -106,11 +105,12 @@ XOR-combined ring-array family whose tolerance to active attacks Sunar,
 Martin and Stinson analyzed (L), and it is the form SP 800-90B §3.1.6 names
 when it counts sampled, XOR-combined rings as one noise source.
 
-**N is OPEN, bounded to 2 ≤ N ≤ 6, and its value is a measurement's to set:**
+**N is OPEN.** The proposed sizing law (§3) sets a range of 2 ≤ N ≤ 6.
+Measurements determine the final count.
 
-- **Lower bound, N ≥ 2** — the injection-tolerance constraint: at least two
-  rings at non-integer ratios, each on its own supply branch (L;
-  Markettos–Moore is the threat).
+- **Lower bound, N ≥ 2** — for injection tolerance, the sizing law proposes
+  at least two rings with non-integer nominal frequency ratios and one
+  supply branch per ring (L, Markettos–Moore).
 - **Upper bound, N ≤ 6** — the health-test block budget. The block runs
   N + 1 per-sample RCTs and one APT per window; at the per-test design point
   α_test = 2⁻⁴³ the union bound `(N + 1)·α_test + α_test/W` stays inside the
@@ -514,10 +514,10 @@ from final digital, analog and integration area evidence.
 | Row | RATIFIED design decision | Proposed or open |
 |---|---|---|
 | `VDD` | The `sg13_lv` operating box (1.08–1.32 V, −40 to +125 °C) and its analog and digital corner axes (§10). | Evidence of operation across the box is open. |
-| `ENT-SRC` | Sample each free-running starved ring separately, then XOR the samples (§1). | The sizing law and N range are proposed. The final cell, N, stage count, period and sampler load are open. |
+| `ENT-SRC` | Sample each free-running starved ring separately, then XOR the samples (§1). | The proposed sizing law includes 2 ≤ N ≤ 6, non-integer nominal frequency ratios and one supply branch per ring. The final cell, N, stage count, period and sampler load are open. |
 | `RAW-TAP` | Keep the unconditioned bit available inside the block, without gating, in every enabled state, including `fault` (§4). | External raw access is proposed and its method is undecided (§4). The clock window is proposed, including the 8.0 MHz floor. `f_s,max` is open. |
 | `COND` | The bit-exact CRC-32 function in §5, K = 4, with state cleared for each 128-bit block and one 32-bit word out. | Alternatives and output entropy credit remain proposed. |
-| `HT` | Raw RCT and 1024-sample APT, per-ring liveness RCT, start-up qualification and the two-trip policy (§6). The first trip gates and flushes conditioned output and restarts qualification. A trip during the re-run latches the fault. | False-alarm targets, cutoffs and qualification length are provisional. Final values depend on characterization. |
+| `HT` | Raw RCT and 1024-sample APT, per-ring liveness RCT and the two-trip policy (§6). Start-up and requalification require `L = max(W, C_RCT, max_i C_LIVE[i])` consecutive trip-free valid samples. The first trip gates and flushes conditioned output and restarts qualification. A trip on any re-run sample, including the last, latches `fault`. | False-alarm targets, cutoff formulas and values, and the resulting L = 1076 samples are provisional. |
 
 `H-RAW`, `H-COND`, `TTFV`, `RATE`, `INJ`, `PWR` and all stretch targets remain
 **PROPOSED**. `AREA` remains **OPEN** without a numeric bound.
@@ -557,7 +557,7 @@ calculation or measurement on this pin.
 
 | Decision | Sibling | Here | Carries over | Re-derived, or needs SG13CMOS5L evidence |
 |---|---|---|---|---|
-| `VDD` | 1.2 V ± 10 %, −40 to 125 °C, 25 °C nominal | adopted; nominal 27 °C | the box, the rails, the temperature range — (P) confirmed at this pin by the three paired Liberty corners and the process spec | the nominal temperature (§13); the 45-point grid on this harness |
+| `VDD` | 1.2 V ± 10 %, −40 to 125 °C, 25 °C nominal | adopted; nominal 27 °C | the box, the rails, the temperature range — (P) confirmed at this pin by the three paired Liberty corners and the process spec | the nominal temperature ([Alternatives considered](#alternatives-considered)) and the 45-point grid on this harness |
 | `ENT-SRC` topology | sample each ring, then XOR | adopted unchanged | the topology, the N + 1 crossings, the RTL it implies | N, the ring cell, stage count and period — #3; sampler load — #4 |
 | `H-RAW` ≥ 0.50 (stretch 0.75) | proposed | adopted as proposed | the floor and the stretch; the planning model and its caveats | `a`, `E_cycle`, `T₀` on this pin (#3); the conditional min-entropy bound (open); every figure an estimate |
 | `RAW-TAP` | never gated; 8.0 MHz ≤ `f_s` ≤ `f_s,max` | adopted internally; external access proposed (§4) | the never-gated tap; the 8.0 MHz floor (= RATE × K) | `f_s,max` (#3, #4); the external access method |

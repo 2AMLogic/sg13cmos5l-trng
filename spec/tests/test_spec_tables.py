@@ -64,17 +64,40 @@ def test_row_statuses_agree_with_the_record_status():
     assert ratified == [row[0] for row in scope] == ["VDD", "ENT-SRC", "RAW-TAP", "COND", "HT"]
 
 
+def scope_and_status(row_id):
+    """Return the decision and spec cells for the same partially ratified row."""
+    _, scope = table_after(DR.read_text(), "### 12. Ratified scope")
+    _, statuses = table_after(SPEC.read_text(), "## Row status")
+    decision = next(row[1:] for row in scope if row[0] == row_id)
+    status = next(row[1:] for row in statuses if row[0] == row_id)
+    return decision, status
+
+
+def test_ring_sizing_constraints_stay_proposed():
+    """The topology binds independently of the injection-tolerance sizing constraints."""
+    (binding, pending), (status, _, _) = scope_and_status("ENT-SRC")
+    assert status.startswith("RATIFIED (topology only)") and "PROPOSED" in status
+    for constraint in ("non-integer nominal frequency ratios", "one supply branch per ring"):
+        assert constraint not in binding.lower()
+        assert constraint in pending.lower() and constraint in status.lower()
+
+
+def test_qualification_rule_binds_but_its_value_is_provisional():
+    (binding, pending), (status, fixed, _) = scope_and_status("HT")
+    rule = "L = max(W, C_RCT, max_i C_LIVE[i])"
+    assert rule in binding and rule in fixed
+    assert "1076" not in binding and "1076" in pending
+    assert "L = 1076 PROPOSED" in status
+
+
 def test_external_raw_access_stays_proposed():
     """SP 800-90B 3.2.1(5): the core's raw_bit is the bit the conditioner admits, so only the internal tap binds."""
-    spec, record = SPEC.read_text(), DR.read_text()
-    _, scope = table_after(record, "### 12. Ratified scope")
-    _, binding, pending = next(row for row in scope if row[0] == "RAW-TAP")
+    (binding, pending), (status, fixed, still_open) = scope_and_status("RAW-TAP")
     assert "inside the block" in binding and "xternal" not in binding, binding
     assert "External raw access is proposed" in pending, pending
-    _, status_rows = table_after(spec, "## Row status")
-    _, status, fixed, still_open = next(row for row in status_rows if row[0] == "RAW-TAP")
     assert status.startswith("RATIFIED (internal never-gated tap only). External raw access"), status
     assert "inside the block" in fixed and "external raw access" in still_open, (fixed, still_open)
+    spec = SPEC.read_text()
     _, ports = table_after(spec, "**Ports**")
     port = next(row for row in ports if row[0].startswith("raw_bit"))
     assert "outside the block is **PROPOSED**" in port[2], port
@@ -82,13 +105,21 @@ def test_external_raw_access_stays_proposed():
 
 
 def test_dr0001_approval_evidence_names_the_current_head():
-    """A push voids every approval, so evidence for any check must be for the current head."""
+    """Only the verdicts and reviewer independence need proof under the shared fleet identity."""
     index = (SPEC.parent / "README.md").read_text()
+    verification = index.split("## Verifying DR-0001", 1)[1]
+    assert "https://github.com/2AMLogic/loom/issues/17858" in verification
+    assert "trusted comment markers are the default" in verification
     _, checks = table_after(index, "## Verifying DR-0001")
-    assert len(checks) == 3
     for check, evidence in checks:
         assert "current head" in f"{check} {evidence}", check
-    assert "restarts all three checks" in index
+    approvals, sessions = (evidence for _, evidence in checks)
+    assert "GATE: PASS" in approvals and "RATIFY-KEY" in approvals
+    for role in ("ee", "market"):
+        assert f"reviewer=ratification-{role}" in approvals
+        assert f"role-ratification-{role}.log" in sessions
+    assert "session id:" in sessions and "Builder" in sessions and "Doctor" in sessions
+    assert "restarts both checks" in verification
 
 
 def test_dr0001_reproduction_runs_clean():
