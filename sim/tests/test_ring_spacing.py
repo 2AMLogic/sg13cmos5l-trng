@@ -85,3 +85,24 @@ def test_report_identifies_the_jobs_pins_netlist_and_capacity_wait():
     power, q, _ = spacing.array_estimate([ref.points[spacing.PVT[0]]] * 5)
     row = next(line for line in text.splitlines() if line.startswith("| fixture-0 | 658.291 |"))
     assert f"| {power * 1e6 / 5:.3f} | {q / 5:.7f} |" in row
+
+
+SELECTED = (
+    "20270101-181851-5e2deaf", "20270101-214921-dfc68d2", "20270101-214429-dfc68d2",
+    "20270101-210953-dfc68d2", "20270101-214611-dfc68d2",
+)
+REPORT = spacing.EXPERIMENT.parent / "ring-spacing" / "records" / "20270101-five-sized-rings.md"
+
+
+def test_selected_sizes_pass_the_screen_and_match_the_kept_report():
+    rings = [spacing.Ring.load(r) for r in SELECTED]
+    assert {r.name for r in rings} == {f"l{length:03d}-3s-ob" for length in (44, 47, 50, 53, 56)}
+    text, passed = spacing.report(rings, spacing.Ring.load(spacing.REFERENCE))
+    assert passed and text.endswith("30 of 30 pair grades pass.")
+    for pvt in spacing.PVT:
+        for shorter, longer in zip(rings, rings[1:]):
+            ratio, nearest, distance, _ = spacing.screen_pair(
+                shorter.points[pvt]["period_s"], longer.points[pvt]["period_s"])
+            assert nearest == Fraction(1, 1) and ratio > 1, (pvt, shorter.name, longer.name)
+            assert distance > spacing.MIN_DETUNING, (pvt, shorter.name, longer.name)
+    assert REPORT.read_text() == text + "\n"

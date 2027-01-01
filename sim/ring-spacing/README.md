@@ -62,45 +62,81 @@ from the repository root on a fleet submit host with its KLT provisioner and
 `batch-runner-submit` profile configured.
 
 ```bash
-(
-set -e
-scripts/setup-env.sh
-source .cache/env.sh
-for size in 044 047 050 053 056; do
-    python3 -m sim.harness.jitter_energy --candidate "l${size}-3s-ob" \
-        --backend batch --max-workers 2 --capacity-wait-s 600
-done
-)
+scripts/setup-env.sh && source .cache/env.sh
+python3 -m sim.harness.jitter_energy --candidate l047-3s-ob \
+    --backend batch --max-workers 2 --capacity-wait-s 3600
 ```
 
-Run the sizes one after another as above, or start each from its own clean
-checkout. A run that starts while another run's evidence bundle is still
-untracked records its checkout as dirty.
+Run the sizes one after another, or start each from its own clean checkout.
+A run that starts while another run's evidence bundle is still untracked
+records its checkout as dirty, so sizes that run at the same time need one
+checkout each. Start those checkouts at different seconds. The bench names a
+record by its start second and the checkout's short commit and keeps that
+name unique within one checkout only: two runs that start in the same second
+from one commit get the same record id, and only one of them can be kept in
+the tree.
 
 ## Measurement status
 
-| Ring | Record | Status |
-|---|---|---|
-| `l044-3s-ob` | [20270101-181851-5e2deaf](../jitter-energy/records/20270101-181851-5e2deaf.md) | characterized |
-| `l047-3s-ob` | none | not measured |
-| `l050-3s-ob` | none for this screen | not measured again; DR-0002's reference record is an earlier run of the same netlist |
-| `l053-3s-ob` | none | not measured |
-| `l056-3s-ob` | none | not measured |
+| Ring | Record | Capacity wait (s) | Status |
+|---|---|---|---|
+| `l044-3s-ob` | [20270101-181851-5e2deaf](../jitter-energy/records/20270101-181851-5e2deaf.md) | 600 | characterized |
+| `l047-3s-ob` | [20270101-214921-dfc68d2](../jitter-energy/records/20270101-214921-dfc68d2.md) | 3600 | characterized |
+| `l050-3s-ob` | [20270101-214429-dfc68d2](../jitter-energy/records/20270101-214429-dfc68d2.md) | 3600 | characterized; a repeat of the reference netlist |
+| `l053-3s-ob` | [20270101-210953-dfc68d2](../jitter-energy/records/20270101-210953-dfc68d2.md) | 1800 | characterized |
+| `l056-3s-ob` | [20270101-214611-dfc68d2](../jitter-energy/records/20270101-214611-dfc68d2.md) | 3600 | characterized |
 
-No pair is graded and no size is selected yet. The screen and the 8 MHz
-comparison need all five records.
+All five records grade `characterized`: every bench check passes at the
+three tuples, with eight noise-on trials per tuple and a noise-off control
+beside them. The fleet workers reported IHP-Open-PDK `f7bca326` and
+ngspice 47 for every phase. `l050-3s-ob` is the second run of the netlist
+behind [DR-0002's reference record](../jitter-energy/records/20261229-041611-b5d4a45.md):
+period and energy per cycle agree within 0.02 % at every tuple, while `a`
+came out at 15.36 against 16.97 at the typical tuple with overlapping 95 %
+intervals, the run-to-run scatter DR-0002 had no repeat run to show.
 
-On 2027-01-01 the fleet admitted 5 of 22 launches within the 600 s capacity
-wait and refused 17 (`batch_concurrency_cap` or `batch_no_capacity`). Only
-the `l044-3s-ob` run got all three phases through. A refusal in a later
-phase ends that run, because this bench does not resume from a finished
-phase. [Issue #16](https://github.com/2AMLogic/sg13cmos5l-trng/issues/16)
+From 21:09 to 23:22 UTC on 2027-01-01 the fleet admitted 16 of 74 launch
+attempts and refused 58 for fleet capacity, a shared budget pinned by
+reservations up to 92 hours old. The 1800 s wait ran out twice, for the `cal`
+launch of the first `l050-3s-ob` run and the `sense-a` launch of the first
+`l047-3s-ob` run; that bench does not resume from a finished phase, so both
+sizes were run again with a 3600 s wait. [Issue #16](https://github.com/2AMLogic/sg13cmos5l-trng/issues/16)
 lists every job and refusal.
+
+An earlier `l056-3s-ob` run (cal `klt-sim-a63a4cf6c7b1`, sense-a
+`klt-sim-a41a2908768f`, tran `klt-sim-8b330decd092`, all launched) graded
+`characterized` with periods of 699.955, 1250.578 and 438.113 ps, but it
+started in the same second as the `l053-3s-ob` run and from the same commit,
+so the bench gave both the same record id. Only one can be filed; the
+`l053-3s-ob` record is, and the size was run again as
+`20270101-214611-dfc68d2`. The earlier run is not in this tree; its fleet
+jobs can be collected again by ID.
+
+## Result
+
+[The report](records/20270101-five-sized-rings.md) grades all 30 pairs
+**pass**, so the five sizes 440, 470, 500, 530 and 560 nm are the selected
+set. Periods span 614.211 to 700.018 ps at tt, 1086.384 to 1250.308 ps at
+ss and 388.317 to 438.083 ps at ff. Adjacent sizes stay 2.76 % to 3.92 %
+apart at every tuple, and the smallest distance from a screened ratio is
+2.763 % (`l053-3s-ob` against `l056-3s-ob` at ff). Most pairs are nearest
+1/1; the widest are nearer 5/4.
+
+At 8 MHz the five sizes sum to 59.210, 26.100 and 125.017 µW, which is
+7.401, 3.263 and 15.627 pJ per 125 ns sample, against 59.015, 26.005 and
+124.693 µW for five copies of the reference ring. The planning `Q` sum is
+0.0081719, 0.0072492 and 0.0081400 cycles², which is 1.376, 1.220 and 1.370
+times `M × Q_H₀`, against 1.437, 1.158 and 1.412 for the reference array.
+Both arrays clear `M × Q_H₀` at every tuple, with the least room at ss.
+The planning `H` is 0.5765, 0.5608 and 0.5760 bit per sample (reference
+0.5826, 0.5544, 0.5802). These are model-based planning estimates for
+isolated rings: the `Q` sum assumes independent white phase increments,
+and no coupling, locking or raw-bit entropy was measured.
 
 ## Comparing the five sizes with the reference
 
-From the repository root, pass the five resulting record IDs to
-`python3 -m sim.harness.ring_spacing ID_044 ID_047 ID_050 ID_053 ID_056`.
+From the repository root, pass the five record IDs to
+`python3 -m sim.harness.ring_spacing 20270101-181851-5e2deaf 20270101-214921-dfc68d2 20270101-214429-dfc68d2 20270101-210953-dfc68d2 20270101-214611-dfc68d2`.
 It prints Markdown tables and returns status 1 if any pair fails. The inputs
 are the pooled values in each record's `evidence/jitter-energy.json`. The
 report also names each record's netlist hash, checkout, fleet jobs and
