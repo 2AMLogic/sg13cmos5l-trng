@@ -1,7 +1,7 @@
 # Target specification — sg13cmos5l-trng (IHP SG13CMOS5L, 1.2 V `sg13_lv` CMOS)
 
 - **RATIFIED in part.** [DR-0001 §12](decision-records/DR-0001-target-spec.md#12-ratified-scope)
-  limits ratification to the operating box, ring topology, raw tap,
+  limits ratification to the operating box, ring topology, internal raw tap,
   conditioner function and health-test structure and failure policy.
   [Row status](#row-status) identifies the binding parts. All performance
   targets remain proposed or open. **No row is claimed met.**
@@ -121,7 +121,7 @@ here; defects are fixed there first.
 | `enable` | in | 1 = operating; when 0, the rings stop and both valid signals are low |
 | `clear_fault` | in | sampled on a rising `clk` edge; clears `fault` and `fault_src` and requests fresh qualification |
 | `test_req` | in | pulse: re-runs the start-up test on demand |
-| `raw_bit`, `raw_valid` | out | the unconditioned raw tap; **never gated** |
+| `raw_bit`, `raw_valid` | out | the digital core's unconditioned raw tap; **never gated** while enabled. Access from outside the block is **PROPOSED**: see [Raw validation access](#raw-validation-access) |
 | `data[31:0]`, `data_valid` | out | conditioned 32-bit words |
 | `data_ready` | in | consumer ready for the oldest queued word |
 | `fault` | out | sticky: a health test latched a failure |
@@ -136,6 +136,33 @@ bench-verified in the sibling at the import pin (S, `sg13g2-trng`
 trace"; `verification/digital_model.py` is the normative cycle-level model).
 It is imported with the RTL and is not restated here; this document adds
 nothing to it and changes nothing in it.
+
+### Raw validation access
+
+**PROPOSED; the method is undecided.** Only the internal tap is ratified:
+the digital core keeps the unconditioned bit available to the health tests
+and fault diagnostics in every enabled state. How that bit leaves the block
+is not.
+
+[SP 800-90B](https://doi.org/10.6028/NIST.SP.800-90B) §3.2.1 item 5 requires
+raw access during validation testing. If the interface stays active in
+normal operation, no sample it outputs may be conditioned into normal
+output. The imported core does not separate the two. While it collects a
+block, `raw_bit` carries the same bit the conditioner admits, and
+`raw_valid` follows `enable`. An integrator must not treat these core
+outputs as a compliant external interface.
+
+A later decision record must choose the method before external access can be
+ratified. That record must show that:
+
+1. In normal operation, external raw access is disabled, or every exposed
+   sample is withheld from the conditioner.
+2. Entering or leaving validation discards any partial block and queued
+   word. Normal output resumes only after a fresh start-up test, from
+   samples that were never exposed.
+3. `fault`, `fault_src` and `trip_count` stay visible in both modes.
+4. The access method is documented, and a bench covers normal operation,
+   validation and both mode changes.
 
 ## Operating box and verification corners
 
@@ -259,7 +286,7 @@ an unresolved value.
 | `VDD` | RATIFIED (operating box and corner axes) | scope: supply and temperature range on `sg13_lv` | evidence of operation across the PVT grid |
 | `ENT-SRC` | RATIFIED (topology only). N **OPEN** | scope: sample each free-running starved ring, then XOR the samples. The sizing law and N range remain proposed | final N, ring cell, stage count and period (#3), sampler load (#4) |
 | `H-RAW` | PROPOSED (target), unmeasured | performance: the 0.50 floor | the acceptance model (open items 1, 2, 5), `a` and `E_cycle` on this pin (#3) |
-| `RAW-TAP` | RATIFIED (never-gated tap only). Clock window PROPOSED, ceiling **OPEN** | scope: expose the unconditioned bit in every enabled state, including `fault`. The 8.0 MHz floor remains proposed | `f_s,max` (#3, #4) |
+| `RAW-TAP` | RATIFIED (internal never-gated tap only). External raw access and clock window PROPOSED, ceiling **OPEN** | scope: keep the unconditioned bit available inside the block in every enabled state, including `fault`. The 8.0 MHz floor remains proposed | [external raw access](#raw-validation-access) (open item 8); `f_s,max` (#3, #4) |
 | `COND` | RATIFIED (bit-exact CRC-32 128:32 function only) | scope: K = 4, state cleared per block, serial model in DR-0001 §5 | implementation evidence and separate H-COND assessment |
 | `H-COND` | PROPOSED (target), unmeasured | performance: 0.99 bit/bit | the joint block bound and `h′` (open item 4) |
 | `HT` | RATIFIED (test structure including W = 1024 and failure policy). α, cutoffs and qualification length PROPOSED | scope: raw RCT and APT (W = 1024), per-ring liveness RCT, start-up qualification, gate and flush on first trip, requalify and latch on retrip | final cutoffs and L, `H_ring` (#3), conditional restart bounds (open item 5) |
@@ -322,7 +349,7 @@ whose only evidence can be silicon says so and is not claimed earlier.
 | `VDD` | Verify the analog operating box across the full analog grid with the specified ideal supply; check digital timing at the three paired Liberty corners | Analog run manifest covering every tuple; STA reports for the three libraries | operating-life and corner characterization | — |
 | `ENT-SRC` | Ring array sized by the law under "Entropy model and sizing law"; rings at non-integer nominal frequency ratios; each ring on its own supply branch from the block rail | jitter-energy characterization of the delay cell (`a`, `E_cycle`) and sampler aperture across the full analog grid; mismatch Monte Carlo | — | `GATE` |
 | `H-RAW` | Screen the full analog grid at the rated sample clock, characterize the entropy-binding tuple with calibrated transient noise and assess mismatch yield at each selected tuple | Validated conditional min-entropy bound from characterized jitter, with the trial records and independence evidence the bound needs; the deterministic runs under INJ as negative controls | SP 800-90B §6 IID/non-IID estimators on the raw tap | `GATE` |
-| `RAW-TAP` | `f_s,max` computed from the measured `a`, `E_cycle` and sampler resolution at the entropy-binding corner with margin M = 1.5, and published in the characterization report; never-gated tap checked in every state including `fault` | sizing tool with a `--check` that re-evaluates the inequality over the measured grid; cocotb raw-tap bench | re-derived from measured jitter | `GATE` |
+| `RAW-TAP` | `f_s,max` computed from the measured `a`, `E_cycle` and sampler resolution at the entropy-binding corner with margin M = 1.5, and published in the characterization report; internal tap checked at the digital core's `raw_bit` and `raw_valid` in every enabled state including `fault`. External access is not covered until [its method](#raw-validation-access) is decided | sizing tool with a `--check` that re-evaluates the inequality over the measured grid; cocotb raw-tap bench | re-derived from measured jitter | `GATE` |
 | `COND` | RTL checked bit-exact against the normative behavioural model; state cleared at every block boundary; each word a function of exactly 128 accepted raw samples | cocotb bench, randomized vectors and the known-answer vector (DR-0001 "Reproduction") | — | — |
 | `H-COND` | Evaluate at the H-RAW binding condition using the behavioural raw model and transient-noise raw streams; ≥ 10⁶ conditioned bits; credited per §3.1.5.2 with `n_in` = 128, `n_out` = `n_w` = 32 and a demonstrated joint min-entropy bound over the 128 samples | SP 800-90B §6.1/§6.2 estimators on the simulated stream (design-stage estimate, labelled as such) | SP 800-90B validation on the conditioned output | — |
 | `HT` | Raw RCT and APT run undecimated at full `f_s`; the APT uses non-overlapping 1024-sample windows and trips on the cutoff match. Each ring's RCT uses its synchronized `ring_bit[i]` and its own `H_ring`. Stuck-source first-trip bounds: APT ≤ 2048 samples, RCT ≤ 2 × C_RCT, liveness ≤ 2 × C_LIVE | Directed cutoff tests for C − 1 versus C for all three test types; the implementation rate check of the sibling (fair IID bits at elevated α); the RTL trace against the model | health-test counters read over operating life | — |
@@ -716,3 +743,7 @@ Each names its gate. None blocks design work on the rows it does not touch.
    activity-based power gate AREA and the digital term of PWR.
 7. **Transient-noise replay and independence** — open for the `trnoise`
    source; mismatch draws have their own recordable seeds.
+8. **External raw access** — the method that keeps validation samples out of
+   normal output is undecided ([Raw validation access](#raw-validation-access)).
+   Gate for ratifying external access and for the silicon H-RAW evidence
+   taken through it.

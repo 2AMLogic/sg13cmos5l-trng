@@ -64,6 +64,23 @@ def test_row_statuses_agree_with_the_record_status():
     assert ratified == [row[0] for row in scope] == ["VDD", "ENT-SRC", "RAW-TAP", "COND", "HT"]
 
 
+def test_external_raw_access_stays_proposed():
+    """SP 800-90B 3.2.1(5): the core's raw_bit is the bit the conditioner admits, so only the internal tap binds."""
+    spec, record = SPEC.read_text(), DR.read_text()
+    _, scope = table_after(record, "### 12. Ratified scope")
+    _, binding, pending = next(row for row in scope if row[0] == "RAW-TAP")
+    assert "inside the block" in binding and "xternal" not in binding, binding
+    assert "External raw access is proposed" in pending, pending
+    _, status_rows = table_after(spec, "## Row status")
+    _, status, fixed, still_open = next(row for row in status_rows if row[0] == "RAW-TAP")
+    assert status.startswith("RATIFIED (internal never-gated tap only). External raw access"), status
+    assert "inside the block" in fixed and "external raw access" in still_open, (fixed, still_open)
+    _, ports = table_after(spec, "**Ports**")
+    port = next(row for row in ports if row[0].startswith("raw_bit"))
+    assert "outside the block is **PROPOSED**" in port[2], port
+    assert "### Raw validation access\n\n**PROPOSED" in spec
+
+
 def test_dr0001_reproduction_runs_clean():
     block = re.search(r"```python\n(.*?)\n```", DR.read_text(), re.S).group(1)
     run = subprocess.run([sys.executable, "-c", block], capture_output=True, text=True, timeout=120)

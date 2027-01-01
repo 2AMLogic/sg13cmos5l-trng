@@ -232,6 +232,18 @@ clock is a fixed external clock; the block contains no oscillator other than
 the entropy rings and no divider. Adopted from both siblings (gf180-trng
 DR-0001 and DR-0012; sky130-trng DR-0004) and from the sibling's `RAW-TAP`.
 
+**Internal tap and external access are separate decisions.** The never-gated
+tap above is internal to the block. It feeds the health tests and supports
+fault diagnostics. Access from outside the block stays **proposed**. In the
+imported RTL, `raw_bit` carries the same bit the conditioner admits during
+normal collection. SP 800-90B §3.2.1 item 5 (L) allows a raw interface to stay
+active in normal operation only if its samples are not conditioned into
+normal output. Two methods could meet that rule: disable external access
+outside validation, or withhold exposed samples from the conditioner. Neither
+has been designed or benched here. The spec's
+[Raw validation access](../target-spec.md#raw-validation-access) lists what a
+later record must show, including across mode changes.
+
 ### 5. Conditioner and output-entropy accounting
 
 **32-bit CRC-32 LFSR compressor (Galois, polynomial `0xEDB88320`, state
@@ -503,7 +515,7 @@ from final digital, analog and integration area evidence.
 |---|---|---|
 | `VDD` | The `sg13_lv` operating box (1.08–1.32 V, −40 to +125 °C) and its analog and digital corner axes (§10). | Evidence of operation across the box is open. |
 | `ENT-SRC` | Sample each free-running starved ring separately, then XOR the samples (§1). | The sizing law and N range are proposed. The final cell, N, stage count, period and sampler load are open. |
-| `RAW-TAP` | Expose the unconditioned bit without gating in every enabled state, including `fault` (§4). | The clock window is proposed, including the 8.0 MHz floor. `f_s,max` is open. |
+| `RAW-TAP` | Keep the unconditioned bit available inside the block, without gating, in every enabled state, including `fault` (§4). | External raw access is proposed and its method is undecided (§4). The clock window is proposed, including the 8.0 MHz floor. `f_s,max` is open. |
 | `COND` | The bit-exact CRC-32 function in §5, K = 4, with state cleared for each 128-bit block and one 32-bit word out. | Alternatives and output entropy credit remain proposed. |
 | `HT` | Raw RCT and 1024-sample APT, per-ring liveness RCT, start-up qualification and the two-trip policy (§6). The first trip gates and flushes conditioned output and restarts qualification. A trip during the re-run latches the fault. | False-alarm targets, cutoffs and qualification length are provisional. Final values depend on characterization. |
 
@@ -548,7 +560,7 @@ calculation or measurement on this pin.
 | `VDD` | 1.2 V ± 10 %, −40 to 125 °C, 25 °C nominal | adopted; nominal 27 °C | the box, the rails, the temperature range — (P) confirmed at this pin by the three paired Liberty corners and the process spec | the nominal temperature (§13); the 45-point grid on this harness |
 | `ENT-SRC` topology | sample each ring, then XOR | adopted unchanged | the topology, the N + 1 crossings, the RTL it implies | N, the ring cell, stage count and period — #3; sampler load — #4 |
 | `H-RAW` ≥ 0.50 (stretch 0.75) | proposed | adopted as proposed | the floor and the stretch; the planning model and its caveats | `a`, `E_cycle`, `T₀` on this pin (#3); the conditional min-entropy bound (open); every figure an estimate |
-| `RAW-TAP` | never gated; 8.0 MHz ≤ `f_s` ≤ `f_s,max` | adopted | the never-gated tap; the 8.0 MHz floor (= RATE × K) | `f_s,max` (#3, #4) |
+| `RAW-TAP` | never gated; 8.0 MHz ≤ `f_s` ≤ `f_s,max` | adopted internally; external access proposed (§4) | the never-gated tap; the 8.0 MHz floor (= RATE × K) | `f_s,max` (#3, #4); the external access method |
 | `COND` | CRC-32 128:32, K = 4 | adopted unchanged | the function, the serial model, the known-answer word (reproduced here) | nothing in the function; the imported bench's record on this repo |
 | `H-COND` ≥ 0.99 bit/bit | proposed | adopted as proposed | the credit rule and its arithmetic | the joint block bound and `h′` — open |
 | `HT` structure and cutoffs | RCT/APT W = 1024, α ≤ 2⁻³⁰, design point 2⁻⁴³, per-ring liveness, two-trip policy | adopted; cutoffs provisional | the formulas, W, the α design point, the failure policy, the imported RTL | `H₀` replaced by the measured H, `H_ring` by #3's measurement; hence `C_RCT`, `C_APT`, `C_LIVE`, L and TTFV |
@@ -568,6 +580,8 @@ calculation or measurement on this pin.
   analog nominal temperature is 27 °C, not 25 °C** (PWR and RATE test
   conditions). No bound moved.
 - AREA stays `OPEN` and now traces to three budgets.
+- RAW-TAP separates the internal tap from external access, which stays
+  proposed until a method meets SP 800-90B §3.2.1 item 5 (§4).
 - The TTFV row states its start event and endpoint, and records the
   shortfall at the provisional design point.
 - The PDK pin and the SG13CMOS5L differences are recorded where they touch

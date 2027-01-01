@@ -17,17 +17,19 @@ proposed or open. DR-0002 remains `proposed`.
   layout are pending. CI checks that the README's target table matches the row
   table.
 - [`decision-records/DR-0001-target-spec.md`](decision-records/DR-0001-target-spec.md)
-  — **RATIFIED** only for the operating box, ring topology, never-gated
-  raw tap, conditioner function and health-test structure and failure
-  policy listed in [§12](decision-records/DR-0001-target-spec.md#12-ratified-scope).
+  — **RATIFIED** only for the operating box, ring topology, internal
+  never-gated raw tap, conditioner function and health-test structure and
+  failure policy listed in [§12](decision-records/DR-0001-target-spec.md#12-ratified-scope).
   The sizing and entropy assumptions remain provisional. CI runs the
   reproduction script to check the arithmetic.
 - [`decision-records/DR-0002-ring-cell-and-count.md`](decision-records/DR-0002-ring-cell-and-count.md)
   — the proposed ring cell and count (issue #3), with the simulated jitter
   and energy estimates and the sampler follow-up.
 - [`tests/`](tests/) — `test_spec_tables.py`: the README table is the
-  spec's row table, row statuses agree with the record's status, the index
-  links to the spec and both decisions, and the DR-0001 script runs clean.
+  spec's row table, row statuses agree with the record's status, external
+  raw access stays proposed in §12, the row status and the port table, the
+  index links to the spec and both decisions, and the DR-0001 script runs
+  clean.
   `python -m pytest spec/tests` from the repository root.
 
 ## Decision records
@@ -60,8 +62,16 @@ approve this decision without a separate operator approval. Loom
 [retired the standalone commit status](../.loom/docs/ratification-lane.md#the-gate)
 and reports the gate through `loom-daemon ratification-lane status <PR>`.
 
-Before merge, match the report's reviewed SHA to the current PR head.
-Open both linked reviews and verify that two distinct Apps approved that
-SHA and neither authored the PR or the design. Require a green gate
-(`GATE: PASS`) and check that any published `2am/ratification` status
-on that SHA is green too. A new push requires both reviews again.
+Loom opens the PR and posts both reviews under
+[one fleet identity](../.loom/docs/ratification-lane.md#trust-model). The
+comment author therefore cannot show that the reviewers are distinct or that
+neither authored the PR. Before merge, check each point on its own evidence:
+
+| Check | Evidence |
+|---|---|
+| Both roles approved the current head | The report's reviewed SHA is the PR head and it prints `GATE: PASS`. The two linked comments carry `RATIFY-KEY` markers for that SHA, one with `reviewer=ratification-ee` and one with `reviewer=ratification-market`. Any published `2am/ratification` status on that SHA is green. |
+| The reviews came from separate, non-author sessions | Loom's [independence rule](../.loom/docs/ratification-lane.md#independence-rule) requires this, but the markers do not name a session. Link the session ID of each review from the dispatching host's records. The two must differ from each other and from every Builder and Doctor session in the lease comments on #1 and the PR. |
+| The reviewers are distinct Apps, as #1 words it | **Open.** The installed lane has no App per reviewer, so neither the gate nor the markers can show this. Link approvals posted by two different App accounts, or an operator statement on #1 that separate reviewer sessions under the fleet identity satisfy the ruling. |
+
+`GATE: PASS` closes only the first check. A new push requires both reviews
+again and restarts the first two checks.
