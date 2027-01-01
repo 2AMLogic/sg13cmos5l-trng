@@ -73,6 +73,30 @@ done
 )
 ```
 
+Run the sizes one after another as above, or start each from its own clean
+checkout. A run that starts while another run's evidence bundle is still
+untracked records its checkout as dirty.
+
+## Measurement status
+
+| Ring | Record | Status |
+|---|---|---|
+| `l044-3s-ob` | [20270101-181851-5e2deaf](../jitter-energy/records/20270101-181851-5e2deaf.md) | characterized |
+| `l047-3s-ob` | none | not measured |
+| `l050-3s-ob` | none for this screen | not measured again; DR-0002's reference record is an earlier run of the same netlist |
+| `l053-3s-ob` | none | not measured |
+| `l056-3s-ob` | none | not measured |
+
+No pair is graded and no size is selected yet. The screen and the 8 MHz
+comparison need all five records.
+
+On 2027-01-01 the fleet admitted 5 of 22 launches within the 600 s capacity
+wait and refused 17 (`batch_concurrency_cap` or `batch_no_capacity`). Only
+the `l044-3s-ob` run got all three phases through. A refusal in a later
+phase ends that run, because this bench does not resume from a finished
+phase. [Issue #16](https://github.com/2AMLogic/sg13cmos5l-trng/issues/16)
+lists every job and refusal.
+
 ## Comparing the five sizes with the reference
 
 From the repository root, pass the five resulting record IDs to
