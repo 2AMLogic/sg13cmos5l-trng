@@ -40,6 +40,7 @@ so the harness reads a split run exactly as it reads a one-job run, and
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -78,6 +79,10 @@ ARTIFACTS_DIRNAME = "klt"
 REPORT_EXITS = frozenset({0, 3, 4})
 
 _ERROR_START = re.compile(r"(?m)^\{")
+
+#: A staged include: a relative target beside the deck. ``$PDK_ROOT`` and
+#: absolute targets are the worker's and have no staged digest.
+_STAGED_INCLUDE = re.compile(r'(?im)^[ \t]*\.inc(?:lude)?[ \t]+"([^"$/][^"]*)"')
 
 
 class KltSimError(RuntimeError):
@@ -307,7 +312,8 @@ def submit(
     report file ``klt-report.json``.  stderr stays klt's transcript and is
     never parsed for the verdict. For local deck execution, ``pdk_root``
     points klt to the same PDK install the harness validated. With ``attach``,
-    collect an existing batch job without submitting any work.
+    collect an existing batch job without submitting any work, and refuse it
+    unless it ran exactly the decks and includes staged beside the request.
     """
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -345,8 +351,7 @@ def submit(
             remote = report.get("environment", {}).get("remote", {})
             if remote.get("job_id") != attach:
                 raise KltReplayError(f"collected report does not belong to {attach}")
-            if not report.get("units") or not all(u.get("deck_sha256") for u in report["units"]):
-                raise KltReplayError(f"{attach}: missing deck digests")
+            _check_attached(Path(request_path), report, attach)
         return report
     envelope = _error_envelope(done.stderr)
     if envelope:
@@ -359,6 +364,34 @@ def submit(
         stderr=done.stderr,
         envelope=envelope,
     )
+
+
+def _check_attached(request_path: Path, report: dict, job_id: str) -> None:
+    """Refuse a collected job that did not run the staged files.
+
+    A deck names its stimulus only by path, so an edited include leaves the
+    request and every deck digest unchanged. Compare both digests the worker
+    reported with the files on disk, by include path, for every unit.
+    """
+
+    def digest(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    decks = json.loads(request_path.read_text())["decks"]
+    units = report.get("units") or []
+    if [u.get("id") for u in units] != [d["id"] for d in decks]:
+        raise KltReplayError(f"{job_id}: collected units are not the requested decks")
+    for entry, unit in zip(decks, units):
+        unit_id, deck = entry["id"], request_path.parent / entry["deck"]
+        if unit.get("deck_sha256") != digest(deck):
+            raise KltReplayError(f"{job_id}: {unit_id}: missing or mismatched deck digest")
+        includes = _STAGED_INCLUDE.findall(deck.read_text())
+        staged = {name: digest(deck.parent / name) for name in includes}
+        if unit.get("include_sha256") != staged:
+            raise KltReplayError(
+                f"{job_id}: {unit_id}: missing or mismatched include digest; "
+                f"staged {', '.join(sorted(staged)) or 'none'}"
+            )
 
 
 def _error_envelope(stderr: str) -> dict | None:

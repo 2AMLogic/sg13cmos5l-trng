@@ -32,14 +32,16 @@ def test_every_candidate_dimension_is_on_the_5nm_drawing_grid():
     starves = set()
     for length in (44, 47, 50, 53, 56):
         text = jitter_energy.select_candidate(bench, f"l{length:03d}-3s-ob").design.read_text()
-        cards = [line.split() for line in text.splitlines() if line.startswith("XM")]
-        assert len(cards) == 4
+        # The four cell devices and the output inverter.
+        cards = [line.split() for line in text.splitlines() if " sg13_lv_" in line]
+        assert [card[0] for card in cards] == ["XMN", "XMSN", "XMP", "XMSP", "XON", "XOP"]
         for card in cards:
             size = dict(field.split("=") for field in card if field[:2] in ("w=", "l="))
+            assert set(size) == {"w", "l"}
             for value in size.values():
                 assert value.endswith("u")
-                # Micrometres to nanometres, exactly: every value has two decimals.
-                assert round(float(value[:-1]) * 1000) % 5 == 0, (length, card[0], value)
+                # Exact: rounding to whole nanometres would hide a sub-nanometre error.
+                assert Fraction(value[:-1]) * 1000 % 5 == 0, (length, card[0], value)
             if card[0] in ("XMSN", "XMSP"):
                 starves.add((length, card[0], size["l"]))
     assert len({length for _, _, length in starves}) == 5 and len(starves) == 10

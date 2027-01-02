@@ -70,10 +70,16 @@ def test_several_decks_go_to_the_fleet_and_one_stays_local():
     assert klt_request.route(2).backend == klt_request.BATCH
 
 
-def test_attach_only_collects_the_requested_job_with_deck_digests(tmp_path, monkeypatch):
+@pytest.fixture
+def attached(tmp_path, monkeypatch):
+    """A retained calibration phase, staged again, and its fleet report."""
     units = BENCH.parent.parent / "corners" / "20270101-214611-dfc68d2" / "units"
-    request = units / "cal-klt-request.json"
     report = json.loads((units / "cal-klt-report.json").read_bytes())
+    request = tmp_path / "cal-klt-request.json"
+    shutil.copyfile(units / request.name, request)
+    for deck in json.loads(request.read_bytes())["decks"]:
+        shutil.copyfile(units / deck["deck"], tmp_path / deck["deck"])
+    shutil.copytree(units / "frozen", tmp_path / "frozen")
     job_id = report["environment"]["remote"]["job_id"]
 
     def collect(argv, **kwargs):
@@ -82,16 +88,59 @@ def test_attach_only_collects_the_requested_job_with_deck_digests(tmp_path, monk
         return SimpleNamespace(returncode=0, stdout=json.dumps(report))
 
     monkeypatch.setattr(klt_request.subprocess, "run", collect)
-    options = dict(backend="batch", outdir=tmp_path, attach=job_id)
-    assert klt_request.submit(request, **options) == report
-    report["units"][0].pop("deck_sha256")
-    with pytest.raises(klt_request.KltReplayError, match="missing deck digests"):
-        klt_request.submit(request, **options)
-    report["environment"]["remote"]["job_id"] = "another-job"
+    options = dict(backend="batch", outdir=tmp_path / "klt", attach=job_id)
+    return SimpleNamespace(
+        report=report, stage=tmp_path, submit=lambda: klt_request.submit(request, **options)
+    )
+
+
+def test_attach_only_collects_the_requested_job(attached):
+    assert attached.submit() == attached.report
+    attached.report["environment"]["remote"]["job_id"] = "another-job"
     with pytest.raises(klt_request.KltReplayError, match="does not belong"):
-        klt_request.submit(request, **options)
+        attached.submit()
     with pytest.raises(klt_request.KltReplayError, match="requires a batch job ID"):
-        klt_request.submit(request, backend="batch", outdir=tmp_path, attach="")
+        klt_request.submit("unused", backend="batch", outdir=attached.stage / "klt", attach="")
+
+
+def test_attach_refuses_a_job_that_ran_another_stimulus(attached):
+    # The deck names the include only by path, so its own digest still matches.
+    cell = attached.stage / "frozen" / "cell.sp"
+    text = cell.read_text()
+    assert text.count("Lhold out hold 10") == 1
+    cell.write_text(text.replace("Lhold out hold 10", "Lhold out hold 5"))
+    with pytest.raises(klt_request.KltReplayError, match="include digest; staged frozen/cell.sp"):
+        attached.submit()
+    cell.write_text(text)
+    assert attached.submit() == attached.report
+
+
+@pytest.mark.parametrize("edit", [
+    lambda unit, digest: unit.pop("include_sha256"),
+    lambda unit, digest: unit.update(include_sha256=None),
+    lambda unit, digest: unit["include_sha256"].clear(),
+    lambda unit, digest: unit["include_sha256"].update({"frozen/cell.sp": "0" * 64}),
+    lambda unit, digest: unit["include_sha256"].update({"frozen/ring.sp": digest}),
+    lambda unit, digest: unit.update(include_sha256={"frozen/ring.sp": digest}),
+], ids=["absent", "unknown", "empty", "other bytes", "extra path", "other path"])
+def test_attach_refuses_missing_or_mismatched_include_digests(attached, edit):
+    last = attached.report["units"][-1]
+    edit(last, last["include_sha256"]["frozen/cell.sp"])
+    with pytest.raises(klt_request.KltReplayError, match="include digest"):
+        attached.submit()
+
+
+def test_attach_refuses_missing_decks_and_digests(attached):
+    first = attached.report["units"][0]
+    digest = first.pop("deck_sha256")
+    for value in (None, "0" * 64):
+        first["deck_sha256"] = value
+        with pytest.raises(klt_request.KltReplayError, match="deck digest"):
+            attached.submit()
+    first["deck_sha256"] = digest
+    attached.report["units"].pop()
+    with pytest.raises(klt_request.KltReplayError, match="not the requested decks"):
+        attached.submit()
 
 
 def test_a_sample_number_labels_the_point_only():
