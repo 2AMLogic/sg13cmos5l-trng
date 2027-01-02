@@ -105,9 +105,11 @@ sizes were run again with a 3600 s wait. [Issue #16](https://github.com/2AMLogic
 lists every job and refusal.
 
 The [first 560 nm run](archive/20270101-210953-dfc68d2-l056-3s-ob/README.md)
-shared the ID `20270101-210953-dfc68d2` with the 530 nm run. The archive
-index records its jobs and reported periods. Its full bundle still needs
-recovery. The screen uses the separate 560 nm repeat listed above.
+shared the ID `20270101-210953-dfc68d2` with the 530 nm run. Its results were
+collected later from the same fleet jobs as record
+[20270102-002102-6ab8883](../jitter-energy/records/20270102-002102-6ab8883.md).
+The screen uses the separate 560 nm repeat listed above. With the first run in
+its place, [all 30 pairs also pass](records/20270102-first-l056-run.md).
 
 ## Result
 

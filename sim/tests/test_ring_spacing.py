@@ -1,5 +1,6 @@
 """Check the ring-spacing comparison independently of a new fleet submission."""
 
+import hashlib
 import json
 import shutil
 from dataclasses import replace
@@ -106,7 +107,9 @@ SELECTED = (
     "20270101-210953-dfc68d2", "20270101-214611-dfc68d2",
 )
 EXPERIMENT = spacing.EXPERIMENT
-REPORT = EXPERIMENT.parent / "ring-spacing" / "records" / "20270101-five-sized-rings.md"
+REPORTS = EXPERIMENT.parent / "ring-spacing" / "records"
+# The first 560 nm run, collected from its fleet jobs after an ID collision.
+FIRST_L056 = "20270102-002102-6ab8883"
 
 
 @pytest.fixture
@@ -183,8 +186,12 @@ def test_period_precision_survives_loading_json(retained):
     assert not spacing.screen_pair(period, 600e-12)[-1]
 
 
-def test_selected_sizes_pass_the_screen_and_match_the_kept_report():
-    rings = [spacing.Ring.load(r) for r in SELECTED]
+@pytest.mark.parametrize(("records", "kept"), [
+    (SELECTED, "20270101-five-sized-rings.md"),
+    ((*SELECTED[:-1], FIRST_L056), "20270102-first-l056-run.md"),
+])
+def test_five_sizes_pass_the_screen_and_match_the_kept_report(records, kept):
+    rings = [spacing.Ring.load(r) for r in records]
     assert {r.name for r in rings} == {f"l{length:03d}-3s-ob" for length in (44, 47, 50, 53, 56)}
     text, passed = spacing.report(rings, spacing.Ring.load(spacing.REFERENCE))
     assert passed and text.endswith("30 of 30 pair grades pass.")
@@ -194,4 +201,22 @@ def test_selected_sizes_pass_the_screen_and_match_the_kept_report():
                 shorter.points[pvt]["period_s"], longer.points[pvt]["period_s"])
             assert nearest == Fraction(1, 1) and ratio > 1, (pvt, shorter.name, longer.name)
             assert distance > spacing.MIN_DETUNING, (pvt, shorter.name, longer.name)
-    assert REPORT.read_text() == text + "\n"
+    assert (REPORTS / kept).read_text() == text + "\n"
+
+
+def test_first_560nm_run_is_retained_with_its_original_jobs_and_periods():
+    ring = spacing.Ring.load(FIRST_L056)
+    assert ring.name == "l056-3s-ob"
+    assert [d["job_id"] for d in ring.dispatches] == [
+        "klt-sim-a63a4cf6c7b1", "klt-sim-a41a2908768f", "klt-sim-8b330decd092"]
+    # As the Builder reported them from the original checkout.
+    assert [f"{float(ring.points[pvt]['period_s']) * 1e12:.3f}" for pvt in spacing.PVT] == [
+        "699.955", "1250.578", "438.113"]
+    # Everything the workers ran is in the bundle, byte for byte.
+    units = EXPERIMENT / "corners" / FIRST_L056 / "units"
+    for phase in ("cal", "sense-a", "tran"):
+        for unit in json.loads((units / f"{phase}-klt-report.json").read_bytes())["units"]:
+            files = {unit["deck"]: unit["deck_sha256"], **unit["include_sha256"]}
+            assert len(files) == 2
+            for name, digest in files.items():
+                assert hashlib.sha256((units / name).read_bytes()).hexdigest() == digest
