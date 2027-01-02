@@ -45,6 +45,9 @@ of two or more decks goes to the batch fleet as one `klt sim` request; one
 record per run is written under `jitter-energy/records/`. All results are
 **estimates** from simulation with calibrated noise.
 
+The [five-ring spacing screen](ring-spacing/README.md) uses the same bench
+to compare buffered ring sizes at the three operating points.
+
 ## Sampler aperture and its load
 
 ```bash

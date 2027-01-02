@@ -70,6 +70,79 @@ def test_several_decks_go_to_the_fleet_and_one_stays_local():
     assert klt_request.route(2).backend == klt_request.BATCH
 
 
+@pytest.fixture
+def attached(tmp_path, monkeypatch):
+    """A retained calibration phase, staged again, and its fleet report."""
+    units = BENCH.parent.parent / "corners" / "20270101-214611-dfc68d2" / "units"
+    report = json.loads((units / "cal-klt-report.json").read_bytes())
+    request = tmp_path / "cal-klt-request.json"
+    shutil.copyfile(units / request.name, request)
+    for deck in json.loads(request.read_bytes())["decks"]:
+        shutil.copyfile(units / deck["deck"], tmp_path / deck["deck"])
+    shutil.copytree(units / "frozen", tmp_path / "frozen")
+    job_id = report["environment"]["remote"]["job_id"]
+
+    def collect(argv, **kwargs):
+        assert argv[argv.index("--attach") + 1] == job_id
+        assert "--wait-for-capacity" not in argv
+        return SimpleNamespace(returncode=0, stdout=json.dumps(report))
+
+    monkeypatch.setattr(klt_request.subprocess, "run", collect)
+    options = dict(backend="batch", outdir=tmp_path / "klt", attach=job_id)
+    return SimpleNamespace(
+        report=report, stage=tmp_path, submit=lambda: klt_request.submit(request, **options)
+    )
+
+
+def test_attach_only_collects_the_requested_job(attached):
+    assert attached.submit() == attached.report
+    attached.report["environment"]["remote"]["job_id"] = "another-job"
+    with pytest.raises(klt_request.KltReplayError, match="does not belong"):
+        attached.submit()
+    with pytest.raises(klt_request.KltReplayError, match="requires a batch job ID"):
+        klt_request.submit("unused", backend="batch", outdir=attached.stage / "klt", attach="")
+
+
+def test_attach_refuses_a_job_that_ran_another_stimulus(attached):
+    # The deck names the include only by path, so its own digest still matches.
+    cell = attached.stage / "frozen" / "cell.sp"
+    text = cell.read_text()
+    assert text.count("Lhold out hold 10") == 1
+    cell.write_text(text.replace("Lhold out hold 10", "Lhold out hold 5"))
+    with pytest.raises(klt_request.KltReplayError, match="include digest; staged frozen/cell.sp"):
+        attached.submit()
+    cell.write_text(text)
+    assert attached.submit() == attached.report
+
+
+@pytest.mark.parametrize("edit", [
+    lambda unit, digest: unit.pop("include_sha256"),
+    lambda unit, digest: unit.update(include_sha256=None),
+    lambda unit, digest: unit["include_sha256"].clear(),
+    lambda unit, digest: unit["include_sha256"].update({"frozen/cell.sp": "0" * 64}),
+    lambda unit, digest: unit["include_sha256"].update({"frozen/ring.sp": digest}),
+    lambda unit, digest: unit.update(include_sha256={"frozen/ring.sp": digest}),
+], ids=["absent", "unknown", "empty", "other bytes", "extra path", "other path"])
+def test_attach_refuses_missing_or_mismatched_include_digests(attached, edit):
+    last = attached.report["units"][-1]
+    edit(last, last["include_sha256"]["frozen/cell.sp"])
+    with pytest.raises(klt_request.KltReplayError, match="include digest"):
+        attached.submit()
+
+
+def test_attach_refuses_missing_decks_and_digests(attached):
+    first = attached.report["units"][0]
+    digest = first.pop("deck_sha256")
+    for value in (None, "0" * 64):
+        first["deck_sha256"] = value
+        with pytest.raises(klt_request.KltReplayError, match="deck digest"):
+            attached.submit()
+    first["deck_sha256"] = digest
+    attached.report["units"].pop()
+    with pytest.raises(klt_request.KltReplayError, match="not the requested decks"):
+        attached.submit()
+
+
 def test_a_sample_number_labels_the_point_only():
     point = corners.PvtPoint(corners.CORNERS["tt"], 25.0, 1.2, sample_seed=3)
     assert point.corner_id == "tt_25c_1.20v_seed3"
@@ -168,6 +241,23 @@ def test_edges_digest_is_that_of_the_evidence_file(tmp_path):
     assert je.edges_digest([float(x) for x in path.read_text().split()]) == je.edges_digest(edges)
 
 
+def test_snapshot_precedes_publication_and_marker_survives_interruption(tmp_path, monkeypatch):
+    run = je.BenchRun(je.EXPERIMENT, tmp_path, None, ValueError, je.run_decks, 1)
+    run.record_id, run.bundle = report.reserve_record_id(
+        tmp_path, run.experiment_dir, git={"short": "1234567"}
+    )
+    run.design_texts = ["* test ring\n"]
+
+    def interrupted(record, experiment):
+        assert (run.bundle / "design-snapshot.sp").read_text() == run.design_texts[0]
+        raise OSError("interrupted")
+
+    monkeypatch.setattr(report, "write_record", interrupted)
+    with pytest.raises(OSError, match="interrupted"):
+        run.publish({"record_id": run.record_id, "status": "characterized"})
+    assert (run.bundle / report.INCOMPLETE_MARKER).exists()
+
+
 def test_the_stimulus_is_the_one_captured_at_load(tmp_path):
     shutil.copytree(je.SIM_DIR.parent / "design", tmp_path / "design")
     shutil.copytree(BENCH.parent, tmp_path / "sim" / "jitter-energy" / "testbench")
@@ -184,6 +274,19 @@ def test_the_stimulus_is_the_one_captured_at_load(tmp_path):
     assert bench.trials == modified["trials"] // 2
     assert all(job.tb.manifest_bytes == manifest_before for job in jobs)
     assert all(job.tb.captured_netlist() == before for job in jobs)
+
+
+@pytest.mark.parametrize("record_id", ["20261229-041611-b5d4a45", "20270101-214611-dfc68d2"])
+def test_regrade_rejects_a_modified_manifest_even_with_unchanged_settings(tmp_path, record_id):
+    experiment = tmp_path / "sim" / "jitter-energy"
+    shutil.copytree(je.SIM_DIR.parent / "design", tmp_path / "design")
+    shutil.copytree(BENCH.parent, experiment / "testbench")
+    (experiment / "records").mkdir()
+    shutil.copy(BENCH.parent.parent / "records" / f"{record_id}.md", experiment / "records")
+    manifest = regrade._recorded_bench(experiment, record_id).source
+    manifest.write_bytes(manifest.read_bytes() + b"\n")
+    with pytest.raises(je.BenchError, match="bench manifest differs"):
+        regrade._recorded_bench(experiment, record_id)
 
 
 def test_regrade_rejects_an_edited_include_even_if_the_deck_matches(tmp_path):

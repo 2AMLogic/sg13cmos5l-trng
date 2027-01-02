@@ -1917,13 +1917,13 @@ class BenchRun:
         self.report["record"] = record["record_id"]
         self.report["status"] = record["status"]
         self.report["exit"] = EXIT_OK if record["status"] == "characterized" else EXIT_FAIL
+        _retain(self.bundle, "design-snapshot.sp", "\n".join(self.design_texts))
         try:
             report_mod.write_record(record, self.experiment_dir)
         except report_mod.RecordExists as exc:
             self.report["reason"] = str(exc)
             self.report["exit"] = EXIT_FAIL
             return self.report
-        _retain(self.bundle, "design-snapshot.sp", "\n".join(self.design_texts))
         report_mod.finalize_bundle(self.bundle)
         return self.report
 

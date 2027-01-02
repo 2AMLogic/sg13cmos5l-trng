@@ -12,7 +12,10 @@ for each are documented there. Defects are fixed there first.
 | `candidates/l050-3s-ob.sp` | three stages and an output inverter |
 | `candidates/l050-3s-puw030.sp` | three stages, wider pull-up starve |
 
-The comments inside them refer to sg13g2-trng issue numbers, records and files.
+The comments inside these imports refer to sg13g2-trng issue numbers, records
+and files. Local `l044-3s-ob`, `l047-3s-ob`, `l053-3s-ob` and `l056-3s-ob`
+netlists in `candidates/` vary the two starve lengths of `l050-3s-ob` for
+the [five-ring spacing screen](../../sim/ring-spacing/README.md).
 
 These are characterization candidates, not ratified schematics. The bench is
 [`sim/jitter-energy/`](../../sim/jitter-energy/); the choice among them is
